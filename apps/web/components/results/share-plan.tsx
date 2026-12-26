@@ -53,7 +53,7 @@ export function SharePlan({ plan }: { plan: Plan }) {
     <>
       <Button onClick={share}>
         {copied ? <Check aria-hidden /> : <Share aria-hidden />}
-        Share with your group
+        Share plan
       </Button>
       <p role="status" className="sr-only">
         {copied ? "Plan copied. Paste it in your group chat." : ""}

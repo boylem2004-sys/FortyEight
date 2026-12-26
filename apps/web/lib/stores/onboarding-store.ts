@@ -3,20 +3,15 @@
 import {
   budgetFromPreset,
   DEFAULT_BUDGET_PRESET_ID,
-  DEFAULT_RADIUS_MILES,
   type Budget,
   type EventType,
   type Interest,
-  type Location,
-  type RadiusMiles,
 } from "@fortyeight/core";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-/** Onboarding answers so far. Becomes `Preferences` once every step is valid. */
+/** Onboarding answers so far. `withServiceArea` adds the place to make `Preferences`. */
 export interface PreferencesDraft {
-  location: Location | null;
-  radiusMiles: RadiusMiles;
   interests: Interest[];
   interestsFreeform: string;
   eventTypes: EventType[];
@@ -25,8 +20,6 @@ export interface PreferencesDraft {
 }
 
 export const INITIAL_DRAFT: PreferencesDraft = {
-  location: null,
-  radiusMiles: DEFAULT_RADIUS_MILES,
   interests: [],
   interestsFreeform: "",
   eventTypes: [],

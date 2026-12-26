@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, type FormEventHandler, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { hrefForStep } from "@/lib/onboarding";
 import { cn } from "@/lib/utils";
 
 interface StepShellProps {
@@ -76,7 +77,7 @@ export function StepShell({
       <div className="sticky bottom-0 -mx-gutter mt-2 flex items-center justify-between gap-3 bg-background/90 px-gutter py-4 backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:px-0">
         {prev ? (
           <Button asChild variant="ghost">
-            <Link href={`/onboarding/${prev}`}>
+            <Link href={hrefForStep(prev)}>
               <ArrowLeft aria-hidden />
               Back
             </Link>

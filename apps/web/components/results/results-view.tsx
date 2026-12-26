@@ -49,7 +49,7 @@ function GeneratePlan() {
         <CardContent className="flex flex-wrap gap-3">
           <Button onClick={() => query.refetch()}>Try again</Button>
           <Button asChild variant="outline">
-            <Link href="/plan">Change dates</Link>
+            <Link href="/plan">Change my answers</Link>
           </Button>
         </CardContent>
       </Card>

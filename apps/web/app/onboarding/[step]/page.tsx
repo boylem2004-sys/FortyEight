@@ -6,13 +6,10 @@ import {
 } from "@fortyeight/core";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { OnboardingStepView } from "@/components/onboarding/onboarding-step-view";
+import { ActivitiesStep } from "@/components/onboarding/activities-step";
+import { hrefForStep } from "@/lib/onboarding";
 
-const TITLES: Record<OnboardingStep, string> = {
-  location: "Where are you?",
-  activities: "What sounds good?",
-  group: "Who's in, and what's the budget?",
-};
+export const metadata: Metadata = { title: "What sounds good?" };
 
 type Props = { params: Promise<{ step: string }> };
 
@@ -23,15 +20,12 @@ export function generateStaticParams() {
   return [...ONBOARDING_STEPS, ...Object.keys(LEGACY_ONBOARDING_STEPS)].map((step) => ({ step }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { step } = await params;
-  return { title: isOnboardingStep(step) ? TITLES[step] : "Get started" };
-}
-
 export default async function OnboardingStepPage({ params }: Props) {
   const { step } = await params;
-  if (isOnboardingStep(step)) return <OnboardingStepView step={step} />;
-  const current = (LEGACY_ONBOARDING_STEPS as Record<string, OnboardingStep>)[step];
-  if (current) redirect(`/onboarding/${current}`);
+  if (step === "activities") return <ActivitiesStep />;
+  const current = isOnboardingStep(step)
+    ? step
+    : (LEGACY_ONBOARDING_STEPS as Record<string, OnboardingStep>)[step];
+  if (current) redirect(hrefForStep(current));
   notFound();
 }

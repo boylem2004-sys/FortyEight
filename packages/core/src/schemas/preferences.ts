@@ -54,11 +54,6 @@ const someInterestIssue = {
 /* One schema per onboarding step, so each screen validates alone.    */
 /* ------------------------------------------------------------------ */
 
-export const locationStepSchema = z.object({
-  location: locationSchema,
-  radiusMiles: radiusMilesSchema,
-});
-
 export const interestsStepSchema = z
   .object({
     interests: interestsField,
@@ -94,7 +89,6 @@ export const groupBudgetStepSchema = z.object({
   budget: budgetSchema,
 });
 
-export type LocationStep = z.infer<typeof locationStepSchema>;
 export type InterestsStep = z.infer<typeof interestsStepSchema>;
 export type EventTypesStep = z.infer<typeof eventTypesStepSchema>;
 export type GroupStep = z.infer<typeof groupStepSchema>;
@@ -102,7 +96,7 @@ export type BudgetStep = z.infer<typeof budgetStepSchema>;
 export type ActivitiesStep = z.infer<typeof activitiesStepSchema>;
 export type GroupBudgetStep = z.infer<typeof groupBudgetStepSchema>;
 
-/** Full saved preferences: the union of every onboarding step. */
+/** Full saved preferences: every answer, plus the area (see `withServiceArea`). */
 export const preferencesSchema = z
   .object({
     location: locationSchema,
@@ -121,13 +115,12 @@ export type Preferences = z.infer<typeof preferencesSchema>;
 /* Onboarding step order.                                             */
 /* ------------------------------------------------------------------ */
 
-export const ONBOARDING_STEPS = ["location", "activities", "group"] as const;
+export const ONBOARDING_STEPS = ["activities", "group"] as const;
 export const onboardingStepSchema = z.enum(ONBOARDING_STEPS);
 export type OnboardingStep = z.infer<typeof onboardingStepSchema>;
 
 /** What a saved draft needs for each step to count as done. */
 export const ONBOARDING_STEP_SCHEMAS = {
-  location: locationStepSchema,
   activities: z
     .object({
       eventTypes: eventTypesField,
@@ -138,8 +131,9 @@ export const ONBOARDING_STEP_SCHEMAS = {
   group: groupBudgetStepSchema,
 } as const satisfies Record<OnboardingStep, z.ZodType>;
 
-/** Old step URLs (the flow used to have five screens) and where they live now. */
+/** Old step URLs (the flow used to have more screens) and where they live now. */
 export const LEGACY_ONBOARDING_STEPS = {
+  location: "activities",
   interests: "activities",
   "event-types": "activities",
   budget: "group",

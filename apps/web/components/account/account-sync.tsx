@@ -1,6 +1,6 @@
 "use client";
 
-import { firstIncompleteStep, preferencesSchema } from "@fortyeight/core";
+import { firstIncompleteStep, preferencesSchema, withServiceArea } from "@fortyeight/core";
 import { useEffect } from "react";
 import { api } from "@/lib/api";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
@@ -32,10 +32,10 @@ export function AccountSync() {
       if (cancelled || !data.session) return;
       useAccountStore.getState().setPendingEmail(null);
       try {
-        const local = preferencesSchema.safeParse(draft);
+        const local = preferencesSchema.safeParse(withServiceArea(draft));
         if (local.success) {
           await api.preferences.put(local.data);
-        } else if (firstIncompleteStep(draft) === "location") {
+        } else if (firstIncompleteStep(draft) === "activities") {
           const saved = await api.preferences.get();
           if (!cancelled && saved.preferences) {
             useOnboardingStore.getState().update(saved.preferences);

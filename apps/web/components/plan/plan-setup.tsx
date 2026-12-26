@@ -1,46 +1,55 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  addDays,
+  BUDGET_PRESETS,
+  budgetFromPreset,
   dateRangeProblem,
   dateRangeSchema,
+  DEFAULT_BUDGET_PRESET_ID,
   firstIncompleteStep,
-  formatDateRange,
+  formatCents,
+  GROUP_SIZE_MAX,
+  GROUP_SIZE_MIN,
+  groupBudgetStepSchema,
   MAX_DAYS_OUT,
   preferencesSchema,
+  presetForBudget,
   todayInTimeZone,
   upcomingWeekend,
+  withServiceArea,
+  type Budget,
   type DateRange,
 } from "@fortyeight/core";
-import { Sparkles } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { SignInNotice } from "@/components/account/sign-in-notice";
+import { ChipRadioGroup } from "@/components/onboarding/chip-group";
 import { FieldError } from "@/components/onboarding/field-error";
+import { StepShell } from "@/components/onboarding/step-shell";
+import { StepSkeleton } from "@/components/onboarding/step-skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getBrowserTimeZone } from "@/lib/browser";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
+import { hrefForStep } from "@/lib/onboarding";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { usePlansStore } from "@/lib/stores/plans-store";
-import { PreferencesSummary } from "./preferences-summary";
+import { DateFields, type DateMode } from "./date-fields";
 
-export function PlanSetup() {
-  const hydrated = useHydrated();
-  if (!hydrated) {
-    return (
-      <div className="mx-auto flex max-w-content flex-col gap-4" aria-busy="true">
-        <Skeleton className="h-9 w-1/2" />
-        <Skeleton className="h-48 w-full" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
+const BUDGET_OPTIONS = BUDGET_PRESETS.map((p) => ({ value: p.id, label: p.label }));
+
+function budgetHint(budget: Budget, groupSize: number): string {
+  if (budget.maxCents === 0) return "Only free things.";
+  if (budget.maxCents === null) return `${formatCents(budget.minCents)} or more per person.`;
+  if (!Number.isFinite(groupSize) || groupSize <= 1) {
+    return `Up to ${formatCents(budget.maxCents)} for you.`;
   }
-  return <PlanSetupForm />;
+  return `Up to ${formatCents(budget.maxCents * groupSize)} for your group of ${groupSize}.`;
 }
 
 function rangeError(range: DateRange, today: string): string | undefined {
@@ -52,144 +61,170 @@ function rangeError(range: DateRange, today: string): string | undefined {
   return undefined;
 }
 
+/** Second and last screen: who, how much, and when. Then it builds the plan. */
+export function PlanSetup() {
+  const hydrated = useHydrated();
+  const activitiesMissing = useOnboardingStore(
+    (s) => firstIncompleteStep(s.draft) === "activities",
+  );
+  if (!hydrated) return <StepSkeleton />;
+  return (
+    <>
+      <div className="mx-auto max-w-content not-empty:mb-6">
+        <SignInNotice />
+      </div>
+      {activitiesMissing ? <StartFirst /> : <PlanSetupForm />}
+    </>
+  );
+}
+
+function StartFirst() {
+  return (
+    <Card className="mx-auto max-w-content">
+      <CardHeader>
+        <CardTitle>
+          <h1>One question first</h1>
+        </CardTitle>
+        <CardDescription>Tell us what sounds good, then we can plan.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button asChild>
+          <Link href={hrefForStep("activities")}>Get started</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 function PlanSetupForm() {
   const router = useRouter();
   const draft = useOnboardingStore((s) => s.draft);
+  const update = useOnboardingStore((s) => s.update);
   const requestPlan = usePlansStore((s) => s.requestPlan);
 
   const [timezone] = useState(getBrowserTimeZone);
   const [today] = useState(() => todayInTimeZone(new Date(), timezone));
   const weekend = upcomingWeekend(today);
-  const [mode, setMode] = useState<"weekend" | "custom">("weekend");
+  const [mode, setMode] = useState<DateMode>("weekend");
   const [custom, setCustom] = useState<DateRange>(weekend);
   const [submitted, setSubmitted] = useState(false);
+  const dateError = mode === "custom" ? rangeError(custom, today) : undefined;
 
-  const prefs = preferencesSchema.safeParse(draft);
-  if (!prefs.success) {
-    const step = firstIncompleteStep(draft) ?? "location";
-    return (
-      <Card className="mx-auto max-w-content">
-        <CardHeader>
-          <CardTitle>
-            <h1>A few questions first</h1>
-          </CardTitle>
-          <CardDescription>
-            We need to know a bit about your group before we can plan.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild>
-            <Link href={`/onboarding/${step}`}>Continue setup</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
+  const { control, handleSubmit, formState } = useForm({
+    resolver: zodResolver(groupBudgetStepSchema),
+    defaultValues: { groupSize: draft.groupSize, budget: draft.budget },
+  });
+  const groupSize = useWatch({ control, name: "groupSize" });
+  const sizeError = formState.errors.groupSize?.message;
+  const budgetError =
+    formState.errors.budget?.message ?? formState.errors.budget?.maxCents?.message;
 
-  const range = mode === "weekend" ? weekend : custom;
-  const error = mode === "custom" ? rangeError(custom, today) : undefined;
-  const maxDate = addDays(today, MAX_DAYS_OUT);
-
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitted(true);
-    if (error || !prefs.success) return;
-    requestPlan({ preferences: prefs.data, dateRange: range, timezone });
+  const submitForm = handleSubmit((values) => {
+    if (dateError) return;
+    const prefs = preferencesSchema.safeParse(withServiceArea({ ...draft, ...values }));
+    if (!prefs.success) return;
+    update(values);
+    requestPlan({
+      preferences: prefs.data,
+      dateRange: mode === "weekend" ? weekend : custom,
+      timezone,
+    });
     router.push("/results/new");
-  }
-
-  const optionClass =
-    "flex cursor-pointer items-start gap-3 rounded-3xl border border-transparent bg-card p-5 has-checked:border-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/60";
+  });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mx-auto flex max-w-content flex-col gap-6">
-      <SignInNotice />
-      <div>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          When are you going out?
-        </h1>
-        <p className="mt-2 text-muted-foreground">Then we&apos;ll find your best options.</p>
-      </div>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-semibold">Dates</legend>
-        <label className={optionClass}>
-          <input
-            type="radio"
-            name="date-mode"
-            className="mt-1 accent-foreground"
-            checked={mode === "weekend"}
-            onChange={() => setMode("weekend")}
-          />
-          <span>
-            <span className="block font-semibold">This weekend</span>
-            <span className="block text-sm text-muted-foreground">{formatDateRange(weekend)}</span>
-          </span>
-        </label>
-        <label className={optionClass}>
-          <input
-            type="radio"
-            name="date-mode"
-            className="mt-1 accent-foreground"
-            checked={mode === "custom"}
-            onChange={() => setMode("custom")}
-          />
-          <span>
-            <span className="block font-semibold">Pick dates</span>
-            <span className="block text-sm text-muted-foreground">
-              Up to {MAX_DAYS_OUT} days out
-            </span>
-          </span>
-        </label>
-
-        {mode === "custom" && (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="date-start">From</Label>
-              <Input
-                id="date-start"
-                type="date"
-                min={today}
-                max={maxDate}
-                value={custom.start}
-                onChange={(e) => setCustom((c) => ({ ...c, start: e.target.value }))}
-                aria-invalid={submitted && error ? true : undefined}
-                aria-describedby={submitted && error ? "dates-error" : undefined}
-              />
+    <StepShell
+      step="group"
+      title="Who, when, and how much?"
+      onSubmit={(e) => {
+        setSubmitted(true);
+        void submitForm(e);
+      }}
+      submitLabel="Plan my weekend"
+    >
+      <Controller
+        control={control}
+        name="groupSize"
+        render={({ field }) => {
+          const value = Number.isFinite(field.value) ? field.value : GROUP_SIZE_MIN;
+          const set = (n: number) =>
+            field.onChange(Math.max(GROUP_SIZE_MIN, Math.min(GROUP_SIZE_MAX, n)));
+          return (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="group-size">People going, with you</Label>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon"
+                    aria-label="One fewer person"
+                    onClick={() => set(value - 1)}
+                    disabled={value <= GROUP_SIZE_MIN}
+                  >
+                    <Minus aria-hidden />
+                  </Button>
+                  <input
+                    id="group-size"
+                    type="number"
+                    inputMode="numeric"
+                    min={GROUP_SIZE_MIN}
+                    max={GROUP_SIZE_MAX}
+                    value={Number.isFinite(field.value) ? field.value : ""}
+                    onChange={(e) =>
+                      field.onChange(e.target.value === "" ? Number.NaN : Number(e.target.value))
+                    }
+                    onBlur={field.onBlur}
+                    aria-invalid={sizeError ? true : undefined}
+                    aria-describedby={sizeError ? "group-size-error" : undefined}
+                    className="h-11 w-14 [appearance:textfield] rounded-2xl bg-card text-center text-2xl font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/60 [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon"
+                    aria-label="One more person"
+                    onClick={() => set(value + 1)}
+                    disabled={value >= GROUP_SIZE_MAX}
+                  >
+                    <Plus aria-hidden />
+                  </Button>
+                </div>
+              </div>
+              <FieldError id="group-size-error" message={sizeError} />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="date-end">To</Label>
-              <Input
-                id="date-end"
-                type="date"
-                min={custom.start || today}
-                max={maxDate}
-                value={custom.end}
-                onChange={(e) => setCustom((c) => ({ ...c, end: e.target.value }))}
-                aria-invalid={submitted && error ? true : undefined}
-                aria-describedby={submitted && error ? "dates-error" : undefined}
-              />
-            </div>
+          );
+        }}
+      />
+
+      <DateFields
+        mode={mode}
+        onModeChange={setMode}
+        weekend={weekend}
+        custom={custom}
+        onCustomChange={setCustom}
+        today={today}
+        error={submitted ? dateError : undefined}
+      />
+
+      <Controller
+        control={control}
+        name="budget"
+        render={({ field }) => (
+          <div className="flex flex-col gap-3">
+            <ChipRadioGroup
+              legend="Budget per person, for the whole weekend"
+              options={BUDGET_OPTIONS}
+              value={presetForBudget(field.value)?.id ?? DEFAULT_BUDGET_PRESET_ID}
+              onChange={(id) => field.onChange(budgetFromPreset(id))}
+            />
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {budgetHint(field.value, groupSize)}
+            </p>
+            <FieldError id="budget-error" message={budgetError} />
           </div>
         )}
-        <FieldError id="dates-error" message={submitted ? error : undefined} />
-      </fieldset>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Your group</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-1">
-          <PreferencesSummary preferences={prefs.data} />
-        </CardContent>
-      </Card>
-
-      <Button type="submit" size="lg" className="w-full">
-        <Sparkles aria-hidden />
-        Plan my weekend
-      </Button>
-    </form>
+      />
+    </StepShell>
   );
 }

@@ -95,15 +95,16 @@ describe("onboarding steps", () => {
   });
 
   it("walks the steps in order", () => {
-    expect(nextStep("location")).toBe("activities");
+    expect(nextStep("activities")).toBe("group");
     expect(nextStep("group")).toBeNull();
-    expect(previousStep("location")).toBeNull();
+    expect(previousStep("activities")).toBeNull();
     expect(previousStep("group")).toBe("activities");
   });
 
   it("recognizes step slugs", () => {
     expect(isOnboardingStep("group")).toBe(true);
     expect(isOnboardingStep("budget")).toBe(false);
+    expect(isOnboardingStep("location")).toBe(false);
     expect(isOnboardingStep("dates")).toBe(false);
   });
 
@@ -114,7 +115,7 @@ describe("onboarding steps", () => {
   });
 
   it("finds the first incomplete step", () => {
-    expect(firstIncompleteStep({})).toBe("location");
+    expect(firstIncompleteStep({})).toBe("activities");
     const prefs = makePreferences();
     expect(firstIncompleteStep(prefs)).toBeNull();
     expect(firstIncompleteStep({ ...prefs, eventTypes: [] })).toBe("activities");
@@ -122,6 +123,6 @@ describe("onboarding steps", () => {
       "activities",
     );
     expect(firstIncompleteStep({ ...prefs, groupSize: 0 })).toBe("group");
-    expect(ONBOARDING_STEPS).toHaveLength(3);
+    expect(ONBOARDING_STEPS).toHaveLength(2);
   });
 });

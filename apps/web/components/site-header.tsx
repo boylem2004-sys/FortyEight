@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { Button } from "@/components/ui/button";
 
 /**
  * On Vercel preview deploys, a thin strip says which branch you are looking at.
@@ -25,16 +24,13 @@ export function SiteHeader() {
         <Link href="/" className="rounded-full" aria-label="FortyEight home">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-5">
+        <nav aria-label="Main">
           <Link
             href="/#how"
-            className="rounded-full text-xs text-foreground/80 transition-colors hover:text-foreground max-sm:hidden"
+            className="rounded-full text-xs text-foreground/80 transition-colors hover:text-foreground"
           >
             How it works
           </Link>
-          <Button asChild size="sm">
-            <Link href="/plan">Plan a weekend</Link>
-          </Button>
         </nav>
       </div>
     </header>

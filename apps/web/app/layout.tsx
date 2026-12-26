@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "FortyEight: plan your weekend", template: "%s | FortyEight" },
   description:
-    "Tell FortyEight where you are, what your group likes, and what you want to spend. Get a short list of things to do this weekend.",
+    "Tell FortyEight what your group likes and what you want to spend. Get a short list of things to do around Philadelphia this weekend.",
   applicationName: "FortyEight",
 };
 

@@ -12,15 +12,23 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { hrefAfterStep } from "@/lib/onboarding";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { ChipCheckboxGroup } from "./chip-group";
 import { FieldError } from "./field-error";
 import { StepShell } from "./step-shell";
+import { StepSkeleton } from "./step-skeleton";
 
 const OPTIONS = EVENT_TYPES.map((value) => ({ value, label: EVENT_TYPE_LABELS[value] }));
 
-export function ActivitiesStepForm() {
+/** First screen: what kinds of things the group likes. */
+export function ActivitiesStep() {
+  const hydrated = useHydrated();
+  return hydrated ? <ActivitiesStepForm /> : <StepSkeleton />;
+}
+
+function ActivitiesStepForm() {
   const router = useRouter();
   const draft = useOnboardingStore((s) => s.draft);
   const update = useOnboardingStore((s) => s.update);

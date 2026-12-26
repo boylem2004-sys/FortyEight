@@ -7,39 +7,31 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   });
   await page.goto("/");
 
-  // 1. Location, answered right on the landing page
-  await page.getByLabel("City or ZIP code").first().fill("Blue Bell, PA");
-  await page.getByRole("button", { name: "Find my weekend" }).first().click();
+  await page.getByRole("link", { name: "Find my weekend" }).click();
 
-  // 2. What sounds good
+  // 1. What sounds good
   await expect(page.getByRole("heading", { name: "What sounds good?" })).toBeVisible();
   for (const type of ["Concerts", "Bars and breweries", "Restaurants"]) {
     await page.getByText(type, { exact: true }).click();
   }
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
-  // 3. Group size (defaults to 4) and budget
-  await expect(
-    page.getByRole("heading", { name: "Who's in, and what's the budget?" }),
-  ).toBeVisible();
+  // 2. Group size (defaults to 4), budget, and dates (default to this weekend)
+  await expect(page.getByRole("heading", { name: "Who, when, and how much?" })).toBeVisible();
+  await expect(page.getByLabel("This weekend")).toBeChecked();
   await page.getByRole("button", { name: "One more person" }).click();
-  await expect(page.getByLabel("People going")).toHaveValue("5");
+  await expect(page.getByLabel("People going, with you")).toHaveValue("5");
   const presets = page.getByRole("group", { name: /Budget per person/ });
   await presets.getByText("Under $100", { exact: true }).click();
   await expect(page.getByText("Up to $500 for your group of 5.")).toBeVisible();
   await presets.getByText("Under $50", { exact: true }).click();
   await expect(page.getByText("Up to $250 for your group of 5.")).toBeVisible();
-  await page.getByRole("button", { name: "Pick dates" }).click();
-
-  // Dates + summary
-  await expect(page.getByRole("heading", { name: "When are you going out?" })).toBeVisible();
-  await expect(page.getByText("Blue Bell, PA, within 25 miles")).toBeVisible();
   await page.getByRole("button", { name: "Plan my weekend" }).click();
 
   // Results
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: /Your weekend near Blue Bell, PA/ }),
+    page.getByRole("heading", { level: 1, name: /Your weekend near Philadelphia, PA/ }),
   ).toBeVisible();
   await expect(page.getByText("Sample data.")).toBeVisible();
 
@@ -49,7 +41,9 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   expect(count).toBeLessThanOrEqual(10);
   await expect(cards.first().getByText("Why this fits:")).toBeVisible();
 
-  // Filters narrow the list
+  // Filters stay out of the way until asked for, then narrow the list
+  await expect(page.getByLabel("Category")).toBeHidden();
+  await page.getByRole("button", { name: "Filters" }).click();
   await page.getByLabel("Category").selectOption("restaurant");
   await expect(page.getByText(/^Showing \d+ of \d+ picks$/)).toBeVisible();
   const restaurantCards = await cards.count();
@@ -61,7 +55,7 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   // The plan survives a reload on this device
   await page.reload();
   await expect(
-    page.getByRole("heading", { level: 1, name: /Your weekend near Blue Bell, PA/ }),
+    page.getByRole("heading", { level: 1, name: /Your weekend near Philadelphia, PA/ }),
   ).toBeVisible();
 });
 
@@ -70,15 +64,13 @@ test("sharing a plan offers to save your answers, once", async ({ page }) => {
     Object.defineProperty(navigator, "share", { value: async () => {}, configurable: true });
   });
   await page.goto("/");
-  await page.getByLabel("City or ZIP code").first().fill("Blue Bell, PA");
-  await page.getByRole("button", { name: "Find my weekend" }).first().click();
+  await page.getByRole("link", { name: "Find my weekend" }).click();
   await page.getByText("Concerts", { exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Pick dates" }).click();
   await page.getByRole("button", { name: "Plan my weekend" }).click();
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
 
-  await page.getByRole("button", { name: "Share with your group" }).click();
+  await page.getByRole("button", { name: "Share plan" }).click();
   const dialog = page.getByRole("dialog", { name: "Skip the questions next time" });
   await expect(dialog).toBeVisible();
 
@@ -95,24 +87,44 @@ test("sharing a plan offers to save your answers, once", async ({ page }) => {
   // "Not now" is remembered, so the next share does not ask again.
   await dialog.getByRole("button", { name: "Not now" }).click();
   await expect(dialog).toBeHidden();
-  await page.getByRole("button", { name: "Share with your group" }).click();
+  await page.getByRole("button", { name: "Share plan" }).click();
   await expect(dialog).toBeHidden();
 });
 
-test("the location step still works on its own", async ({ page }) => {
-  await page.goto("/onboarding/location");
-  await expect(page.getByRole("heading", { name: "Where are you?" })).toBeVisible();
-  await page.getByLabel("City or ZIP code").fill("Blue Bell, PA");
-  await page.getByText("10 miles", { exact: true }).click();
+test("dates outside the allowed window are caught before planning", async ({ page }) => {
+  await page.goto("/onboarding/activities");
+  await page.getByText("Concerts", { exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "What sounds good?" })).toBeVisible();
+  await page.getByText("Pick dates", { exact: true }).click();
+  await page.getByLabel("From").fill("2020-01-03");
+  await page.getByLabel("To").fill("2020-01-05");
+  await page.getByRole("button", { name: "Plan my weekend" }).click();
+  await expect(page.getByText("Pick a start date of today or later.")).toBeVisible();
+  await expect(page).toHaveURL(/\/plan$/);
 });
 
-test("the landing page asks for a place before moving on", async ({ page }) => {
+test("a city saved by an older version is replaced with Philadelphia", async ({ page }) => {
+  await page.addInitScript(() => {
+    const draft = {
+      location: { label: "Pittsburgh, PA", lat: null, lng: null },
+      radiusMiles: 5,
+      interests: ["live_music"],
+      interestsFreeform: "",
+      eventTypes: ["concerts"],
+      groupSize: 3,
+      budget: { minCents: 0, maxCents: 10000 },
+    };
+    localStorage.setItem("fortyeight:onboarding", JSON.stringify({ state: { draft }, version: 1 }));
+  });
   await page.goto("/");
-  await page.getByRole("button", { name: "Find my weekend" }).first().click();
-  await expect(page.getByText("Enter a city or ZIP code").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  // Every answer is already there, so the button skips to the last screen
+  await page.getByRole("link", { name: "Find my weekend" }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByLabel("People going, with you")).toHaveValue("3");
+  await page.getByRole("button", { name: "Plan my weekend" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /near Philadelphia, PA/ }),
+  ).toBeVisible();
 });
 
 test("a step will not continue until it is valid", async ({ page }) => {
@@ -124,12 +136,14 @@ test("a step will not continue until it is valid", async ({ page }) => {
 
 test("old step links land on the new screens", async ({ page }) => {
   await page.goto("/onboarding/budget");
-  await expect(page).toHaveURL(/\/onboarding\/group$/);
+  await expect(page).toHaveURL(/\/plan$/);
+  await page.goto("/onboarding/location");
+  await expect(page).toHaveURL(/\/onboarding\/activities$/);
 });
 
 test("the plan page sends new users to onboarding", async ({ page }) => {
   await page.goto("/plan");
-  await expect(page.getByRole("heading", { name: "A few questions first" })).toBeVisible();
-  await page.getByRole("link", { name: "Continue setup" }).click();
-  await expect(page).toHaveURL(/\/onboarding\/location$/);
+  await expect(page.getByRole("heading", { name: "One question first" })).toBeVisible();
+  await page.getByRole("link", { name: "Get started" }).click();
+  await expect(page).toHaveURL(/\/onboarding\/activities$/);
 });

@@ -1,7 +1,16 @@
 import { nextStep, type OnboardingStep } from "@fortyeight/core";
 
-/** Where "Next" goes from a step. After the last question, pick dates. */
+/** Each question's address. The last one also asks for dates and builds the plan. */
+const STEP_HREFS: Record<OnboardingStep, string> = {
+  activities: "/onboarding/activities",
+  group: "/plan",
+};
+
+export function hrefForStep(step: OnboardingStep): string {
+  return STEP_HREFS[step];
+}
+
+/** Where "Next" goes from a step. */
 export function hrefAfterStep(step: OnboardingStep): string {
-  const next = nextStep(step);
-  return next ? `/onboarding/${next}` : "/plan";
+  return hrefForStep(nextStep(step) ?? "group");
 }

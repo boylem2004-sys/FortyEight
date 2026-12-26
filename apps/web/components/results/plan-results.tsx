@@ -10,30 +10,22 @@ import {
   type Plan,
   type ResultFilters,
 } from "@fortyeight/core";
-import { FlaskConical, Info, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { FlaskConical, Info, Pencil, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { usePlansStore } from "@/lib/stores/plans-store";
 import { ResultsFilters } from "./results-filters";
 import { SharePlan } from "./share-plan";
 import { SuggestionCard } from "./suggestion-card";
 
 export function PlanResults({ plan }: { plan: Plan }) {
-  const router = useRouter();
-  const requestPlan = usePlansStore((s) => s.requestPlan);
   const [filters, setFilters] = useState<ResultFilters>(EMPTY_RESULT_FILTERS);
+  const [showFilters, setShowFilters] = useState(false);
 
   const { preferences, dateRange, timezone } = plan.input;
   const visible = filterResults(plan.items, filters, timezone);
   const filtered = visible.length !== plan.items.length;
   const typedLabel = preferences.location.label;
-
-  function regenerate() {
-    requestPlan(plan.input);
-    router.push("/results/new");
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -68,42 +60,48 @@ export function PlanResults({ plan }: { plan: Plan }) {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         {plan.items.length > 0 && <SharePlan plan={plan} />}
-        <Button onClick={regenerate} variant="secondary">
-          <RefreshCw aria-hidden />
-          Regenerate
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/plan">Change dates</Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link href="/onboarding/location">
-            <SlidersHorizontal aria-hidden />
-            Edit preferences
+        <Button asChild variant="secondary">
+          <Link href="/plan">
+            <Pencil aria-hidden />
+            Edit
           </Link>
         </Button>
+        {plan.items.length > 0 && (
+          <Button
+            variant="secondary"
+            aria-expanded={showFilters}
+            aria-controls="result-filters"
+            onClick={() => setShowFilters((open) => !open)}
+          >
+            <SlidersHorizontal aria-hidden />
+            Filters
+          </Button>
+        )}
       </div>
 
       {plan.items.length === 0 ? (
         <div className="rounded-card border border-dashed border-border p-8 text-center">
           <h2 className="text-lg font-semibold">Nothing fit this time</h2>
           <p className="mt-1 text-muted-foreground">
-            Try a bigger travel radius, a higher budget, or more event types.
+            Try a higher budget, other dates, or more kinds of things to do.
           </p>
           <Button asChild className="mt-4">
-            <Link href="/onboarding/location">Edit preferences</Link>
+            <Link href="/onboarding/activities">Change my answers</Link>
           </Button>
         </div>
       ) : (
         <>
-          <ResultsFilters
-            filters={filters}
-            onChange={setFilters}
-            categories={categoriesIn(plan.items)}
-            days={listDates(dateRange)}
-            radiusMiles={preferences.radiusMiles}
-          />
+          <div id="result-filters" hidden={!showFilters}>
+            <ResultsFilters
+              filters={filters}
+              onChange={setFilters}
+              categories={categoriesIn(plan.items)}
+              days={listDates(dateRange)}
+              radiusMiles={preferences.radiusMiles}
+            />
+          </div>
 
           <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
             {filtered
@@ -123,7 +121,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
               </Button>
             </div>
           ) : (
-            <ol className="grid gap-4 md:grid-cols-2">
+            <ol className="grid gap-3 md:grid-cols-2">
               {visible.map((item) => (
                 <li key={item.id}>
                   <SuggestionCard

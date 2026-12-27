@@ -8,13 +8,13 @@ Last updated: 2026-12-27
 
 Handoff from 2026-12-27.
 
-**Just finished:** pull request 10 is merged and live. The site uses real places instead of sample data, checked with a new plan on the live site. `CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` are set in Vercel. `liam`, `michael`, and `main` are the only branches.
+**Just finished:** the first real pull ran on 2026-12-27, started by hand. All 7 free sources worked and saved 154 events, so `CRON_SECRET` and the save step both work. Test plans on the live site mix real concerts, games, and places. The Mummers Parade, New Year's Eve fireworks, and Tattoo Arts Festival were then added to the live event list by hand.
 
-**Half done:** the event list (`weekend_events`) is still empty. No pull has run yet, so plans show places but no concerts, games, or festivals. This also means `CRON_SECRET` is saved but not yet proven to work.
+**On the `michael` branch, not live until merged:** the hand-made list as code (`packages/core/src/feeds/big-events.ts`), and concert times and prices read from WXPN's listings and from DICE and City Winery ticket pages (`feeds/ticket-page.ts`, no AI key needed). In a trial, 38 of 97 concerts got a time and 14 a price. Not yet tried from Vercel's servers. Tixr blocks automated readers, so leave it out.
 
-**Next step (Michael):** run `events-tuesday` by hand from the schedules or cron jobs page of the Vercel project. If it isn't run, it runs by itself on Tuesday, December 29 at noon Eastern.
+**Next step (Claude, once Michael picks):** fix the gaps the first run showed, at the end of section 1 in `TODO.md`. Then check the first scheduled run, Tuesday, December 29 at noon Eastern.
 
-**Then (Claude):** check `weekend_events` in Supabase and make a plan on the live site. A test run on December 26 saved 51 WXPN and 31 Grid events. No home games in that window was correct.
+**Next step (Michael):** check the place list, `packages/core/src/providers/curated.ts`.
 
 **Open questions for Michael:**
 
@@ -30,7 +30,7 @@ Handoff from 2026-12-27.
 
 ## Now
 
-**Phase 1, real suggestions near Philadelphia, is in progress.** The live site uses real places. Events appear after the first pull.
+**Phase 1, real suggestions near Philadelphia, is in progress.** The live site uses real places and real events.
 
 Built: one shared event list that everyone's plan is picked from. It refreshes Tuesday at noon and Friday at 8 AM Eastern (`apps/web/vercel.json`), covering today through the end of the following weekend (about two weekends).
 
@@ -40,6 +40,7 @@ Built: one shared event list that everyone's plan is picked from. It refreshes T
 | Concerts                         | WXPN's calendar                                                     |
 | Markets, festivals, outdoors     | Grid magazine's calendar                                            |
 | Parades, festivals, bigger shows | Claude web search, shown as "Unverified". Off until its key is set. |
+| Big yearly events                | Our own list, `packages/core/src/feeds/big-events.ts`               |
 | Food, hikes, museums, bars       | Our own list, `packages/core/src/providers/curated.ts`              |
 
 **What is left, in order, is in [`TODO.md`](TODO.md).** Start there.
@@ -65,7 +66,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 
 - Live site and previews, connected to Supabase.
 - Sign-up by emailed link, tested on the live site on 2026-12-27. Open the link in the same browser you signed up in.
-- Supabase matches `supabase/migrations`. The `weekend_events` table is there but empty. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
+- Supabase matches `supabase/migrations`. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 
 ## Decisions

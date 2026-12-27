@@ -34,6 +34,8 @@ export * from "./feeds/collect";
 export * from "./feeds/sports";
 export * from "./feeds/events-calendar";
 export * from "./feeds/venues";
+export * from "./feeds/ticket-page";
+export * from "./feeds/big-events";
 export * from "./feeds/web-research";
 
 // Pipeline

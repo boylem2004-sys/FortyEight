@@ -4,11 +4,16 @@ import type { Suggestion } from "../schemas/suggestion";
 /** Gets a URL and returns parsed JSON. Throws on any failure. Passed in, so core stays portable. */
 export type FetchJson = (url: string) => Promise<unknown>;
 
+/** Gets a web page as text. Throws on any failure. */
+export type FetchText = (url: string) => Promise<string>;
+
 export interface FeedInput {
   window: DateRange;
   /** IANA zone the events are in. */
   timezone: string;
   fetchJson: FetchJson;
+  /** Leave out to skip reading ticket pages. */
+  fetchText?: FetchText;
 }
 
 export interface FeedResult {

@@ -8,16 +8,9 @@ Last updated: 2026-12-27
 
 ## 1. Turn on real events
 
-Do these top to bottom. Pull request 10 holds all the code.
+The code is live and both keys are set. What is left:
 
-- [ ] **Make `CRON_SECRET`.** (You) In a password manager, generate 40 letters and numbers, no symbols. Save it there.
-- [ ] **Copy the Supabase secret key.** (You) Supabase, Settings, API Keys, "Publishable and secret API keys" tab. Copy the one starting with `sb_secret_`. Skip the older `service_role` key that starts with `eyJ`, because Supabase is phasing it out in early 2027.
-- [ ] **Add both in Vercel.** (You) Project `forty-eight`, Settings, Environment Variables. Mark both Sensitive.
-  - `CRON_SECRET`: Production only.
-  - `SUPABASE_SERVICE_ROLE_KEY`: Production and Preview. Paste the `sb_secret_` key here, even though the name is the old one.
-- [ ] **Redeploy the pull request 10 preview.** (You) Vercel, Deployments, the latest one for its branch, "..." menu, Redeploy. It should then show real places and no "sample" label. There are no events yet.
-- [ ] **Check the place list.** (You) Read `packages/core/src/providers/curated.ts`, or look through plans on the preview. Claude wrote it from general knowledge, so check that each place is still open, and that its price, link, and spot are right. Add your own favorites.
-- [ ] **Merge pull request 10.** (You) Choose "Create a merge commit".
+- [ ] **Check the place list.** (You) Visitors see it now. Read `packages/core/src/providers/curated.ts`, or look through plans on the site. Claude wrote it from general knowledge, so check that each place is still open, and that its price, link, and spot are right. Add your own favorites.
 - [ ] **Run the pull once by hand.** (You) In the Vercel project, find the schedules page and run `events-tuesday`.
 - [ ] **Check the first run.** (Claude) Events saved, none in the wrong town, and a real plan looks right.
 - [ ] **Check the first scheduled runs.** (Claude) Tuesday at noon and Friday at 8 AM Eastern, up to 15 minutes late.

@@ -6,6 +6,18 @@ Rules for working in this repo. Read `STATUS.md` first for where things stand an
 
 Update `STATUS.md` yourself, without being asked, in the same commit as the work, whenever something in it changes: a phase or feature finished, a setting or key added, a decision made, a new to-do or known problem. Change the date, delete what is no longer true, and keep it to about one page. It describes the present, it is not a log. Never put secret values in it, only names and whether they are set.
 
+## When the user moves to a new chat
+
+When Michael or Liam says they are moving to a new chat or coding session, write a handoff before you answer. Do it every time, without being asked again:
+
+1. Check the real state first: git branches, open pull requests, the live site, and which Vercel keys are set (names only). Don't go from memory of the chat.
+2. Rewrite "Pick up here" at the top of `STATUS.md`: what was just finished, what is half done, the very next step and who does it, open questions, and anything learned that the code doesn't show. Replace the old one. Keep it under about 25 lines.
+3. Update the rest of `STATUS.md`, and check off or add items in `TODO.md`.
+4. Commit and push to their branch. A new chat starts from `main`, so offer a pull request, and tell them the handoff only shows up there once it is merged.
+5. If this session has memory tools, save the same handoff there too, so it carries over even before the merge.
+
+This repo is public. Never put secret values, email addresses, or private details in a handoff.
+
 ## Where code goes
 
 - Business logic goes in `packages/core`. Components only render and call hooks.

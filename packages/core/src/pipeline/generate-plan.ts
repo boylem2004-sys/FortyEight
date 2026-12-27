@@ -92,7 +92,7 @@ async function searchProvider(
  * resolve location -> fan out to providers -> normalize -> distance ->
  * dedupe -> hard filter -> (web research fallback) -> rank -> plan.
  *
- * Caching (F8) and persistence (plans, plan_items) are added in Phase 1.
+ * Caching (F8) and persistence (plans, plan_items) come in later phases.
  */
 export async function generatePlan(request: PlanRequest, deps: PipelineDeps): Promise<Plan> {
   const prefs = request.preferences;

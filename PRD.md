@@ -1,6 +1,6 @@
 # FortyEight: Product Requirements Document (v0.1, Foundation)
 
-> Formerly "Weekender". Audience: Claude Code. This doc sets up the repo foundation. Build Phase 0 only (see section 12). Do not build features beyond Phase 0 unless asked.
+> Formerly "Weekender". Audience: Claude Code. The phases in section 12 were reset on 2026-12-27 and win over anything older in this doc. Build the current phase in `STATUS.md`, and nothing beyond it unless asked.
 
 ---
 
@@ -14,6 +14,8 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ### Goals (v1)
 
+> v1 here is the original plan. The MVP is now Phases 0 to 5 in section 12, which includes groups, chat, and voting, and leaves payments for after launch.
+
 - Onboarding that captures: location, interests, budget, group size, liked event types.
 - Generate 5 to 10 ranked suggestions for a chosen weekend, each with: title, category, date/time, venue, distance, price per person, why it fits, and a link out.
 - Save preferences so repeat use is one tap.
@@ -22,9 +24,8 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ### Non-goals (v1)
 
-- Buying tickets inside the app (we link out).
-- Group voting, shared plans, chat (Phase 3+).
-- Full itinerary building with travel times (Phase 3+).
+- Buying tickets inside the app (we link out until Phase 8).
+- Full itinerary building with travel times.
 - Android (Expo makes this cheap later, but not in scope).
 
 ## 3. Target user
@@ -53,18 +54,18 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 | ID  | Requirement                                                                       | Phase |
 | --- | --------------------------------------------------------------------------------- | ----- |
 | F1  | Capture and validate onboarding inputs (shared zod schema)                        | 0     |
-| F2  | Store preferences per user (Supabase) and in local state for anon users           | 1     |
+| F2  | Store preferences per user (Supabase) and in local state for anon users           | 2     |
 | F3  | Resolve location to lat/lng + display name (geolocation or geocoding)             | 1     |
 | F4  | Fetch candidate items from providers (section 7) for location, radius, date range | 1     |
 | F5  | Normalize all provider results into one `Suggestion` shape                        | 1     |
 | F6  | Hard filters: date range, radius, price per person <= budget max                  | 1     |
-| F7  | AI ranking + "why this fits" text using user interests and group size             | 1     |
+| F7  | AI ranking + "why this fits" text using user interests and group size             | 5     |
 | F8  | Cache provider results by area + date to protect API quotas                       | 1     |
-| F9  | Save/unsave suggestions                                                           | 1     |
-| F10 | Auth: email magic link, Google, Sign in with Apple                                | 1     |
-| F11 | Usage limits: free tier N plans per month, tracked server side                    | 2     |
-| F12 | Stripe subscription: Checkout, webhooks, Customer Portal                          | 2     |
-| F13 | Entitlements table that is payment-source agnostic (Stripe now, Apple IAP later)  | 2     |
+| F9  | Save/unsave suggestions                                                           | 2     |
+| F10 | Auth: email magic link, Google, Sign in with Apple                                | 2     |
+| F11 | Usage limits: free tier N plans per month, tracked server side                    | 7     |
+| F12 | Stripe subscription: Checkout, webhooks, Customer Portal                          | 7     |
+| F13 | Entitlements table that is payment-source agnostic (Stripe now, Apple IAP later)  | 7     |
 
 ## 6. Non-functional requirements
 
@@ -198,8 +199,8 @@ fortyeight/
 
 ### Pricing placeholder (to validate)
 
-- Free: 3 plans per month.
-- Pro: ~$4.99/month, unlimited plans, saved history, (later) group features.
+- Free: about 1 to 2 plans per group per month.
+- Paid: about $1 per user per month.
 
 ## 11. Data model (Supabase / Postgres)
 
@@ -296,7 +297,7 @@ create table usage_counters (
 
 ## 12. Build phases
 
-### Phase 0: Foundation (BUILD THIS NOW)
+### Phase 0: Foundation (done)
 
 Goal: a deployed, empty-but-real skeleton where every layer is wired.
 
@@ -318,17 +319,52 @@ Goal: a deployed, empty-but-real skeleton where every layer is wired.
 
 **Phase 0 done when:** `pnpm dev` runs the web app, the onboarding flow works end to end with fixture results, CI is green, and the Vercel preview deploy loads.
 
-### Phase 1: Real suggestions
+### Phase 1: Real events (done)
 
-Auth (magic link, Google, Apple), real Ticketmaster + Google Places providers, geocoding, cache, Claude ranking, save items.
+The scraper: a shared list of real events near Philadelphia, refreshed twice a week, plus our own place list. How it works is in `STATUS.md`.
 
-### Phase 2: Monetization
+### Phase 2: Accounts
 
-Stripe Checkout, webhook, Customer Portal, entitlements, usage limits, paywall UI.
+- Sign up, sign in, and sign out.
+- Each account has its own saved preferences and plans. Changing one account's never affects another's.
+- Plans move from the device to the database, protected by row level security.
 
-### Phase 3: Social and iOS
+### Phase 3: Groups
 
-Expo app in `apps/mobile`, group invites and voting, shareable plan links, push reminders.
+- Create a group and invite people to it.
+- Group chat.
+- Vote on activities, and land on the group's final pick.
+
+### Phase 4: Domain, email, and more sources
+
+- A domain with a mailbox.
+- Email automations.
+- API keys for Ticketmaster and other useful sources.
+
+### Phase 5: Smart recommendations
+
+- Anthropic key with a spend limit.
+- Claude scoring, recommendations, and reasons.
+- User feedback that refines later recommendations.
+- Polish. The launch is open to everyone, friends and strangers.
+
+### MVP launch (after Phase 5)
+
+### Phase 6: iPhone app
+
+- Expo app in `apps/mobile`.
+- Text message integration.
+- Social media exports: a shareable image of the weekend, like Strava's route posts.
+
+### Phase 7: Paid tier
+
+- Free: about 1 to 2 plans per group per month.
+- Paid: about $1 per user per month, low enough that price is never the reason not to use it.
+- The goal is monthly recurring revenue.
+
+### Phase 8: Tickets
+
+- Ticket purchasing, raffles, or both, as a second source of revenue.
 
 ## 13. CLAUDE.md rules (create this file)
 
@@ -386,15 +422,15 @@ FREE_PLANS_PER_MONTH=3
 
 ## 16. Risks and open questions
 
-| Risk                                                       | Mitigation                                                                                      |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Thin data for small towns / indie events                   | AI web fallback, clearly labeled unverified.                                                    |
-| Price data missing (bars, parks, many events)              | Show "price unknown", use Google price level as estimate, never hide the item silently.         |
-| AI hallucinated events                                     | Ranking picks only from candidate IDs. Web results must include source URL.                     |
-| Ticketmaster quota (5k/day)                                | Cache by area + date. Apply for higher limit once in production.                                |
-| Google Places cost at scale                                | Field masks to request only needed fields. Store place IDs only, per Google's terms.            |
-| Apple payment rules change                                 | Entitlements table is source agnostic.                                                          |
-| Commodity product (Google, Instagram, TikTok do discovery) | Differentiator must be group fit + budget fit + speed. Validate with real users before Phase 2. |
+| Risk                                                       | Mitigation                                                                                                 |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Thin data for small towns / indie events                   | AI web fallback, clearly labeled unverified.                                                               |
+| Price data missing (bars, parks, many events)              | Show "price unknown", use Google price level as estimate, never hide the item silently.                    |
+| AI hallucinated events                                     | Ranking picks only from candidate IDs. Web results must include source URL.                                |
+| Ticketmaster quota (5k/day)                                | Cache by area + date. Apply for higher limit once in production.                                           |
+| Google Places cost at scale                                | Field masks to request only needed fields. Store place IDs only, per Google's terms.                       |
+| Apple payment rules change                                 | Entitlements table is source agnostic.                                                                     |
+| Commodity product (Google, Instagram, TikTok do discovery) | Differentiator must be group fit + budget fit + speed. Validate with real users before charging (Phase 7). |
 
 Open questions:
 
@@ -414,8 +450,8 @@ Decisions made while building Phase 0 that differ from or add to the sections ab
   - `plans.resolved_location` and `plans.meta` so a stored plan can be returned in the same shape as `POST /api/v1/plans`.
   - Check constraints (radius options, budget order, plan owner present, period format) and a sign-up trigger that creates `profiles` and a free `entitlements` row.
   - `plan_items`, `entitlements`, and `usage_counters` are read-only for users. The server writes them with the service role so nobody can edit their own rank, tier, or plan count.
-- **Routes not built yet**: `plans/[id]`, `saved`, `geocode`, `billing/*`, `webhooks/stripe`, `saved/page`, and `account/page` belong to Phases 1 and 2. `plans` has POST only.
-- **Plans are kept on the device** (localStorage) until Phase 1 persistence, so `/results/[planId]` works after a reload on the same device.
+- **Routes not built yet**: `plans/[id]`, `saved`, `geocode`, `billing/*`, `webhooks/stripe`, `saved/page`, and `account/page` come in later phases. `plans` has POST only.
+- **Plans are kept on the device** (localStorage) until accounts save them (Phase 2), so `/results/[planId]` works after a reload on the same device.
 - **Phase 0 geocoding** uses a small fixture table (a dozen cities and ZIPs). Unknown places fall back to Philadelphia and the results page says so.
 - **Default dates**: Mon to Thu picks the coming Fri to Sun. Friday and Saturday pick the rest of the current weekend. Sunday rolls to next weekend.
 - **Web research trigger**: "movies/indie events" is read as the Movies or Festivals event type, or the Markets interest.

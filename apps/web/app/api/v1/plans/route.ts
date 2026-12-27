@@ -12,8 +12,8 @@ import { getPipelineDeps } from "@/lib/server/pipeline";
 /**
  * POST /api/v1/plans
  * Builds a ranked weekend plan from preferences + dates.
- * Anonymous use is allowed. Phase 1 adds auth-aware persistence and
- * Phase 2 adds usage limits here.
+ * Anonymous use is allowed. Phase 2 adds auth-aware persistence and
+ * Phase 7 adds usage limits here.
  */
 export async function POST(request: Request) {
   const parsed = await parseJsonBody(request, planRequestSchema, "plan request");

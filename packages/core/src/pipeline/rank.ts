@@ -28,7 +28,7 @@ export interface RankerInput {
 }
 
 /**
- * Picks and explains the best candidates. Phase 1 adds a Claude ranker that
+ * Picks and explains the best candidates. Phase 5 adds a Claude ranker that
  * implements this same interface.
  */
 export interface Ranker {

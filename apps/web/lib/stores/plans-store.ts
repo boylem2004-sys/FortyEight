@@ -15,7 +15,7 @@ export interface PendingPlanRequest {
 interface PlansState {
   /** What /results/new should generate. */
   pending: PendingPlanRequest | null;
-  /** Recent plans on this device, by id. Server persistence comes in Phase 1. */
+  /** Recent plans on this device, by id. Server persistence comes in Phase 2. */
   plans: Record<string, Plan>;
   /** Plan ids, newest first. */
   order: string[];

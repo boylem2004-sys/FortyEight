@@ -2,7 +2,7 @@
 
 Weekend planner. Tell it where you are, what your group likes, how many of you there are, and what you want to spend. It returns a short, ranked list of things to do this weekend.
 
-**Status: Phase 0 (foundation).** The whole flow works end to end with sample data. Real events, accounts, and payments come in later phases. See [`PRD.md`](./PRD.md).
+**Status: Phases 0 and 1 are done.** The live site plans weekends from real events. Accounts are next. See [`STATUS.md`](./STATUS.md) and [`PRD.md`](./PRD.md).
 
 **Michael and Liam:** the day-to-day workflow (branches, preview links, putting changes live) is in [Working together](#working-together-michael-and-liam).
 
@@ -18,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000. No env vars needed for Phase 0. To add them later, copy `.env.example` to `apps/web/.env.local`.
+Open http://localhost:3000. No env vars needed to run with sample data. To add them later, copy `.env.example` to `apps/web/.env.local`.
 
 ## Scripts
 
@@ -44,7 +44,7 @@ pnpm --filter @fortyeight/web exec playwright install chromium
 
 ```
 apps/web            Next.js 16 app: UI + /api/v1 route handlers
-apps/mobile         Expo app plan (Phase 3, README only)
+apps/mobile         Expo app plan (Phase 6, README only)
 packages/core       Schemas, types, pipeline, providers, ranking (pure TS)
 packages/api-client Typed client for /api/v1 (web + mobile)
 packages/db         Generated Supabase types + query helpers
@@ -211,7 +211,7 @@ git push
 1. Import the GitHub repo in Vercel.
 2. Set **Root Directory** to `apps/web`. Leave "Include files outside the root directory" on (the app imports `packages/*`).
 3. Framework preset: Next.js. Vercel detects pnpm from the lockfile. No custom build command needed.
-4. Add env vars from `.env.example` as you need them (none are required for Phase 0).
+4. Add env vars from `.env.example` as you need them (none are required for sample data).
 5. Every pushed branch gets its own preview link (see "Working together"). Check `https://<preview-url>/api/v1/health`.
 
 ## CI

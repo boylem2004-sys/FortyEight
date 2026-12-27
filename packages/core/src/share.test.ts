@@ -37,4 +37,12 @@ describe("planShareText", () => {
     expect(text).not.toContain(`Pick ${SHARE_MAX_ITEMS + 1}`);
     expect(text).toContain("...and 3 more");
   });
+
+  it("does not make up a start time", () => {
+    const plan = makePlan(1);
+    plan.items = [makeSuggestion({ startsAt: "2026-11-14T05:00:00.000Z", allDay: true })];
+    const text = planShareText(plan);
+    expect(text).toContain("(Sat, Nov 14. Check the time)");
+    expect(text).not.toContain("12:00 AM");
+  });
 });

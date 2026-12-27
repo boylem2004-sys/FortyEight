@@ -24,8 +24,8 @@ The phase is done. These are upkeep.
 
 Accounts:
 
-- [ ] **Set up Google sign-in.** (You) Make a sign-in client in Google Cloud, add your testers there, and paste its ID and secret into Supabase under Authentication, Providers, Google.
-- [ ] **A way to sign up, in, and out with Google.** (Claude) The only sign-up form today asks for an email and appears after sharing a plan. Its emails only reach our Supabase team, so hide it until Phase 4.
+- [ ] **Turn off "Confirm email".** (You) In Supabase under Authentication, in the Email provider settings. Without this, new people wait for an email that never reaches them.
+- [ ] **Sign up, in, and out with email and password.** (Claude) Replaces the emailed link, which only reaches our Supabase team and only shows after sharing a plan.
 - [ ] **Keep accounts apart.** (Claude) Signing out must clear the device, because today a second person signing in on the same browser would get the first person's answers saved to their account. Add tests that one account can't read or change another's.
 - [ ] **Save plans to the account.** (Claude) They live only on the device today. The `plans` and `plan_items` tables exist but are unused.
 - [ ] **Account page.** (Claude) See and change preferences, see past plans, delete the account.
@@ -49,7 +49,7 @@ Weekend timeline (rules are in `PRD.md`, Phase 2):
 ## Phase 4: Domain, email, and more sources
 
 - [ ] **Buy a domain with a mailbox.** (You)
-- [ ] **Sign-up email.** (You, then Claude) Set up a sender such as Resend with our domain. Sign-in links only work in the browser that asked for them, so switch to a 6-digit code.
+- [ ] **Sign-up email.** (You, then Claude) Set up a sender such as Resend with our domain. Then turn "Confirm email" back on, have early accounts confirm theirs, and add "forgot password". Must be done before launch.
 - [ ] **Email automations.** (You decide which, Claude builds)
 - [ ] **Try Ticketmaster again.** (You) With the new address. It would add show times, prices, and big arena shows. Read its terms on paid products first.
 - [ ] **The rest of the concert times and prices.** (You decide) 51 of 97 have no time and 81 have no price. Most of what is left sits on sites that block us, so it takes Ticketmaster or JamBase's paid feed. Try Chris' Jazz Cafe again, it returned an error on December 27.

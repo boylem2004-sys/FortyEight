@@ -62,7 +62,7 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 | F7  | AI ranking + "why this fits" text using user interests and group size             | 5     |
 | F8  | Cache provider results by area + date to protect API quotas                       | 1     |
 | F9  | Save/unsave suggestions                                                           | 2     |
-| F10 | Auth: email magic link, Google, Sign in with Apple                                | 2     |
+| F10 | Auth: email and password. Google and Apple later                                  | 2     |
 | F11 | Usage limits: free tier N plans per month, tracked server side                    | 8     |
 | F12 | Stripe subscription: Checkout, webhooks, Customer Portal                          | 8     |
 | F13 | Entitlements table that is payment-source agnostic (Stripe now, Apple IAP later)  | 8     |
@@ -327,7 +327,7 @@ The scraper: a shared list of real events near Philadelphia, refreshed twice a w
 
 Accounts:
 
-- Sign up, sign in, and sign out. Google sign-in for the first test users. Email sign-in for everyone waits for the domain in Phase 4.
+- Sign up, sign in, and sign out. Email and password, kept by Supabase Auth. Confirming emails and resetting passwords by email wait for the domain in Phase 4.
 - Each account has its own saved preferences and plans. Changing one account's never affects another's.
 - Plans move from the device to the database, protected by row level security.
 

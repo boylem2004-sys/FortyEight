@@ -327,7 +327,7 @@ The scraper: a shared list of real events near Philadelphia, refreshed twice a w
 
 Accounts:
 
-- Sign up, sign in, and sign out. Email and password, kept by Supabase Auth. Confirming emails and resetting passwords by email wait for the domain in Phase 4.
+- Sign up, sign in, and sign out. Email and password, kept by Supabase Auth, with an emailed link to confirm the address and a "forgot password" email.
 - Each account has its own saved preferences and plans. Changing one account's never affects another's.
 - Plans move from the device to the database, protected by row level security.
 

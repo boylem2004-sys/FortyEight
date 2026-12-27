@@ -6,6 +6,8 @@ import type { LatLng } from "../geo";
  */
 const VENUES: Record<string, readonly [lat: number, lng: number]> = {
   "118 north": [40.0445, -75.3877],
+  // Inside Parx Casino in Bensalem, like Liberty Bell Gastropub.
+  "360": [40.1187, -74.9516],
   "ardmore music hall": [40.0079, -75.2857],
   "arden gild hall": [39.8093, -75.4867],
   "cellar dog": [39.9489, -75.1622],
@@ -18,6 +20,7 @@ const VENUES: Record<string, readonly [lat: number, lng: number]> = {
   "johnny brendas": [39.9727, -75.1343],
   "keswick theatre": [40.1035, -75.1527],
   "kung fu necktie": [39.9776, -75.1322],
+  "liberty bell gastropub": [40.1187, -74.9516],
   "marian anderson hall": [39.9469, -75.1651],
   milkboy: [39.9499, -75.1587],
   "new hope winery": [40.3563, -74.9859],
@@ -28,6 +31,7 @@ const VENUES: Record<string, readonly [lat: number, lng: number]> = {
   philamoca: [39.9618, -75.1575],
   "sellersville theater": [40.3543, -75.3085],
   "south jazz club": [39.9636, -75.1618],
+  "the kelly center": [39.979, -75.309],
   "the met philadelphia": [39.9698, -75.1602],
   "the mill at rockdale": [39.8913, -75.4349],
   "the fillmore philadelphia": [39.9655, -75.1349],

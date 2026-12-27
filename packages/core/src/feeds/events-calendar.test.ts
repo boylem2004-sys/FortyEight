@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   eventsCalendarFeed,
   guessCategory,
+  isErrand,
   isNearbyTown,
   normalizeCalendarEvent,
   parseCost,
@@ -151,11 +152,54 @@ describe("guessCategory and isNearbyTown", () => {
     expect(guessCategory("The Beths", "concert")).toBe("concert");
   });
 
+  it.each([
+    ["LumiNature presented by PNC Bank", "festival"],
+    ["FallFest at Historic RittenhouseTown", "festival"],
+    ["Passyunk Ave Hot Chocolate Crawl", "festival"],
+    ["New Year’s Eve, Steeped.", "festival"],
+    ["New Year’s Resolution Nature Walk", "outdoors"],
+    ["Thursday Noon Bird Walks", "outdoors"],
+    ["Early Morning Owl Prowl", "outdoors"],
+    ["Winter Campfire Elevenses", "outdoors"],
+    ["Plant Swap", "market"],
+    ["Art of Alchemy Self-Guided Visit", "attraction"],
+    ["Schooling Against The Prison Book Tour", "other"],
+    ["DIY Tropical Terrarium", "class"],
+    ["Making Politics Legible", "other"],
+  ])("sorts %s as %s", (title, category) => {
+    expect(guessCategory(title, "other")).toBe(category);
+  });
+
   it("matches towns loosely", () => {
     expect(isNearbyTown(" philadelphia ")).toBe(true);
     expect(isNearbyTown("Camden")).toBe(true);
     expect(isNearbyTown("Allentown")).toBe(false);
     expect(isNearbyTown("")).toBe(false);
+  });
+});
+
+describe("isErrand", () => {
+  it.each([
+    "One Day Styrofoam Collection at Shift",
+    "Volunteer – Winter Gardening",
+    "Mobile Constituent Services with State Rep Regina Young",
+    "Story Time with Fairmount Water Works",
+    "Community Care with Southwest CDC",
+  ])("skips %s", (title) => {
+    expect(isErrand(title, [])).toBe(true);
+  });
+
+  it("skips events tagged as volunteering, and keeps real plans", () => {
+    expect(isErrand("Leaf & Learn", ["Volunteer Opportunities"])).toBe(true);
+    for (const title of ["LumiNature", "Night Hike: Starlight Hike", "Senegalese Drumming"]) {
+      expect(isErrand(title, ["Family and Kids"])).toBe(false);
+    }
+  });
+
+  it("only applies to sites that ask for it", () => {
+    const shift = event({ title: "Volunteer Day" });
+    expect(normalizeCalendarEvent(shift, site, TZ)).not.toBeNull();
+    expect(normalizeCalendarEvent(shift, { ...site, skipErrands: true }, TZ)).toBeNull();
   });
 });
 

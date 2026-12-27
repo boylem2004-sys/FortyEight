@@ -10,9 +10,9 @@ Handoff from 2026-12-27.
 
 **Just finished:** the first real pull ran on 2026-12-27, started by hand. All 7 free sources worked and saved 154 events, so `CRON_SECRET` and the save step both work. Test plans on the live site mix real concerts, games, and places. The Mummers Parade, New Year's Eve fireworks, and Tattoo Arts Festival are on it too.
 
-**Also live, from pull request 12:** the hand-made big-event list, and concert times and prices read from WXPN's listings and from DICE and City Winery ticket pages (`feeds/ticket-page.ts`, no AI key needed). The second pull on December 27 ran it from Vercel: 38 of 97 concerts have a time and 14 a price. Tixr blocks automated readers, so leave it out.
+**Also live, from pull request 12:** the hand-made big-event list, and concert times and prices read from WXPN's listings and from DICE and City Winery ticket pages (`feeds/ticket-page.ts`, no AI key needed). The second pull on December 27 ran it from Vercel: 38 of 97 concerts have a time and 14 a price. Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out.
 
-**On the `michael` branch, not live until merged:** Grid events are sorted better, errands like volunteer shifts are skipped, and the first question has a new choice, "Museums and tours". It also brings back the 6 museums on our place list, which no choice led to. In a trial, 40 of Grid's 52 events can show, up from 15. After merging, wait for the deploy, then run `events-tuesday` once so saved events are re-sorted.
+**On the `michael` branch, not live until merged:** Grid events are sorted better, errands like volunteer shifts are skipped, and the first question has a new choice, "Museums and tours". It also brings back the 6 museums on our place list, which no choice led to. In a trial, 40 of Grid's 52 events can show, up from 15. Four more ticket sites are read too (Johnny Brenda's, Kung Fu Necktie, TicketLeap, Ensemble Arts), so 46 of 97 concerts have a time and 16 a price. After merging, wait for the deploy, then run `events-tuesday` once so saved events are re-sorted.
 
 **Next step (Claude):** check the first scheduled run, Tuesday, December 29 at noon Eastern.
 

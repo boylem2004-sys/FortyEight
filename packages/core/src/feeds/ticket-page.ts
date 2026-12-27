@@ -1,12 +1,21 @@
-import { localDateOf, type IsoDate } from "../dates";
+import { localDateOf, zonedTimeToUtc, type IsoDate } from "../dates";
 import type { Suggestion } from "../schemas/suggestion";
+import { plainText } from "../text";
 
 /**
  * Ticket sites whose event pages we read for a start time and price. Each one
- * was checked: its robots.txt allows it, and its pages carry schema.org data.
- * Tixr blocks automated readers, so it stays off this list.
+ * was checked: its robots.txt allows it, and its pages give a time we can read.
+ * Tixr, Etix, TicketWeb, and AXS turn automated readers away, so they stay off
+ * this list.
  */
-const TICKET_PAGE_HOSTS: ReadonlySet<string> = new Set(["dice.fm", "tickets.citywinery.com"]);
+const TICKET_PAGE_HOSTS: ReadonlySet<string> = new Set([
+  "dice.fm",
+  "tickets.citywinery.com",
+  "events.ticketleap.com",
+  "johnnybrendas.com",
+  "kungfunecktie.com",
+  "www.ensembleartsphilly.org",
+]);
 
 /** The page to read for details, or null when the link isn't to a site we read. */
 export function ticketPageUrl(link: string | null): string | null {
@@ -54,11 +63,39 @@ function schemaObjects(html: string): Json[] {
   return out;
 }
 
+/**
+ * null for 0 as well. Some venues put 0 in the data and the real price only on
+ * the page, and calling a paid show free is worse than giving no price.
+ */
 const toCents = (value: unknown): number | null => {
   const text = typeof value === "number" ? String(value) : value;
   if (typeof text !== "string" || !/^\d+(\.\d+)?$/.test(text.trim())) return null;
-  return Math.round(Number(text) * 100);
+  return Math.round(Number(text) * 100) || null;
 };
+
+/**
+ * The time from text like "Jan 5, 2027 at 7:00PM", for pages with no schema.org
+ * event. null unless the page gives exactly one time for that date.
+ */
+function writtenTime(html: string, date: IsoDate): string | null {
+  const [year = "", month = "", day = ""] = date.split("-");
+  const monthName = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec".split("|")[Number(month) - 1];
+  const text = plainText(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ")).replace(
+    /\s+/g,
+    " ",
+  );
+  const pattern = new RegExp(
+    `\\b${monthName}[a-z]*\\.? ${Number(day)}, ?${year},? at (\\d{1,2}):([0-5]\\d) ?([ap])m\\b`,
+    "gi",
+  );
+  const times = new Set(
+    [...text.matchAll(pattern)].map((match) => {
+      const hour = (Number(match[1]) % 12) + (match[3]!.toLowerCase() === "p" ? 12 : 0);
+      return `${String(hour).padStart(2, "0")}:${match[2]}`;
+    }),
+  );
+  return times.size === 1 ? [...times][0]! : null;
+}
 
 /**
  * Reads the show on `date` from a ticket page. null when the page has no show
@@ -76,7 +113,8 @@ export function readTicketPage(
     const start = item.startDate;
     // Needs a time and an offset. Without the offset we would be guessing the zone.
     if (typeof start !== "string" || !/T\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$/.test(start)) continue;
-    const ms = Date.parse(start);
+    // "-0500" isn't standard, so make it "-05:00" first.
+    const ms = Date.parse(start.replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
     if (Number.isNaN(ms)) continue;
     const startsAt = new Date(ms).toISOString();
     if (localDateOf(startsAt, timezone) !== date) continue;
@@ -92,7 +130,10 @@ export function readTicketPage(
       priceMaxCents: prices.length > 0 ? Math.max(...prices) : null,
     };
   }
-  return null;
+  const time = writtenTime(html, date);
+  return time
+    ? { startsAt: zonedTimeToUtc(date, time, timezone), priceMinCents: null, priceMaxCents: null }
+    : null;
 }
 
 /** Fills in only what the calendar left out. */

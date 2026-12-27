@@ -51,6 +51,22 @@ describe("readTicketPage", () => {
     expect(readTicketPage("<html></html>", "2026-12-28", TZ)).toBeNull();
   });
 
+  it("does not call a show free because the data says 0", () => {
+    const zero = { ...show, startDate: "2026-12-28T20:30:00-0500", offers: { price: 0 } };
+    expect(readTicketPage(page(zero), "2026-12-28", TZ)).toEqual({
+      startsAt: "2026-12-29T01:30:00.000Z",
+      priceMinCents: null,
+      priceMaxCents: null,
+    });
+  });
+
+  it("reads a written date and time, unless the day has two", () => {
+    const one = "<p>Jan 5,&nbsp; 2027 &nbsp;at 7:00PM</p><p>Jan 6, 2027 at 2:00PM</p>";
+    expect(readTicketPage(one, "2027-01-05", TZ)?.startsAt).toBe("2027-01-06T00:00:00.000Z");
+    expect(readTicketPage(`${one} Jan 5, 2027 at 2:00PM`, "2027-01-05", TZ)).toBeNull();
+    expect(readTicketPage(one, "2027-01-15", TZ)).toBeNull();
+  });
+
   it("leaves the price empty when there is none", () => {
     expect(readTicketPage(page({ ...show, offers: undefined }), "2026-12-28", TZ)).toMatchObject({
       priceMinCents: null,

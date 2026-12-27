@@ -13,7 +13,7 @@ The code is live, both keys are set, and the first pull worked. What is left:
 - [ ] **Check the place list.** (You) Visitors see it now. Read `packages/core/src/providers/curated.ts`, or look through plans on the site. Claude wrote it from general knowledge, so check that each place is still open, and that its price, link, and spot are right. Add your own favorites.
 - [ ] **Check the first scheduled runs.** (Claude) Tuesday at noon and Friday at 8 AM Eastern, up to 15 minutes late.
 - [ ] **Keep the big-event list going.** (You pick, Claude adds) `packages/core/src/feeds/big-events.ts` has 6 events through March. Details came from web search results, not the organizers' own pages, so click each link once. Add these when their dates are official: Lunar New Year parade (February), St. Patrick's Day Parade (March), Penn Relays (April), Broad Street Run (May).
-- [ ] **More concert times and prices.** (Claude) DICE and City Winery pages are read now. Try Etix, TicketWeb, AXS, and Chris' Jazz Cafe next, and check each site's rules first. JamBase has more, but it sells that data, so ask before using its pages.
+- [ ] **The rest of the concert times and prices.** (You decide) Most of what is left sits on sites that block us. Two ways forward: ask JamBase about its paid feed, or get a Ticketmaster key. Chris' Jazz Cafe returned an error on December 27, so try it again. SOUTH Jazz Club writes times differently on each page, so it was skipped.
 
 ## 2. Make the suggestions good
 
@@ -57,6 +57,6 @@ The code is live, both keys are set, and the first pull worked. What is left:
 
 Not needed for free first users.
 
-- [ ] **Permission for the event data.** The sports, WXPN, and Grid calendars are public, but nothing says we may use them in a paid product. ESPN's is undocumented and could change without notice, and MLB's own feed says non-commercial only. Ask WXPN and Grid, and move sports to a licensed source. WXPN's concert data credits JamBase, which sells a data feed.
+- [ ] **Permission for the event data.** The sports, WXPN, and Grid calendars are public, but nothing says we may use them in a paid product. ESPN's is undocumented and could change without notice, and MLB's own feed says non-commercial only. Ask WXPN and Grid, and move sports to a licensed source. WXPN's concert data credits JamBase, which sells a data feed. The ticket pages we read (listed in `ticket-page.ts`) allow it in robots.txt, but their terms have not been checked.
 - [ ] **Vercel plan.** We are on the free Hobby plan. Check its rules on commercial use.
 - [ ] **Payments.** Phase 2 in `PRD.md`.

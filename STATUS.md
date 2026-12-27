@@ -6,28 +6,27 @@ Last updated: 2026-12-27
 
 ## Pick up here
 
-Handoff from 2026-12-27.
+Handoff from 2026-12-27, evening.
 
-**Just finished:** the first real pull ran on 2026-12-27, started by hand. All 7 free sources worked and saved 154 events, so `CRON_SECRET` and the save step both work. Test plans on the live site mix real concerts, games, and places. The Mummers Parade, New Year's Eve fireworks, and Tattoo Arts Festival are on it too.
+**Just finished:** pull requests 12 and 13 are merged, and the live site runs them. Added: a hand-made big-event list, concert times and prices read from ticket pages without an AI key, better sorting of Grid events, and a "Museums and tours" choice.
 
-**Also live, from pull request 12:** the hand-made big-event list, and concert times and prices read from WXPN's listings and from DICE and City Winery ticket pages (`feeds/ticket-page.ts`, no AI key needed). The second pull on December 27 ran it from Vercel: 38 of 97 concerts have a time and 14 a price. Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out.
+**Half done:** the saved events are from a pull at 1:33 PM Eastern, before pull request 13. Until the next pull, LumiNature and other Grid events stay hidden. The four newest ticket sites have not been read from Vercel yet.
 
-**On the `michael` branch, not live until merged:** Grid events are sorted better, errands like volunteer shifts are skipped, and the first question has a new choice, "Museums and tours". It also brings back the 6 museums on our place list, which no choice led to. In a trial, 40 of Grid's 52 events can show, up from 15. Four more ticket sites are read too (Johnny Brenda's, Kung Fu Necktie, TicketLeap, Ensemble Arts), so 46 of 97 concerts have a time and 16 a price. After merging, wait for the deploy, then run `events-tuesday` once so saved events are re-sorted.
+**Next step (Michael):** run `events-tuesday` by hand in Vercel. If not, it runs by itself on Tuesday, December 29 at noon Eastern.
 
-**Next step (Claude):** check the first scheduled run, Tuesday, December 29 at noon Eastern.
-
-**Next step (Michael):** check the place list, `packages/core/src/providers/curated.ts`.
+**Then (Claude):** check the "Event refresh" line in the Vercel logs (kept about an hour), the `weekend_events` table, and a new live plan. In a trial, 46 of 97 concerts had a time, 16 had a price, and 40 of 52 Grid events could show. The table had 38, 14, and 15 before.
 
 **Open questions for Michael:**
 
 - Are the first users friends or strangers? It decides how much of section 3 in `TODO.md` can wait.
-- Who checks the web search finds each week?
-- Should the GitHub repo stay public?
+- Who checks the web search finds each week? Should the GitHub repo stay public?
 
 **Good to know:**
 
-- Plans are saved in the browser that made them. A plan made before the switch still shows sample data and links to example.com. Make a new plan to test.
-- Claude's cloud sessions can't delete GitHub branches. Do that on GitHub.
+- After a merge, wait about 2 minutes before running a pull. One run used the old code. `/api/v1/health` shows the live commit.
+- Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
+- Two date tests fail against `next dev` because of its "Dev Tools" button. Use a production build (`E2E_USE_BUILD=1`).
+- Old plans never update. Make a new plan to test.
 - Nothing can cost money until `ANTHROPIC_API_KEY` is added. Set a spend limit first.
 
 ## Now
@@ -39,7 +38,7 @@ Built: one shared event list that everyone's plan is picked from. It refreshes T
 | Kind                             | Source                                                              |
 | -------------------------------- | ------------------------------------------------------------------- |
 | Pro sports home games            | ESPN's public scoreboard                                            |
-| Concerts                         | WXPN's calendar                                                     |
+| Concerts                         | WXPN's calendar, plus times and prices from some ticket pages       |
 | Markets, festivals, outdoors     | Grid magazine's calendar                                            |
 | Parades, festivals, bigger shows | Claude web search, shown as "Unverified". Off until its key is set. |
 | Big yearly events                | Our own list, `packages/core/src/feeds/big-events.ts`               |

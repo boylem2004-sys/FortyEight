@@ -11,6 +11,7 @@ Last updated: 2026-12-27
 The code is live, both keys are set, and the first pull worked. What is left:
 
 - [ ] **Check the place list.** (You) Visitors see it now. Read `packages/core/src/providers/curated.ts`, or look through plans on the site. Claude wrote it from general knowledge, so check that each place is still open, and that its price, link, and spot are right. Add your own favorites.
+- [ ] **Run the pull once more.** (You, then Claude checks) Run `events-tuesday` so the saved events use the new sorting and ticket sites from pull request 13.
 - [ ] **Check the first scheduled runs.** (Claude) Tuesday at noon and Friday at 8 AM Eastern, up to 15 minutes late.
 - [ ] **Keep the big-event list going.** (You pick, Claude adds) `packages/core/src/feeds/big-events.ts` has 6 events through March. Details came from web search results, not the organizers' own pages, so click each link once. Add these when their dates are official: Lunar New Year parade (February), St. Patrick's Day Parade (March), Penn Relays (April), Broad Street Run (May).
 - [ ] **The rest of the concert times and prices.** (You decide) Most of what is left sits on sites that block us. Two ways forward: ask JamBase about its paid feed, or get a Ticketmaster key. Chris' Jazz Cafe returned an error on December 27, so try it again. SOUTH Jazz Club writes times differently on each page, so it was skipped.

@@ -20,9 +20,8 @@ Built: one shared event list that everyone's plan is picked from. It refreshes T
 
 To switch it on, in this order:
 
-1. Apply `supabase/migrations/20261227000000_weekend_events.sql` to Supabase.
-2. Set the keys below, merge to `main`, and redeploy. Schedules only run on the live site.
-3. Run it once from Vercel's schedules page, so the list isn't empty until Tuesday.
+1. Set the keys below, merge to `main`, and redeploy. Schedules only run on the live site.
+2. Run it once from Vercel's schedules page, so the list isn't empty until Tuesday.
 
 Next up:
 
@@ -55,7 +54,7 @@ Set each for Production and Preview, then redeploy. New values do nothing until 
 
 - Live site and previews, connected to Supabase.
 - Sign-up by emailed link, tested on the live site on 2026-12-27. Open the link in the same browser you signed up in.
-- Supabase matches `supabase/migrations`, except the new `weekend_events` one. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
+- Supabase matches `supabase/migrations`. The `weekend_events` table is there but empty. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 
 ## Before charging money

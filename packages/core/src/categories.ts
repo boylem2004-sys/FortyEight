@@ -18,6 +18,7 @@ export const EVENT_TYPE_CATEGORIES: Record<EventType, readonly Category[]> = {
   restaurants: ["restaurant"],
   outdoor_activities: ["outdoors"],
   classes_workshops: ["class"],
+  museums_tours: ["attraction"],
 };
 
 /** Which suggestion categories each interest tends to show up in. */
@@ -47,6 +48,7 @@ export const EVENT_TYPE_INTERESTS: Record<EventType, readonly Interest[]> = {
   restaurants: ["food_drink"],
   outdoor_activities: ["outdoors", "fitness"],
   classes_workshops: ["learning"],
+  museums_tours: ["arts", "learning"],
 };
 
 /** Unique interests for the picked event types, in the standard interest order. */

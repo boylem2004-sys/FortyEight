@@ -50,6 +50,7 @@ export const EVENT_TYPES = [
   "restaurants",
   "outdoor_activities",
   "classes_workshops",
+  "museums_tours",
 ] as const;
 
 export const eventTypeSchema = z.enum(EVENT_TYPES);
@@ -66,6 +67,7 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   restaurants: "Restaurants",
   outdoor_activities: "Outdoor activities",
   classes_workshops: "Classes and workshops",
+  museums_tours: "Museums and tours",
 };
 
 /* ------------------------------------------------------------------ */

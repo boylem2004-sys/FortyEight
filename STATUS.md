@@ -12,7 +12,9 @@ Handoff from 2026-12-27.
 
 **Also live, from pull request 12:** the hand-made big-event list, and concert times and prices read from WXPN's listings and from DICE and City Winery ticket pages (`feeds/ticket-page.ts`, no AI key needed). The second pull on December 27 ran it from Vercel: 38 of 97 concerts have a time and 14 a price. Tixr blocks automated readers, so leave it out.
 
-**Next step (Claude, once Michael picks):** fix the gaps the first run showed, at the end of section 1 in `TODO.md`. Then check the first scheduled run, Tuesday, December 29 at noon Eastern.
+**On the `michael` branch, not live until merged:** Grid events are sorted better, errands like volunteer shifts are skipped, and the first question has a new choice, "Museums and tours". It also brings back the 6 museums on our place list, which no choice led to. In a trial, 40 of Grid's 52 events can show, up from 15. After merging, wait for the deploy, then run `events-tuesday` once so saved events are re-sorted.
+
+**Next step (Claude):** check the first scheduled run, Tuesday, December 29 at noon Eastern.
 
 **Next step (Michael):** check the place list, `packages/core/src/providers/curated.ts`.
 

@@ -20,6 +20,8 @@ export interface EventsCalendarSite {
   oneKind: boolean;
   /** Category names that mean "around Philadelphia", for sites that sort events by region. */
   localCategories?: readonly string[];
+  /** Skip volunteer shifts, meetings, and other things that aren't a weekend plan. */
+  skipErrands?: boolean;
   /** Link to the calendar's own page. For sites whose outside links are someone's affiliate links. */
   linkToCalendar?: boolean;
 }
@@ -35,7 +37,13 @@ export const PHILLY_CALENDAR_SITES: readonly EventsCalendarSite[] = [
     linkToCalendar: true,
   },
   // Grid magazine. Markets, festivals, outdoors, and arts.
-  { id: "grid", baseUrl: "https://gridphilly.com", defaultCategory: "other", oneKind: false },
+  {
+    id: "grid",
+    baseUrl: "https://gridphilly.com",
+    defaultCategory: "other",
+    oneKind: false,
+    skipErrands: true,
+  },
 ];
 
 const text = z.string().nullish();
@@ -75,14 +83,44 @@ const pageSchema = z.object({
 const CATEGORY_WORDS: readonly [RegExp, Category][] = [
   [/\b(comedy|comedian|stand-?up|improv)\b/i, "comedy"],
   [/\b(market|flea|bazaar)\b/i, "market"],
-  [/\b(festival|fest|parade|fair|block party|celebration)\b/i, "festival"],
+  [
+    /\b(festival|(fall|harv|winter|spring|summer)?fest|parade|fair|block party|celebration)\b/i,
+    "festival",
+  ],
   [/\b(concert|live music|dj set|orchestra)\b/i, "concert"],
   [/\b(theater|theatre|musical|ballet|opera)\b/i, "theater"],
   [/\b(film|movie|screening)\b/i, "movie"],
   [/\b(class|workshop|lesson|training)\b/i, "class"],
   [/\b(exhibit|exhibition|exhibitions|gallery|museum|art show)\b/i, "attraction"],
-  [/\b(hike|walk|garden|paddle|bike|birding|trail)\b/i, "outdoors"],
+  [
+    /\b(hikes?|walks?|gardens?|paddle|boating|bikes?|biking|birds?|birding|trails?|campfire|owls?|foliage|foraging|wildlife)\b/i,
+    "outdoors",
+  ],
+  // Weaker clues, tried only when nothing above fits.
+  [
+    /\b(luminature|holiday lights|tree lighting|christmas village|kwanzaa|crawl|first fridays?|new year[\u2019']s (eve|day))\b/i,
+    "festival",
+  ],
+  [/\b(swap|plant sale|sample sale|sip (&|\+|and) shop|farm stand|art mart)\b/i, "market"],
+  [/\b(jam session|open mic|chorus|sing-?a-?long)\b/i, "concert"],
+  [
+    /\b((?<!book )tours?|open house|self-guided|mini golf|after hours|fridays after 5)\b/i,
+    "attraction",
+  ],
+  [
+    /\b(diy|make your own|sew|sewing|embroidery|crochet|bookbinding|printmaking|printing|painting|pottery|crafts?|terrarium|masterclass|how to|intro to|10[12])\b/i,
+    "class",
+  ],
 ];
+
+const VOLUNTEERING = /\b(volunteers?|volunteering|clean-?ups?)\b/i;
+const ERRANDS =
+  /\b(stewardship|tree tenders|tree planting|planting day|community planting|giveaway|distribution day|recycling|styrofoam|shredding|processing event|constituent|senator|sen|state rep|voter|election|renter[\u2019']?s|meeting|symposium|summit|conference|seminar|cohort|careers?|financ\w*|liheap|business|information session|training|virtual|online|story ?(time|hour)|teens?|ages \d+|for students|little explorers|sold out|vendor app|cpr|community care)\b/i;
+
+/** Things on a community calendar that nobody would pick as a weekend plan. */
+export function isErrand(title: string, categories: readonly string[]): boolean {
+  return VOLUNTEERING.test([title, ...categories].join(" ")) || ERRANDS.test(title);
+}
 
 /** Best guess from the words in a title and category names. */
 export function guessCategory(words: string, fallback: Category): Category {
@@ -172,6 +210,7 @@ export function normalizeCalendarEvent(
   const venue = event.venue && !Array.isArray(event.venue) ? event.venue : null;
   const venueName = venue?.venue ? plainText(venue.venue) || null : null;
   const categories = (event.categories ?? []).map((c) => plainText(c.name));
+  if (site.skipErrands && isErrand(title, categories)) return null;
   const lat = toNumber(venue?.geo_lat);
   const lng = toNumber(venue?.geo_lng);
   const spot =

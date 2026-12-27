@@ -4,9 +4,33 @@ Where the project stands. What is left is in `TODO.md`. Claude keeps this curren
 
 Last updated: 2026-12-27
 
+## Pick up here
+
+Handoff from 2026-12-27.
+
+**Just finished:** pull request 10 is merged and live. The site uses real places instead of sample data, checked with a new plan on the live site. `CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` are set in Vercel. `liam`, `michael`, and `main` are the only branches.
+
+**Half done:** the event list (`weekend_events`) is still empty. No pull has run yet, so plans show places but no concerts, games, or festivals. This also means `CRON_SECRET` is saved but not yet proven to work.
+
+**Next step (Michael):** run `events-tuesday` by hand from the schedules or cron jobs page of the Vercel project. If it isn't run, it runs by itself on Tuesday, December 29 at noon Eastern.
+
+**Then (Claude):** check `weekend_events` in Supabase and make a plan on the live site. A test run on December 26 saved 51 WXPN and 31 Grid events. No home games in that window was correct.
+
+**Open questions for Michael:**
+
+- Are the first users friends or strangers? It decides how much of section 3 in `TODO.md` can wait.
+- Who checks the web search finds each week?
+- Should the GitHub repo stay public?
+
+**Good to know:**
+
+- Plans are saved in the browser that made them. A plan made before the switch still shows sample data and links to example.com. Make a new plan to test.
+- Claude's cloud sessions can't delete GitHub branches. Do that on GitHub.
+- Nothing can cost money until `ANTHROPIC_API_KEY` is added. Set a spend limit first.
+
 ## Now
 
-**Phase 1, real suggestions near Philadelphia, is in progress.** The live site shows sample data until section 1 of `TODO.md` is done.
+**Phase 1, real suggestions near Philadelphia, is in progress.** The live site uses real places. Events appear after the first pull.
 
 Built: one shared event list that everyone's plan is picked from. It refreshes Tuesday at noon and Friday at 8 AM Eastern (`apps/web/vercel.json`), covering today through the end of the following weekend (about two weekends).
 
@@ -26,16 +50,16 @@ To hide a bad event, set `hidden` to true on its row in `weekend_events`. Refres
 
 Set each for Production and Preview (`CRON_SECRET` only needs Production), then redeploy. New values do nothing until a redeploy.
 
-| Name                             | Status  | What it is for                                                                                                    |
-| -------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`       | Set     | Accounts. Public value.                                                                                           |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Set     | Accounts. Public value (the `sb_publishable_` key).                                                               |
-| `CRON_SECRET`                    | Needed  | Lets only Vercel start the refresh. Any random string, 16+ characters.                                            |
-| `TICKETMASTER_API_KEY`           | On hold | Not used yet. Sign-up rejects Gmail and wants a company email.                                                    |
-| `GOOGLE_MAPS_API_KEY`            | Later   | Opening hours. Needs billing on, so set a budget alert.                                                           |
-| `ANTHROPIC_API_KEY`              | Needed  | Web search for events, later ranking. Costs money, so set a spend limit.                                          |
-| `SUPABASE_SERVICE_ROLE_KEY`      | Needed  | The event list. Turns real results on. Use the new `sb_secret_` key. Mark it Sensitive, never paste it in a chat. |
-| `AI_MODEL_RANK`, `AI_MODEL_FAST` | Needed  | Model names, not secret. Copy from `.env.example`.                                                                |
+| Name                             | Status           | What it is for                                                                                                    |
+| -------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`       | Set              | Accounts. Public value.                                                                                           |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Set              | Accounts. Public value (the `sb_publishable_` key).                                                               |
+| `CRON_SECRET`                    | Set (Production) | Lets only Vercel start the refresh. Any random string, 16+ characters.                                            |
+| `TICKETMASTER_API_KEY`           | On hold          | Not used yet. Sign-up rejects Gmail and wants a company email.                                                    |
+| `GOOGLE_MAPS_API_KEY`            | Later            | Opening hours. Needs billing on, so set a budget alert.                                                           |
+| `ANTHROPIC_API_KEY`              | Needed           | Web search for events, later ranking. Costs money, so set a spend limit.                                          |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Set              | The event list. Turns real results on. Use the new `sb_secret_` key. Mark it Sensitive, never paste it in a chat. |
+| `AI_MODEL_RANK`, `AI_MODEL_FAST` | Needed           | Model names, not secret. Copy from `.env.example`.                                                                |
 
 ## Working today
 

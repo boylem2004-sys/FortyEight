@@ -1,6 +1,10 @@
 # CLAUDE.md
 
-Rules for working in this repo. Read `PRD.md` for what we are building and which phase we are in.
+Rules for working in this repo. Read `STATUS.md` first for where things stand and what is next, then `PRD.md` for what we are building.
+
+## Keep STATUS.md current
+
+Update `STATUS.md` yourself, without being asked, in the same commit as the work, whenever something in it changes: a phase or feature finished, a setting or key added, a decision made, a new to-do or known problem. Change the date, delete what is no longer true, and keep it to about one page. It describes the present, it is not a log. Never put secret values in it, only names and whether they are set.
 
 ## Where code goes
 

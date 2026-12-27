@@ -14,7 +14,7 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ### Goals (v1)
 
-> v1 here is the original plan. The MVP is now Phases 0 to 5 in section 12, which includes groups, chat, and voting, and leaves payments for after launch.
+> v1 here is the original plan. The MVP is now Phases 0 to 5 in section 12, which includes the weekend timeline, groups, and voting, and leaves payments for after launch.
 
 - Onboarding that captures: location, interests, budget, group size, liked event types.
 - Generate 5 to 10 ranked suggestions for a chosen weekend, each with: title, category, date/time, venue, distance, price per person, why it fits, and a link out.
@@ -24,8 +24,8 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ### Non-goals (v1)
 
-- Buying tickets inside the app (we link out until Phase 8).
-- Full itinerary building with travel times.
+- Buying tickets inside the app (we link out until Phase 9).
+- Travel times between picks (Phase 7).
 - Android (Expo makes this cheap later, but not in scope).
 
 ## 3. Target user
@@ -63,9 +63,9 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 | F8  | Cache provider results by area + date to protect API quotas                       | 1     |
 | F9  | Save/unsave suggestions                                                           | 2     |
 | F10 | Auth: email magic link, Google, Sign in with Apple                                | 2     |
-| F11 | Usage limits: free tier N plans per month, tracked server side                    | 7     |
-| F12 | Stripe subscription: Checkout, webhooks, Customer Portal                          | 7     |
-| F13 | Entitlements table that is payment-source agnostic (Stripe now, Apple IAP later)  | 7     |
+| F11 | Usage limits: free tier N plans per month, tracked server side                    | 8     |
+| F12 | Stripe subscription: Checkout, webhooks, Customer Portal                          | 8     |
+| F13 | Entitlements table that is payment-source agnostic (Stripe now, Apple IAP later)  | 8     |
 
 ## 6. Non-functional requirements
 
@@ -323,17 +323,31 @@ Goal: a deployed, empty-but-real skeleton where every layer is wired.
 
 The scraper: a shared list of real events near Philadelphia, refreshed twice a week, plus our own place list. How it works is in `STATUS.md`.
 
-### Phase 2: Accounts
+### Phase 2: Accounts and the weekend timeline
 
-- Sign up, sign in, and sign out.
+Accounts:
+
+- Sign up, sign in, and sign out. Google sign-in for the first test users. Email sign-in for everyone waits for the domain in Phase 4.
 - Each account has its own saved preferences and plans. Changing one account's never affects another's.
 - Plans move from the device to the database, protected by row level security.
 
-### Phase 3: Groups
+Weekend timeline:
+
+- Each pick's card has its own website link. The rest of the card adds the pick to the timeline.
+- The timeline is a calendar of the weekend. A pick fills a block of it.
+- When adding a pick, the person drags a start slider and an end slider to when they expect to be there. The sliders can't go past the event's start or end.
+- Missing times are assumed and marked "estimated". The sliders can't go past an assumed time either. Events get a typical length (such as 3 hours for a concert). Places with no hours, like restaurants and museums, get typical hours for their kind. Real times replace these before the MVP launch.
+- Picks may overlap. The overlapping part shows in orange.
+
+### Phase 3: Groups and voting
 
 - Create a group and invite people to it.
-- Group chat.
-- Vote on activities, and land on the group's final pick.
+- Members add events to a shared shortlist.
+- Everyone marks each one In, Maybe, or Out. Votes show names, so the group knows who is coming.
+- People can vote from an invite link with just a name, no account needed.
+- Each weekend has its own group admin, picked by the members and changeable every week, so someone else can step in when a friend is away. Until members pick one, it is whoever made the group.
+- That weekend's admin has the final say and puts the winners on the group's timeline. When two overlap, the one with more In votes is suggested.
+- No chat. Groups already have a group text.
 
 ### Phase 4: Domain, email, and more sources
 
@@ -356,15 +370,21 @@ The scraper: a shared list of real events near Philadelphia, refreshed twice a w
 - Text message integration.
 - Social media exports: a shareable image of the weekend, like Strava's route posts.
 
-### Phase 7: Paid tier
+### Phase 7: Maps and commute times
+
+- Google and Apple Maps integrations.
+- Plans account for the time it takes to get from one pick to the next.
+
+### Phase 8: Paid tier
 
 - Free: about 1 to 2 plans per group per month.
 - Paid: about $1 per user per month, low enough that price is never the reason not to use it.
 - The goal is monthly recurring revenue.
+- To discuss when this phase starts: at $1 a month, card fees of 2.9% + 30 cents leave about 67 cents, so $1,000 a month takes about 1,500 paying users. $10 a year would leave about 78 cents a month.
 
-### Phase 8: Tickets
+### Phase 9: Tickets
 
-- Ticket purchasing, raffles, or both, as a second source of revenue.
+- Ticket purchasing, as a second source of revenue.
 
 ## 13. CLAUDE.md rules (create this file)
 
@@ -430,7 +450,7 @@ FREE_PLANS_PER_MONTH=3
 | Ticketmaster quota (5k/day)                                | Cache by area + date. Apply for higher limit once in production.                                           |
 | Google Places cost at scale                                | Field masks to request only needed fields. Store place IDs only, per Google's terms.                       |
 | Apple payment rules change                                 | Entitlements table is source agnostic.                                                                     |
-| Commodity product (Google, Instagram, TikTok do discovery) | Differentiator must be group fit + budget fit + speed. Validate with real users before charging (Phase 7). |
+| Commodity product (Google, Instagram, TikTok do discovery) | Differentiator must be group fit + budget fit + speed. Validate with real users before charging (Phase 8). |
 
 Open questions:
 

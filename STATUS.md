@@ -8,15 +8,15 @@ Last updated: 2026-12-27
 
 **Just finished:** `events-tuesday` ran on the live site on December 27 at 1:59 PM Eastern, with the code from pull request 13. Every feed worked and 150 events are saved: 46 of 97 concerts have a time, 16 have a price, and 40 of 45 Grid events can show. Four test plans on the live site came back with real events in under 2 seconds.
 
-**Also just finished:** Michael reset the phases. They are in `PRD.md` section 12, and `TODO.md` follows them. Phase 1 is done and Phase 2 (accounts) is next. The MVP launches to everyone after Phase 5.
+**Also just finished:** Michael reset the phases. They are in `PRD.md` section 12, and `TODO.md` follows them. Phase 1 is done and Phase 2 (accounts and the weekend timeline) is next. The MVP launches to everyone after Phase 5.
 
-**Next step (Michael):** decide how people outside the team sign in before Phase 4 (see "Decide first" in `TODO.md`). Then Claude starts Phase 2.
+**Next step (Michael):** set up the Google sign-in client (first item under Phase 2 in `TODO.md`). Claude can start Phase 2 without it, but nobody can sign in with Google until it is done.
 
 **Then (Claude):** check the first run that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour.
 
 **Known data gaps:**
 
-- 51 of 97 concerts have no start time, and 81 have no price.
+- 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times. Grid events do, but we drop them.
 - Movies, comedy, and theater have no event source. Those picks are only places from our own list.
 - Three concerts have no map spot (two at The Grape, one at Midtown Social), so the distance limit can't check them.
 - WXPN lists the January 9 show at The Grape at 8 AM, probably a typo for 8 PM.
@@ -35,7 +35,7 @@ Last updated: 2026-12-27
 
 ## Now
 
-**Phases 0 and 1 are done. Phase 2, accounts, is next.** The live site uses real places and real events near Philadelphia.
+**Phases 0 and 1 are done. Phase 2, accounts and the weekend timeline, is next.** The live site uses real places and real events near Philadelphia.
 
 Built: one shared event list that everyone's plan is picked from. It refreshes Tuesday at noon and Friday at 8 AM Eastern (`apps/web/vercel.json`), covering today through the end of the following weekend (about two weekends).
 
@@ -80,5 +80,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
 - Simple UI over the long scroll landing page. The old one is in git history before pull request 8.
-- The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, paid tier, and tickets come after (Phases 6 to 8).
+- The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).
+- Google sign-in for the first testers. The domain and email sign-in wait for Phase 4.
+- No group chat and no raffles.
 - The goal is monthly recurring revenue: a small free tier, then about $1 per user per month.

@@ -8,8 +8,6 @@ Last updated: 2026-12-27
 
 ## Decide first
 
-- [ ] **How do people outside the team sign in before Phase 4?** (You) Supabase's built-in email only reaches our Supabase team, so Phases 2 and 3 can't be tested with friends by email. Buy the domain early, or start with Google sign-in.
-- [ ] **What does the free limit count?** (You) The free tier is per group and the paid tier is per user. Decide what happens when one person in a group pays.
 - [ ] **Should the code be public?** (You) The GitHub repo is public now, so anyone can read it, including this list.
 
 ## Phase 1 leftovers
@@ -22,31 +20,41 @@ The phase is done. These are upkeep.
 - [ ] **Know when it breaks.** (Claude) Get an alert when a pull fails, when it saves far fewer events than usual, or when the site has errors. Today someone has to go look in Vercel.
 - [ ] **Protect `main`.** (You) No rules are on, so anyone with access can push straight to the live site. Steps are in `README.md` under "One-time GitHub setup". Turn off squash and rebase merging there too.
 
-## Phase 2: Accounts (next)
+## Phase 2: Accounts and the weekend timeline (next)
 
-- [ ] **A way to sign up, in, and out.** (Claude) The only sign-up form appears after sharing a plan, and someone on a new phone can't sign in at all.
-- [ ] **Sign-in links that open in another browser.** (Claude) The link only works in the browser that asked for it. A 6-digit code would fix it.
-- [ ] **Save plans to the account.** (Claude) They live only on the device today. The `plans` and `plan_items` tables exist but are unused.
+Accounts:
+
+- [ ] **Set up Google sign-in.** (You) Make a sign-in client in Google Cloud, add your testers there, and paste its ID and secret into Supabase under Authentication, Providers, Google.
+- [ ] **A way to sign up, in, and out with Google.** (Claude) The only sign-up form today asks for an email and appears after sharing a plan. Its emails only reach our Supabase team, so hide it until Phase 4.
 - [ ] **Keep accounts apart.** (Claude) Signing out must clear the device, because today a second person signing in on the same browser would get the first person's answers saved to their account. Add tests that one account can't read or change another's.
+- [ ] **Save plans to the account.** (Claude) They live only on the device today. The `plans` and `plan_items` tables exist but are unused.
 - [ ] **Account page.** (Claude) See and change preferences, see past plans, delete the account.
 - [ ] **Stop asking for a phone number.** (Claude) Nothing uses it. Bring it back with text messages in Phase 6.
 
-## Phase 3: Groups
+Weekend timeline (rules are in `PRD.md`, Phase 2):
 
-- [ ] **Groups and invites.** (Claude) Invite links have to open for people without an account yet.
-- [ ] **Plans that belong to a group.** (Claude) Shared plans should open for everyone in it. Today friends get a text list and a link to the home page.
-- [ ] **Votes and a final pick.** (Claude) Suggest building this before chat.
-- [ ] **Group chat.** (Claude) Needs report, block, and remove tools, since launch is open to strangers.
+- [ ] **Keep real end times.** (Claude) Grid's calendar gives an end time for nearly every event, and we drop it today. Concerts and sports have none.
+- [ ] **Assumed times.** (Claude) Typical lengths for events and typical hours for places, marked "estimated".
+- [ ] **A website link on each card.** (Claude) Today the whole card opens the event's site.
+- [ ] **The timeline.** (Claude) Weekend calendar, start and end sliders, orange overlaps, saved with the plan. Must work on a phone and with a keyboard.
+- [ ] **A "far apart" warning.** (Claude) When back-to-back picks are many miles apart. Real commute times come in Phase 7.
+
+## Phase 3: Groups and voting
+
+- [ ] **Groups and invites.** (Claude) Invite links open for people without an account.
+- [ ] **Shared shortlist and votes.** (Claude) In, Maybe, or Out, with names.
+- [ ] **A group admin for each weekend.** (Claude) Members pick, and can change it every week.
+- [ ] **The group's timeline.** (Claude) That weekend's admin has the final say. Today friends only get a text list and a link to the home page.
 
 ## Phase 4: Domain, email, and more sources
 
 - [ ] **Buy a domain with a mailbox.** (You)
-- [ ] **Sign-up email.** (You, then Claude) Set up a sender such as Resend with our domain.
+- [ ] **Sign-up email.** (You, then Claude) Set up a sender such as Resend with our domain. Sign-in links only work in the browser that asked for them, so switch to a 6-digit code.
 - [ ] **Email automations.** (You decide which, Claude builds)
 - [ ] **Try Ticketmaster again.** (You) With the new address. It would add show times, prices, and big arena shows. Read its terms on paid products first.
 - [ ] **The rest of the concert times and prices.** (You decide) 51 of 97 have no time and 81 have no price. Most of what is left sits on sites that block us, so it takes Ticketmaster or JamBase's paid feed. Try Chris' Jazz Cafe again, it returned an error on December 27.
 - [ ] **Fill or drop movies, comedy, and theater.** (You decide) People can pick them, but no event source covers them, so they only get places from our own list.
-- [ ] **Opening hours.** (You, then Claude) Needs a Google key with billing on and a budget alert. Until then, a place can be suggested on a day it is closed.
+- [ ] **Opening hours.** (You, then Claude) Needs a Google key with billing on and a budget alert. Needed before launch, to replace the assumed hours on the timeline. Until then, a place can be suggested on a day it is closed.
 
 ## Phase 5: Smart recommendations
 
@@ -69,7 +77,8 @@ The phase is done. These are upkeep.
 ## After launch
 
 - [ ] **Phase 6, iPhone app.** Text messages and social media exports.
-- [ ] **Phase 7, paid tier.** Card fees have a fixed part, so check what is left of $1 a month, and look at yearly billing.
-- [ ] **Permission for the event data, before Phase 7.** The sports, WXPN, and Grid calendars are public, but nothing says we may use them in a paid product. ESPN's is undocumented and could change without notice, and MLB's own feed says non-commercial only. Ask WXPN and Grid, and move sports to a licensed source. WXPN's concert data credits JamBase, which sells a data feed. The ticket pages we read (listed in `ticket-page.ts`) allow it in robots.txt, but their terms have not been checked.
-- [ ] **Vercel plan, before Phase 7.** We are on the free Hobby plan. Check its rules on commercial use.
-- [ ] **Phase 8, tickets.** Get legal advice before building raffles. Pennsylvania limits who can run them.
+- [ ] **Phase 7, maps.** Google and Apple Maps, with commute times between picks.
+- [ ] **Phase 8, paid tier.** Discuss the price first. Card fees take about a third of $1 a month, see `PRD.md`. Also decide what happens when one person in a group pays, since free is per group and paid is per user.
+- [ ] **Permission for the event data, before Phase 8.** The sports, WXPN, and Grid calendars are public, but nothing says we may use them in a paid product. ESPN's is undocumented and could change without notice, and MLB's own feed says non-commercial only. Ask WXPN and Grid, and move sports to a licensed source. WXPN's concert data credits JamBase, which sells a data feed. The ticket pages we read (listed in `ticket-page.ts`) allow it in robots.txt, but their terms have not been checked.
+- [ ] **Vercel plan, before Phase 8.** We are on the free Hobby plan. Check its rules on commercial use.
+- [ ] **Phase 9, tickets.** Ticket purchasing.

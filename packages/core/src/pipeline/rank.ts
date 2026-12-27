@@ -88,9 +88,13 @@ export function heuristicScore(item: Suggestion, profile: RankingProfile): numbe
   let score = 35;
   if (eventTypesMatchingCategory(profile.eventTypes, item.category).length > 0) score += 25;
   score += Math.min(2, interestsMatchingCategory(profile.interests, item.category).length) * 10;
-  if (item.distanceMiles !== null && profile.radiusMiles > 0) {
+  // Calendars often leave the distance out. Unknown is not the same as far.
+  if (item.distanceMiles === null) score += 5;
+  else if (profile.radiusMiles > 0) {
     score += 10 * Math.max(0, 1 - item.distanceMiles / profile.radiusMiles);
   }
+  // Something on this weekend beats a place that is there every weekend.
+  if (item.startsAt !== null) score += 15;
   if (!item.priceKnown) score -= 5;
   else if (isFree(item)) score += 5;
   if (profile.groupSize >= 5 && GROUP_FRIENDLY.includes(item.category)) score += 5;
@@ -132,22 +136,41 @@ function priceSentence(item: Suggestion, profile: RankingProfile): string {
     : `${amount} per person.`;
 }
 
+const REPEAT_PENALTY = 6;
+
 export const heuristicRanker: Ranker = {
   async rank({ candidates, profile, limit }) {
-    return candidates
-      .map((c) => ({
-        id: c.id,
-        fitScore: heuristicScore(c, profile),
-        fitReason: heuristicReason(c, profile),
-      }))
-      .sort((a, b) => b.fitScore - a.fitScore)
-      .slice(0, limit);
+    const left = candidates
+      .map((item) => ({ item, score: heuristicScore(item, profile) }))
+      .sort((a, b) => b.score - a.score);
+    const picked = new Map<Category, number>();
+    const out: Ranking[] = [];
+    while (left.length > 0 && out.length < limit) {
+      // Each repeat of a category counts a little less, so a big concert
+      // calendar can't fill the whole plan when the group likes other things too.
+      const value = (c: (typeof left)[number]) =>
+        clampScore(c.score - REPEAT_PENALTY * (picked.get(c.item.category) ?? 0));
+      let best = 0;
+      left.forEach((c, i) => {
+        if (value(c) > value(left[best]!)) best = i;
+      });
+      const [choice] = left.splice(best, 1);
+      if (!choice) break;
+      out.push({
+        id: choice.item.id,
+        fitScore: value(choice),
+        fitReason: heuristicReason(choice.item, profile),
+      });
+      picked.set(choice.item.category, (picked.get(choice.item.category) ?? 0) + 1);
+    }
+    return out;
   },
 };
 
 /**
  * Trims a long candidate list down before ranking. Prefers items in a liked
- * category, then closer items, so the ranker sees the most promising ones.
+ * category, then closer items. Takes turns between categories, so 200 concerts
+ * downtown don't push out the one festival.
  */
 export function selectCandidatesForRanking(
   candidates: Suggestion[],
@@ -158,11 +181,19 @@ export function selectCandidatesForRanking(
   const liked = (s: Suggestion) =>
     eventTypesMatchingCategory(profile.eventTypes, s.category).length > 0 ||
     interestsMatchingCategory(profile.interests, s.category).length > 0;
+  const turns = new Map<Category, number>();
   return [...candidates]
     .sort((a, b) => {
-      const likeDiff = Number(liked(b)) - Number(liked(a));
-      if (likeDiff !== 0) return likeDiff;
-      return (a.distanceMiles ?? Infinity) - (b.distanceMiles ?? Infinity);
+      const da = a.distanceMiles ?? Infinity;
+      const db = b.distanceMiles ?? Infinity;
+      return da === db ? 0 : da - db;
     })
-    .slice(0, max);
+    .map((item) => {
+      const turn = turns.get(item.category) ?? 0;
+      turns.set(item.category, turn + 1);
+      return { item, turn, liked: liked(item) };
+    })
+    .sort((a, b) => Number(b.liked) - Number(a.liked) || a.turn - b.turn)
+    .slice(0, max)
+    .map((c) => c.item);
 }

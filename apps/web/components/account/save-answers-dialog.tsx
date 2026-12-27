@@ -109,7 +109,7 @@ export function SaveAnswersDialog({ open, onClose }: Props) {
       ) : (
         <form onSubmit={onSubmit} noValidate className="mt-3 flex flex-col gap-5">
           <p className="text-[17px] text-muted-foreground">
-            Save your location, likes, group size, and budget. Next weekend is one tap.
+            Save your likes, group size, and budget. Next weekend is one tap.
           </p>
 
           <div className="flex flex-col gap-2">

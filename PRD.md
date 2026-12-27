@@ -82,13 +82,13 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 This is the hardest part of the product. The plan is structured APIs first, AI web research second.
 
-| Category                                                     | Source                               | Notes                                                                                                                 |
-| ------------------------------------------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Concerts, sports, theater, comedy, family                    | **Ticketmaster Discovery API v2**    | Free key. Default 5,000 calls/day, 5 req/sec. Has price ranges, venue lat/lng, classifications. Primary event source. |
-| Restaurants, bars, breweries, parks, attractions, activities | **Google Places API (New)**          | Text Search / Nearby Search with price level and ratings. Also use Google Geocoding for city/ZIP -> lat/lng.          |
-| Movies                                                       | **Claude web search** fallback in v1 | Showtime APIs are paid (e.g. Gracenote). Revisit later.                                                               |
-| Local/indie events (markets, festivals, small venues)        | **Claude web search** fallback       | Eventbrite removed public event search from its API in 2019, so do not plan on it.                                    |
-| Future                                                       | SeatGeek, PredictHQ, Yelp            | Evaluate cost later. Leave a provider interface so these plug in.                                                     |
+| Category                                                     | Source                               | Notes                                                                                                                                                                                                               |
+| ------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Concerts, sports, theater, comedy, family                    | **Ticketmaster Discovery API v2**    | On hold: sign-up needs a company email. Public calendars cover this for now, see `STATUS.md`. Free key. Default 5,000 calls/day, 5 req/sec. Has price ranges, venue lat/lng, classifications. Primary event source. |
+| Restaurants, bars, breweries, parks, attractions, activities | **Google Places API (New)**          | Text Search / Nearby Search with price level and ratings. Also use Google Geocoding for city/ZIP -> lat/lng.                                                                                                        |
+| Movies                                                       | **Claude web search** fallback in v1 | Showtime APIs are paid (e.g. Gracenote). Revisit later.                                                                                                                                                             |
+| Local/indie events (markets, festivals, small venues)        | **Claude web search** fallback       | Eventbrite removed public event search from its API in 2019, so do not plan on it.                                                                                                                                  |
+| Future                                                       | SeatGeek, PredictHQ, Yelp            | Evaluate cost later. Leave a provider interface so these plug in.                                                                                                                                                   |
 
 ### Provider interface (in `packages/core/providers`)
 
@@ -104,7 +104,7 @@ interface Provider {
 ### Recommendation pipeline
 
 1. Build query from preferences (location, radius, dates, categories).
-2. Check cache (`provider_cache` table keyed by provider + geohash(5) + date range + category). TTL: events 6h, places 7d.
+2. Check cache (`provider_cache` table keyed by provider + geohash(5) + date range + category). TTL: events 6h. Google Places content may not be cached beyond place IDs (kept forever) and coordinates (30 days), so fetch the rest live.
 3. Fan out to providers in parallel. Respect rate limits.
 4. Normalize to `Suggestion`. Dedupe by venue + date + fuzzy title.
 5. Hard filter (date, distance, price per person). Unknown price = keep but flag.
@@ -353,7 +353,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 
 # AI
 ANTHROPIC_API_KEY=
-AI_MODEL_RANK=claude-sonnet-5-5
+AI_MODEL_RANK=claude-sonnet-5-6
 AI_MODEL_FAST=claude-haiku-5-5
 
 # Providers
@@ -392,7 +392,7 @@ FREE_PLANS_PER_MONTH=3
 | Price data missing (bars, parks, many events)              | Show "price unknown", use Google price level as estimate, never hide the item silently.         |
 | AI hallucinated events                                     | Ranking picks only from candidate IDs. Web results must include source URL.                     |
 | Ticketmaster quota (5k/day)                                | Cache by area + date. Apply for higher limit once in production.                                |
-| Google Places cost at scale                                | Field masks to request only needed fields. Cache 7 days.                                        |
+| Google Places cost at scale                                | Field masks to request only needed fields. Store place IDs only, per Google's terms.            |
 | Apple payment rules change                                 | Entitlements table is source agnostic.                                                          |
 | Commodity product (Google, Instagram, TikTok do discovery) | Differentiator must be group fit + budget fit + speed. Validate with real users before Phase 2. |
 

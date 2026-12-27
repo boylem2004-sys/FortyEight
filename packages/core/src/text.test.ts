@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstSentence } from "./text";
+import { firstSentence, plainText } from "./text";
 
 describe("firstSentence", () => {
   it("keeps only the first sentence", () => {
@@ -20,5 +20,14 @@ describe("firstSentence", () => {
     expect(firstSentence("Only 1.4 miles from the center of town. Free.")).toBe(
       "Only 1.4 miles from the center of town.",
     );
+  });
+});
+
+describe("plainText", () => {
+  it("drops tags and decodes entities", () => {
+    expect(plainText("<b>Rock &amp; Roll</b>&nbsp;&#8217;n&#x27;  more")).toBe(
+      "Rock & Roll ’n' more",
+    );
+    expect(plainText("5 &bogus; 6 &#0;")).toBe("5 &bogus; 6");
   });
 });

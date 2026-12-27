@@ -3,7 +3,7 @@ import {
   describePrice,
   firstSentence,
   formatDistance,
-  formatEventTime,
+  formatEventWhen,
   type Suggestion,
 } from "@fortyeight/core";
 import { ExternalLink } from "lucide-react";
@@ -19,7 +19,7 @@ interface Props {
 
 /** One pick. The whole card opens the event page when there is one. */
 export function SuggestionCard({ item, rank, groupSize, timezone }: Props) {
-  const when = item.startsAt ? formatEventTime(item.startsAt, timezone) : "Open all weekend";
+  const when = formatEventWhen(item, timezone);
   const where = [item.venueName, formatDistance(item.distanceMiles)].filter(Boolean).join(" · ");
   const price = describePrice(item, groupSize);
   const titleId = `item-${item.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;

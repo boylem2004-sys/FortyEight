@@ -1,0 +1,151 @@
+import { describe, expect, it } from "vitest";
+import {
+  eventsCalendarFeed,
+  guessCategory,
+  isNearbyTown,
+  normalizeCalendarEvent,
+  parseCost,
+  type EventsCalendarSite,
+} from "./events-calendar";
+
+const TZ = "America/New_York";
+const site: EventsCalendarSite = {
+  id: "xpn",
+  baseUrl: "https://example.org",
+  defaultCategory: "concert",
+  oneKind: false,
+};
+
+const event = (overrides: Record<string, unknown> = {}) => ({
+  id: 7,
+  title: "Japanese Breakfast &#8211; Night 2",
+  url: "https://example.org/event/7",
+  all_day: false,
+  start_date: "2027-01-02 20:00:00",
+  end_date: "2027-01-02 23:00:00",
+  cost: "$25 &#8211; $40",
+  categories: [],
+  venue: { venue: "Union Transfer", city: "Philadelphia" },
+  ...overrides,
+});
+
+describe("normalizeCalendarEvent", () => {
+  it("reads an event, using the local clock", () => {
+    expect(normalizeCalendarEvent(event(), site, TZ)).toMatchObject({
+      id: "public_calendar:xpn-7",
+      title: "Japanese Breakfast – Night 2",
+      category: "concert",
+      startsAt: "2027-01-03T01:00:00.000Z",
+      endsAt: null,
+      venueName: "Union Transfer",
+      priceMinCents: 2500,
+      priceMaxCents: 4000,
+      priceKnown: true,
+    });
+  });
+
+  it("drops events that are off, or in a town we don't know", () => {
+    expect(normalizeCalendarEvent(event({ title: "CANCELED: Show" }), site, TZ)).toBeNull();
+    expect(
+      normalizeCalendarEvent(event({ venue: { venue: "Hall", city: "Lancaster" } }), site, TZ),
+    ).toBeNull();
+    expect(normalizeCalendarEvent(event({ venue: [] }), site, TZ)).toBeNull();
+  });
+
+  it("keeps a far town when it has coordinates, for the distance filter to judge", () => {
+    const venue = { venue: "Hall", city: "Lancaster", geo_lat: "40.04", geo_lng: -76.3 };
+    expect(normalizeCalendarEvent(event({ venue }), site, TZ)).toMatchObject({ lat: 40.04 });
+  });
+
+  it("keeps an end only for events that run for days", () => {
+    const late = event({ end_date: "2027-01-03 01:00:00" });
+    expect(normalizeCalendarEvent(late, site, TZ)?.endsAt).toBeNull();
+    const festival = event({ all_day: true, end_date: "2027-01-04 23:59:59" });
+    expect(normalizeCalendarEvent(festival, site, TZ)?.endsAt).toBe("2027-01-05T04:59:00.000Z");
+  });
+
+  it("uses a site's own region labels when it has them", () => {
+    const radio = { ...site, oneKind: true, localCategories: ["Philadelphia Area"] };
+    const show = (region: string, venue: string) =>
+      normalizeCalendarEvent(
+        event({ title: "Night Market", categories: [{ name: region }], venue: { venue } }),
+        radio,
+        TZ,
+      );
+    expect(show("Philadelphia Area", "Some Bar")).toMatchObject({ category: "concert", lat: null });
+    expect(show("Lehigh Valley", "Some Bar")).toBeNull();
+    // Known venues get coordinates.
+    expect(show("Philadelphia Area", "Johnny Brenda&#8217;s")?.lat).toBeCloseTo(39.97, 1);
+  });
+
+  it("cleans links, and can skip outside ones", () => {
+    const links = event({ website: "https://tickets.example/x?a=1&amp;ref=affiliate" });
+    expect(normalizeCalendarEvent(links, site, TZ)?.url).toBe(
+      "https://tickets.example/x?a=1&ref=affiliate",
+    );
+    expect(normalizeCalendarEvent(links, { ...site, linkToCalendar: true }, TZ)?.url).toBe(
+      "https://example.org/event/7",
+    );
+    expect(normalizeCalendarEvent(event({ website: "www.bare.com" }), site, TZ)?.url).toBe(
+      "https://example.org/event/7",
+    );
+  });
+
+  it("throws on an unreadable date", () => {
+    expect(() => normalizeCalendarEvent(event({ start_date: "soon" }), site, TZ)).toThrow();
+  });
+});
+
+describe("parseCost", () => {
+  it.each([
+    ["$20", 2000, 2000],
+    ["20 – 25.50", 2000, 2550],
+    ["$1,200", 120000, 120000],
+    ["Free", 0, 0],
+    ["Free - $10", 0, 1000],
+    ["Ages 21+", null, null],
+    ["Free, 21+", 0, 0],
+    ["", null, null],
+    [null, null, null],
+  ])("%s", (cost, min, max) => {
+    expect(parseCost(cost)).toEqual({ min, max });
+  });
+});
+
+describe("guessCategory and isNearbyTown", () => {
+  it("reads the words, then falls back", () => {
+    expect(guessCategory("Mummers Parade", "other")).toBe("festival");
+    expect(guessCategory("Holiday Market", "other")).toBe("market");
+    expect(guessCategory("The Beths", "concert")).toBe("concert");
+  });
+
+  it("matches towns loosely", () => {
+    expect(isNearbyTown(" philadelphia ")).toBe(true);
+    expect(isNearbyTown("Camden")).toBe(true);
+    expect(isNearbyTown("Allentown")).toBe(false);
+    expect(isNearbyTown("")).toBe(false);
+  });
+});
+
+describe("eventsCalendarFeed", () => {
+  const pull = (fetchJson: (url: string) => Promise<unknown>) =>
+    eventsCalendarFeed(site).pull({
+      window: { start: "2026-12-29", end: "2027-01-10" },
+      timezone: TZ,
+      fetchJson,
+    });
+
+  it("reads every page", async () => {
+    const result = await pull(async (url) => ({
+      events: [event({ id: url.includes("page=1&") ? 1 : 2 })],
+      total_pages: 2,
+    }));
+    expect(result.events.map((e) => e.sourceId)).toEqual(["xpn-1", "xpn-2"]);
+  });
+
+  it("fails when the feed is empty or unreadable, so saved events are kept", async () => {
+    await expect(pull(async () => ({ events: [] }))).rejects.toThrow("No readable events");
+    await expect(pull(async () => ({ events: [{ id: 1 }] }))).rejects.toThrow();
+    await expect(pull(async () => ({ events: [], total_pages: 999 }))).rejects.toThrow("Too many");
+  });
+});

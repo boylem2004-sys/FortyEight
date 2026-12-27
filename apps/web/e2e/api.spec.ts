@@ -40,4 +40,13 @@ test.describe("API v1", () => {
     const res = await request.get("/api/v1/preferences");
     expect([401, 503]).toContain(res.status());
   });
+
+  test("the event refresh job turns away anyone without the secret", async ({ request }) => {
+    for (const authorization of ["", "Bearer wrong"]) {
+      const res = await request.post("/api/v1/jobs/refresh-events", { headers: { authorization } });
+      expect(res.ok()).toBe(false);
+      const body = await res.json();
+      expect(["unauthorized", "not_configured"]).toContain(body.error.code);
+    }
+  });
 });

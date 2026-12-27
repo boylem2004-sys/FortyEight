@@ -12,6 +12,18 @@ export function withDistance(item: Suggestion, center: LatLng): Suggestion {
   };
 }
 
+/** True when any part of the item falls in the range. No start time always passes. */
+export function isOnDuring(
+  item: Pick<Suggestion, "startsAt" | "endsAt">,
+  range: DateRange,
+  timezone: string,
+): boolean {
+  if (item.startsAt === null) return true;
+  const first = localDateOf(item.startsAt, timezone);
+  const last = item.endsAt ? localDateOf(item.endsAt, timezone) : first;
+  return first <= range.end && last >= range.start;
+}
+
 export interface HardFilterInput {
   dateRange: DateRange;
   timezone: string;
@@ -28,10 +40,7 @@ export type HardFilterResult = "ok" | "outside_dates" | "too_far" | "over_budget
  * no price all pass (the UI flags them instead).
  */
 export function checkHardFilters(item: Suggestion, input: HardFilterInput): HardFilterResult {
-  if (item.startsAt !== null) {
-    const day = localDateOf(item.startsAt, input.timezone);
-    if (day < input.dateRange.start || day > input.dateRange.end) return "outside_dates";
-  }
+  if (!isOnDuring(item, input.dateRange, input.timezone)) return "outside_dates";
   if (item.distanceMiles !== null && item.distanceMiles > input.radiusMiles) return "too_far";
   if (
     input.budgetMaxCents !== null &&
@@ -93,12 +102,9 @@ export function filterResults(
     ) {
       return false;
     }
-    if (
-      filters.day &&
-      item.startsAt !== null &&
-      localDateOf(item.startsAt, timezone) !== filters.day
-    )
+    if (filters.day && !isOnDuring(item, { start: filters.day, end: filters.day }, timezone)) {
       return false;
+    }
     return true;
   });
 }

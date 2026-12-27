@@ -134,6 +134,14 @@ export function upcomingWeekend(today: IsoDate): DateRange {
   }
 }
 
+/**
+ * What each calendar pull covers: today through the end of the weekend after
+ * the coming one. Wide enough for midweek plans and for anyone planning ahead.
+ */
+export function refreshWindow(today: IsoDate): DateRange {
+  return { start: today, end: addDays(upcomingWeekend(today).end, 7) };
+}
+
 export type DateRangeProblem = "starts_in_past" | "too_far_out" | null;
 
 /** Checks a range against "today" in the user's time zone. */
@@ -169,4 +177,19 @@ export function formatEventTime(instant: string, timeZone: string): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(instant));
+}
+
+/**
+ * When something happens, for a card. Knows about events with no start time
+ * and ones that run for several days.
+ */
+export function formatEventWhen(
+  item: { startsAt: string | null; endsAt?: string | null; allDay?: boolean },
+  timeZone: string,
+): string {
+  if (item.startsAt === null) return "Any day. Check hours before you go.";
+  const start = localDateOf(item.startsAt, timeZone);
+  if (item.endsAt) return formatDateRange({ start, end: localDateOf(item.endsAt, timeZone) });
+  if (item.allDay) return `${formatDayLabel(start)}. Check the time.`;
+  return formatEventTime(item.startsAt, timeZone);
 }

@@ -1,0 +1,245 @@
+import { z } from "zod";
+import { localDateOf, zonedTimeToUtc } from "../dates";
+import type { Category } from "../schemas/enums";
+import { suggestionId, type Suggestion } from "../schemas/suggestion";
+import { plainText } from "../text";
+import type { EventFeed } from "./types";
+import { findVenue } from "./venues";
+
+/** A site running The Events Calendar, a common WordPress plugin with a public JSON feed. */
+export interface EventsCalendarSite {
+  id: string;
+  /** Site root, without a trailing slash. */
+  baseUrl: string;
+  defaultCategory: Category;
+  /**
+   * True when every event is the default kind. Then titles are left alone, so
+   * a band called "Night Market" stays a concert.
+   */
+  oneKind: boolean;
+  /** Category names that mean "around Philadelphia", for sites that sort events by region. */
+  localCategories?: readonly string[];
+  /** Link to the calendar's own page. For sites whose outside links are someone's affiliate links. */
+  linkToCalendar?: boolean;
+}
+
+export const PHILLY_CALENDAR_SITES: readonly EventsCalendarSite[] = [
+  // WXPN, public radio. Lists concerts across the region.
+  {
+    id: "xpn",
+    baseUrl: "https://xpn.org",
+    defaultCategory: "concert",
+    oneKind: true,
+    localCategories: ["Philadelphia Area"],
+    linkToCalendar: true,
+  },
+  // Grid magazine. Markets, festivals, outdoors, and arts.
+  { id: "grid", baseUrl: "https://gridphilly.com", defaultCategory: "other", oneKind: false },
+];
+
+const text = z.string().nullish();
+const coordinate = z.union([z.number(), z.string()]).nullish();
+
+const venueSchema = z.object({
+  venue: text,
+  city: text,
+  state: text,
+  stateprovince: text,
+  geo_lat: coordinate,
+  geo_lng: coordinate,
+});
+
+const eventSchema = z.object({
+  id: z.union([z.number(), z.string()]),
+  title: z.string(),
+  url: text,
+  website: text,
+  status: text,
+  all_day: z.boolean().nullish(),
+  /** "YYYY-MM-DD HH:MM:SS" on the site's own clock. */
+  start_date: z.string(),
+  end_date: text,
+  cost: text,
+  categories: z.array(z.object({ name: z.string() })).nullish(),
+  /** An empty array when the event has no venue. */
+  venue: z.union([venueSchema, z.array(z.unknown())]).nullish(),
+});
+
+const pageSchema = z.object({
+  events: z.array(z.unknown()),
+  total_pages: z.number().nullish(),
+});
+
+const CATEGORY_WORDS: readonly [RegExp, Category][] = [
+  [/\b(comedy|comedian|stand-?up|improv)\b/i, "comedy"],
+  [/\b(market|flea|bazaar)\b/i, "market"],
+  [/\b(festival|fest|parade|fair|block party|celebration)\b/i, "festival"],
+  [/\b(concert|live music|dj set|orchestra)\b/i, "concert"],
+  [/\b(theater|theatre|musical|ballet|opera)\b/i, "theater"],
+  [/\b(film|movie|screening)\b/i, "movie"],
+  [/\b(class|workshop|lesson|training)\b/i, "class"],
+  [/\b(exhibit|exhibition|exhibitions|gallery|museum|art show)\b/i, "attraction"],
+  [/\b(hike|walk|garden|paddle|bike|birding|trail)\b/i, "outdoors"],
+];
+
+/** Best guess from the words in a title and category names. */
+export function guessCategory(words: string, fallback: Category): Category {
+  return CATEGORY_WORDS.find(([pattern]) => pattern.test(words))?.[1] ?? fallback;
+}
+
+/** "$20 - $25" to cents. Unknown text gives nulls, never a guess. */
+export function parseCost(cost: string | null | undefined): {
+  min: number | null;
+  max: number | null;
+} {
+  const clean = (cost ?? "").replace(/,/g, "").trim();
+  const amounts = [...clean.matchAll(/\$?\s*(\d+(?:\.\d{1,2})?)/g)].map((m) =>
+    Math.round(Number(m[1]) * 100),
+  );
+  const saysFree = /\bfree\b/i.test(clean);
+  // Words around a number ("ages 21+", "2 for 1") make it unsafe to read as a price.
+  if (amounts.length > 0 && !clean.includes("$") && !/^[\d.\s–—-]+$/.test(clean)) {
+    return saysFree ? { min: 0, max: 0 } : { min: null, max: null };
+  }
+  if (saysFree) amounts.push(0);
+  if (amounts.length === 0) return { min: null, max: null };
+  return { min: Math.min(...amounts), max: Math.max(...amounts) };
+}
+
+const toNumber = (value: string | number | null | undefined) => {
+  const n = typeof value === "string" ? Number.parseFloat(value) : value;
+  return typeof n === "number" && Number.isFinite(n) && n !== 0 ? n : null;
+};
+
+const webUrl = z.url({ protocol: /^https?$/ });
+
+/** null for anything that isn't a full web address. Feeds send "&amp;" and bare "www." links. */
+function safeUrl(value: string | null | undefined): string | null {
+  const parsed = webUrl.safeParse(value ? plainText(value) : "");
+  return parsed.success ? parsed.data : null;
+}
+
+function localTimeToUtc(value: string, timezone: string): string {
+  const match = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(value);
+  if (!match) throw new Error(`Unreadable date "${value}"`);
+  return zonedTimeToUtc(match[1]!, match[2]!, timezone);
+}
+
+/** Towns within about 25 miles, for events that name a town but give no coordinates. */
+const NEARBY_TOWNS = new Set(
+  `philadelphia|ardmore|bala cynwyd|bensalem|blue bell|bristol|bryn mawr|camden|chester|
+cherry hill|cheltenham|collingswood|conshohocken|darby|doylestown|elkins park|fort washington|
+glenside|haddonfield|haddon heights|haddon township|hatboro|havertown|jenkintown|king of prussia|
+langhorne|lansdale|lansdowne|malvern|manayunk|media|merchantville|moorestown|mount holly|
+narberth|newtown square|norristown|oaks|philly|phoenixville|pitman|plymouth meeting|swarthmore|
+upper darby|villanova|wayne|west chester|westmont|willow grove|wynnewood`
+    .split("|")
+    .map((town) => town.trim()),
+);
+
+export function isNearbyTown(city: string): boolean {
+  return NEARBY_TOWNS.has(city.toLowerCase().replace(/[.,]/g, "").trim());
+}
+
+/** null when the event is called off, or is somewhere we don't cover. */
+export function normalizeCalendarEvent(
+  raw: unknown,
+  site: EventsCalendarSite,
+  timezone: string,
+): Suggestion | null {
+  const event = eventSchema.parse(raw);
+  const title = plainText(event.title);
+  if (/\b(cancell?ed|postponed)\b/i.test(title)) return null;
+
+  const venue = event.venue && !Array.isArray(event.venue) ? event.venue : null;
+  const venueName = venue?.venue ? plainText(venue.venue) || null : null;
+  const categories = (event.categories ?? []).map((c) => plainText(c.name));
+  const lat = toNumber(venue?.geo_lat);
+  const lng = toNumber(venue?.geo_lng);
+  const spot =
+    lat !== null && lng !== null ? { lat, lng } : venueName ? findVenue(venueName) : null;
+  const local = site.localCategories
+    ? categories.some((c) => site.localCategories?.includes(c))
+    : isNearbyTown(venue?.city ?? "");
+  // With no coordinates the distance filter can't help, so something must say it's local.
+  if (!spot && !local) return null;
+
+  const allDay = event.all_day === true;
+  const startsAt = localTimeToUtc(event.start_date, timezone);
+  const endsAt = event.end_date ? localTimeToUtc(event.end_date, timezone) : null;
+  const runsForDays =
+    endsAt !== null &&
+    localDateOf(endsAt, timezone) > localDateOf(startsAt, timezone) &&
+    (allDay || Date.parse(endsAt) - Date.parse(startsAt) >= 24 * 60 * 60 * 1000);
+
+  const cost = parseCost(event.cost ? plainText(event.cost) : null);
+  const category = site.oneKind
+    ? site.defaultCategory
+    : guessCategory([title, ...categories].join(" "), site.defaultCategory);
+  const sourceId = `${site.id}-${event.id}`;
+  return {
+    id: suggestionId("public_calendar", sourceId),
+    source: "public_calendar",
+    sourceId,
+    title,
+    category,
+    startsAt,
+    endsAt: runsForDays ? endsAt : null,
+    allDay,
+    venueName,
+    lat: spot?.lat ?? null,
+    lng: spot?.lng ?? null,
+    distanceMiles: null,
+    priceMinCents: cost.min,
+    priceMaxCents: cost.max,
+    priceKnown: cost.min !== null,
+    priceEstimated: false,
+    url: (site.linkToCalendar ? null : safeUrl(event.website)) ?? safeUrl(event.url),
+    imageUrl: null,
+    fitScore: null,
+    fitReason: null,
+    verified: true,
+  };
+}
+
+const PAGE_SIZE = 50;
+/** Stops a broken feed from looping forever. */
+const MAX_PAGES = 30;
+
+export function eventsCalendarFeed(site: EventsCalendarSite): EventFeed {
+  return {
+    id: `calendar-${site.id}`,
+    complete: true,
+    async pull({ window, timezone, fetchJson }) {
+      const events: Suggestion[] = [];
+      let skipped = 0;
+      let seen = 0;
+      let totalPages = 1;
+      for (let page = 1; page <= totalPages; page++) {
+        const query = new URLSearchParams({
+          page: String(page),
+          per_page: String(PAGE_SIZE),
+          start_date: `${window.start} 00:00:00`,
+          end_date: `${window.end} 23:59:59`,
+        });
+        const body = pageSchema.parse(
+          await fetchJson(`${site.baseUrl}/wp-json/tribe/events/v1/events?${query}`),
+        );
+        totalPages = body.total_pages ?? 1;
+        if (totalPages > MAX_PAGES) throw new Error(`Too many pages (${totalPages})`);
+        for (const raw of body.events) {
+          seen++;
+          try {
+            const event = normalizeCalendarEvent(raw, site, timezone);
+            if (event) events.push(event);
+          } catch {
+            skipped++;
+          }
+        }
+      }
+      // These calendars are never empty for two weekends. If one is, the feed broke.
+      if (seen === 0 || skipped === seen) throw new Error("No readable events");
+      return { events, skipped };
+    },
+  };
+}

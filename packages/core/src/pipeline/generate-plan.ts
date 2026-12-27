@@ -3,7 +3,7 @@ import type { Location } from "../schemas/preferences";
 import type { Plan, PlanRequest, ResolvedLocation } from "../schemas/plan";
 import type { Suggestion } from "../schemas/suggestion";
 import type { Geocoder, Provider, ProviderSearchInput } from "../providers/types";
-import { dedupeSuggestions } from "./dedupe";
+import { dedupeSuggestions, dropRepeatShowings } from "./dedupe";
 import { applyHardFilters, withDistance, type HardFilterInput } from "./filters";
 import {
   applyRanking,
@@ -134,6 +134,8 @@ export async function generatePlan(request: PlanRequest, deps: PipelineDeps): Pr
     // Structured results come first so they win ties in dedupe.
     candidates = dedupeSuggestions([...candidates, ...prepare(web)], request.timezone);
   }
+
+  candidates = dropRepeatShowings(candidates);
 
   const profile: RankingProfile = {
     interests: prefs.interests,

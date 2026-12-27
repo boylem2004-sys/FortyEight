@@ -175,6 +175,33 @@ describe("eventsCalendarFeed", () => {
     expect(result.events.map((e) => e.sourceId)).toEqual(["xpn-1", "xpn-2"]);
   });
 
+  it("adds times and prices from ticket pages, and shrugs off ones that fail", async () => {
+    const show = (id: number) =>
+      event({
+        id,
+        all_day: true,
+        start_date: "2027-01-02 00:00:00",
+        end_date: null,
+        cost: "",
+        website: `https://dice.fm/event/${id}`,
+      });
+    const { events } = await eventsCalendarFeed(site).pull({
+      window: { start: "2026-12-29", end: "2027-01-10" },
+      timezone: TZ,
+      fetchJson: async () => ({ events: [show(1), show(2)] }),
+      fetchText: async (url) => {
+        if (url.endsWith("/2")) throw new Error("HTTP 500");
+        return '<script type="application/ld+json">{"@type":"MusicEvent","startDate":"2027-01-02T20:00:00-05:00","offers":{"price":"25"}}</script>';
+      },
+    });
+    expect(events[0]).toMatchObject({
+      startsAt: "2027-01-03T01:00:00.000Z",
+      allDay: false,
+      priceMinCents: 2500,
+    });
+    expect(events[1]).toMatchObject({ allDay: true, priceKnown: false });
+  });
+
   it("fails when the feed is empty or unreadable, so saved events are kept", async () => {
     await expect(pull(async () => ({ events: [] }))).rejects.toThrow("No readable events");
     await expect(pull(async () => ({ events: [{ id: 1 }] }))).rejects.toThrow();

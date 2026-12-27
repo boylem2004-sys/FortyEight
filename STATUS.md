@@ -10,7 +10,7 @@ Handoff from 2026-12-27.
 
 **Just finished:** the first real pull ran on 2026-12-27, started by hand. All 7 free sources worked and saved 154 events, so `CRON_SECRET` and the save step both work. Test plans on the live site mix real concerts, games, and places. The Mummers Parade, New Year's Eve fireworks, and Tattoo Arts Festival were then added to the live event list by hand.
 
-**On the `michael` branch, not live until merged:** the hand-made list as code (`packages/core/src/feeds/big-events.ts`), and start times for the WXPN concerts that give one.
+**On the `michael` branch, not live until merged:** the hand-made list as code (`packages/core/src/feeds/big-events.ts`), and concert times and prices read from WXPN's listings and from DICE and City Winery ticket pages (`feeds/ticket-page.ts`, no AI key needed). In a trial, 38 of 97 concerts got a time and 14 a price. Not yet tried from Vercel's servers. Tixr blocks automated readers, so leave it out.
 
 **Next step (Claude, once Michael picks):** fix the gaps the first run showed, at the end of section 1 in `TODO.md`. Then check the first scheduled run, Tuesday, December 29 at noon Eastern.
 

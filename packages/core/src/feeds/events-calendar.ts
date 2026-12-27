@@ -3,7 +3,8 @@ import { localDateOf, zonedTimeToUtc } from "../dates";
 import type { Category } from "../schemas/enums";
 import { suggestionId, type Suggestion } from "../schemas/suggestion";
 import { plainText } from "../text";
-import type { EventFeed } from "./types";
+import { addTicketDetails, readTicketPage, ticketPageUrl } from "./ticket-page";
+import type { EventFeed, FetchText } from "./types";
 import { findVenue } from "./venues";
 
 /** A site running The Events Calendar, a common WordPress plugin with a public JSON feed. */
@@ -226,13 +227,50 @@ export function normalizeCalendarEvent(
 const PAGE_SIZE = 50;
 /** Stops a broken feed from looping forever. */
 const MAX_PAGES = 30;
+/** Limits on reading ticket pages, to be polite and to finish in time. */
+const MAX_TICKET_PAGES = 60;
+const TICKET_PAGES_AT_ONCE = 4;
+
+interface Listing {
+  event: Suggestion;
+  ticketPage: string | null;
+}
+
+/** Fills in times and prices from ticket pages. A page that fails changes nothing. */
+async function withTicketDetails(
+  listings: Listing[],
+  fetchText: FetchText,
+  timezone: string,
+): Promise<Suggestion[]> {
+  const out = listings.map(({ event }) => event);
+  const toRead = listings
+    .flatMap(({ event, ticketPage }, index) =>
+      ticketPage && event.startsAt && (event.allDay || !event.priceKnown)
+        ? [{ index, event, ticketPage, date: localDateOf(event.startsAt, timezone) }]
+        : [],
+    )
+    .slice(0, MAX_TICKET_PAGES);
+  for (let i = 0; i < toRead.length; i += TICKET_PAGES_AT_ONCE) {
+    await Promise.all(
+      toRead.slice(i, i + TICKET_PAGES_AT_ONCE).map(async ({ index, event, ticketPage, date }) => {
+        try {
+          const details = readTicketPage(await fetchText(ticketPage), date, timezone);
+          if (details) out[index] = addTicketDetails(event, details);
+        } catch {
+          // The event is still good without them.
+        }
+      }),
+    );
+  }
+  return out;
+}
 
 export function eventsCalendarFeed(site: EventsCalendarSite): EventFeed {
   return {
     id: `calendar-${site.id}`,
     complete: true,
-    async pull({ window, timezone, fetchJson }) {
-      const events: Suggestion[] = [];
+    async pull({ window, timezone, fetchJson, fetchText }) {
+      const listings: Listing[] = [];
       let skipped = 0;
       let seen = 0;
       let totalPages = 1;
@@ -252,7 +290,9 @@ export function eventsCalendarFeed(site: EventsCalendarSite): EventFeed {
           seen++;
           try {
             const event = normalizeCalendarEvent(raw, site, timezone);
-            if (event) events.push(event);
+            if (!event) continue;
+            const { website } = eventSchema.parse(raw);
+            listings.push({ event, ticketPage: ticketPageUrl(safeUrl(website)) });
           } catch {
             skipped++;
           }
@@ -260,6 +300,9 @@ export function eventsCalendarFeed(site: EventsCalendarSite): EventFeed {
       }
       // These calendars are never empty for two weekends. If one is, the feed broke.
       if (seen === 0 || skipped === seen) throw new Error("No readable events");
+      const events = fetchText
+        ? await withTicketDetails(listings, fetchText, timezone)
+        : listings.map(({ event }) => event);
       return { events, skipped };
     },
   };

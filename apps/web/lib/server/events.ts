@@ -10,6 +10,7 @@ import {
   todayInTimeZone,
   type EventFeed,
   type FetchJson,
+  type FetchText,
   type RefreshEventsResponse,
 } from "@fortyeight/core";
 import { deletePastWeekendEvents, saveWeekendEvents, type DbClient } from "@fortyeight/db";
@@ -18,15 +19,19 @@ import { webResearchFeed } from "./web-research";
 /** The area's clock. The schedule in vercel.json uses the same one. */
 export const AREA_TIME_ZONE = "America/New_York";
 
-const fetchJson: FetchJson = async (url) => {
+async function get(url: string, accept: string, timeoutMs: number): Promise<Response> {
   const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "event-calendar-reader/1.0" },
-    signal: AbortSignal.timeout(20_000),
+    headers: { Accept: accept, "User-Agent": "event-calendar-reader/1.0" },
+    signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
   if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`);
-  return response.json();
-};
+  return response;
+}
+
+const fetchJson: FetchJson = async (url) => (await get(url, "application/json", 20_000)).json();
+/** Ticket pages are a nice extra, so they get less time. */
+const fetchText: FetchText = async (url) => (await get(url, "text/html", 8_000)).text();
 
 /** Every place events come from. Adding a calendar means adding it here. */
 export function getEventFeeds(): EventFeed[] {
@@ -47,7 +52,12 @@ export async function refreshEvents(
 ): Promise<RefreshEventsResponse> {
   const window = refreshWindow(todayInTimeZone(now, AREA_TIME_ZONE));
   const refreshedAt = now.toISOString();
-  const reports = await collectEvents(feeds, { window, timezone: AREA_TIME_ZONE, fetchJson });
+  const reports = await collectEvents(feeds, {
+    window,
+    timezone: AREA_TIME_ZONE,
+    fetchJson,
+    fetchText,
+  });
 
   const results: RefreshEventsResponse["feeds"] = [];
   for (const { feed, events, skipped, error: pullError } of reports) {

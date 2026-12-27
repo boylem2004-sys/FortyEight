@@ -24,8 +24,8 @@ The phase is done. These are upkeep.
 
 Accounts:
 
-- [ ] **Set up a free email sender.** (You) Supabase's built-in email only reaches people on our Supabase team. Make a new Gmail account for the app, turn on 2-Step Verification, make an app password, and enter it in Supabase under Authentication, Emails, SMTP Settings. Keep "Confirm email" on.
-- [ ] **Sign up, in, and out with email and password.** (Claude) With a confirmation email and "forgot password". Replaces the emailed sign-in link, which only shows after sharing a plan. The emailed links must work in any browser, not only the one that asked.
+- [ ] **Turn off "Confirm email".** (You) In Supabase under Authentication, in the Email provider settings. Without this, new people wait for an email that never reaches them.
+- [ ] **Sign up, in, and out with email and password.** (Claude) Replaces the emailed sign-in link, which only reaches our Supabase team and only shows after sharing a plan.
 - [ ] **Keep accounts apart.** (Claude) Signing out must clear the device, because today a second person signing in on the same browser would get the first person's answers saved to their account. Add tests that one account can't read or change another's.
 - [ ] **Save plans to the account.** (Claude) They live only on the device today. The `plans` and `plan_items` tables exist but are unused.
 - [ ] **Account page.** (Claude) See and change preferences, see past plans, delete the account.
@@ -49,7 +49,9 @@ Weekend timeline (rules are in `PRD.md`, Phase 2):
 ## Phase 4: Domain, email, and more sources
 
 - [ ] **Buy a domain with a mailbox.** (You)
-- [ ] **Move email to our domain.** (You, then Claude) Swap the Gmail sender for one such as Resend, and raise Supabase's hourly email limit. Must be done before launch, because Gmail has a daily cap and is more likely to land in spam.
+- [ ] **Connect an email sender.** (You, then Claude) Once the domain is bought. Use one such as Resend, and raise Supabase's hourly email limit.
+- [ ] **Confirmation emails.** (Claude, then you) Build the confirm link so it works in any browser, turn "Confirm email" back on, and have early accounts confirm theirs. Must be done before launch.
+- [ ] **"Forgot password".** (Claude) Must be done before launch.
 - [ ] **Email automations.** (You decide which, Claude builds)
 - [ ] **Try Ticketmaster again.** (You) With the new address. It would add show times, prices, and big arena shows. Read its terms on paid products first.
 - [ ] **The rest of the concert times and prices.** (You decide) 51 of 97 have no time and 81 have no price. Most of what is left sits on sites that block us, so it takes Ticketmaster or JamBase's paid feed. Try Chris' Jazz Cafe again, it returned an error on December 27.

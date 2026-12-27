@@ -327,7 +327,7 @@ The scraper: a shared list of real events near Philadelphia, refreshed twice a w
 
 Accounts:
 
-- Sign up, sign in, and sign out. Email and password, kept by Supabase Auth, with an emailed link to confirm the address and a "forgot password" email.
+- Sign up, sign in, and sign out. Email and password, kept by Supabase Auth. No confirmation email or "forgot password" until Phase 4.
 - Each account has its own saved preferences and plans. Changing one account's never affects another's.
 - Plans move from the device to the database, protected by row level security.
 
@@ -352,7 +352,8 @@ Weekend timeline:
 ### Phase 4: Domain, email, and more sources
 
 - A domain with a mailbox.
-- Email automations.
+- Confirmation emails for new accounts, and "forgot password".
+- Other email automations.
 - API keys for Ticketmaster and other useful sources.
 
 ### Phase 5: Smart recommendations

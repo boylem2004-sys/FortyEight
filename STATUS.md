@@ -10,7 +10,7 @@ Last updated: 2026-12-27
 
 **Also just finished:** Michael reset the phases. They are in `PRD.md` section 12, and `TODO.md` follows them. Phase 1 is done and Phase 2 (accounts and the weekend timeline) is next. The MVP launches to everyone after Phase 5.
 
-**Next step (Michael):** set up the free email sender (first item under Phase 2 in `TODO.md`), and tell Claude to start Phase 2. Building can start before the sender is ready.
+**Next step (Michael):** turn off "Confirm email" in Supabase (first item under Phase 2 in `TODO.md`), and tell Claude to start Phase 2.
 
 **Then (Claude):** check the first run that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour.
 
@@ -81,6 +81,6 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
 - Simple UI over the long scroll landing page. The old one is in git history before pull request 8.
 - The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).
-- Email and password accounts, with a confirmation email and "forgot password". No Google sign-in for now. A Gmail account sends the emails until the domain in Phase 4.
+- Email and password accounts, with no Google sign-in for now. Confirmation emails and "forgot password" wait for the domain in Phase 4.
 - No group chat and no raffles.
 - The goal is monthly recurring revenue: a small free tier, then about $1 per user per month.

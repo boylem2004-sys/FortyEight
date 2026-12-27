@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dateRangeSchema } from "../dates";
 import { preferencesSchema } from "./preferences";
 
 export const API_VERSION = "v1";
@@ -53,6 +54,26 @@ export const healthResponseSchema = z.object({
   commit: z.string().nullable(),
 });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
+
+/* ------------------------------------------------------------------ */
+/* POST /api/v1/jobs/refresh-events (run by the Vercel schedule)      */
+/* ------------------------------------------------------------------ */
+
+export const refreshEventsResponseSchema = z.object({
+  window: dateRangeSchema,
+  feeds: z.array(
+    z.object({
+      id: z.string(),
+      ok: z.boolean(),
+      /** Events saved from this feed. */
+      saved: z.int().min(0),
+      /** Items this feed returned that we could not read. */
+      skipped: z.int().min(0),
+      error: z.string().nullable(),
+    }),
+  ),
+});
+export type RefreshEventsResponse = z.infer<typeof refreshEventsResponseSchema>;
 
 /* ------------------------------------------------------------------ */
 /* GET / PUT /api/v1/preferences                                      */

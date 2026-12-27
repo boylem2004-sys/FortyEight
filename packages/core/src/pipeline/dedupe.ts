@@ -45,7 +45,13 @@ export function titleSimilarity(a: string, b: string): number {
 const normalizeVenue = (venue: string | null) =>
   (venue ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-const SOURCE_PRIORITY: Record<Source, number> = { ticketmaster: 3, google_places: 2, ai_web: 1 };
+const SOURCE_PRIORITY: Record<Source, number> = {
+  ticketmaster: 5,
+  public_calendar: 4,
+  curated: 3,
+  google_places: 2,
+  ai_web: 1,
+};
 
 /** Higher is better when two items are the same thing. */
 function quality(item: Suggestion): number {
@@ -60,6 +66,21 @@ export function isDuplicate(a: Suggestion, b: Suggestion, timezone: string): boo
   const dayB = b.startsAt ? localDateOf(b.startsAt, timezone) : null;
   if (dayA !== dayB) return false;
   return titleSimilarity(a.title, b.title) >= DUPLICATE_TITLE_THRESHOLD;
+}
+
+/**
+ * Keeps one showing of something that repeats over several days, such as a
+ * light show that is on every night. The first one listed wins.
+ */
+export function dropRepeatShowings(items: Suggestion[]): Suggestion[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (item.startsAt === null) return true;
+    const key = `${item.title.toLowerCase()}|${normalizeVenue(item.venueName)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**

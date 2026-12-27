@@ -123,7 +123,15 @@ export const DEFAULT_RADIUS_MILES: RadiusMiles = 25;
 /* Data sources. Adding a provider means adding its id here first.    */
 /* ------------------------------------------------------------------ */
 
-export const SOURCES = ["ticketmaster", "google_places", "ai_web"] as const;
+export const SOURCES = [
+  "ticketmaster",
+  "google_places",
+  "ai_web",
+  /** Public event calendars, pulled weekly. */
+  "public_calendar",
+  /** Our own list of places worth going to any weekend. */
+  "curated",
+] as const;
 export const sourceSchema = z.enum(SOURCES);
 export type Source = z.infer<typeof sourceSchema>;
 

@@ -10,3 +10,25 @@ export function firstSentence(text: string, minLength = 20): string {
   }
   return trimmed;
 }
+
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+/** Plain text from a snippet of HTML: tags dropped, entities decoded, spaces tidied. */
+export function plainText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
+      if (code[0] !== "#") return ENTITIES[code.toLowerCase()] ?? whole;
+      const n = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+}

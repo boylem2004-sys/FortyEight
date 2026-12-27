@@ -25,6 +25,17 @@ export * from "./providers/stubs/google-places";
 export * from "./providers/stubs/ai-web";
 export * from "./providers/stubs/geocoder";
 
+export * from "./providers/curated";
+export * from "./providers/stored-events";
+
+// Weekly event pull
+export * from "./feeds/types";
+export * from "./feeds/collect";
+export * from "./feeds/sports";
+export * from "./feeds/events-calendar";
+export * from "./feeds/venues";
+export * from "./feeds/web-research";
+
 // Pipeline
 export * from "./pipeline/filters";
 export * from "./pipeline/dedupe";

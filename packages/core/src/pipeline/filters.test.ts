@@ -155,3 +155,22 @@ describe("filterResults", () => {
     expect(categoriesIn(items)).toEqual(["concert", "bar", "restaurant", "festival"]);
   });
 });
+
+describe("events that run for days", () => {
+  const festival = makeSuggestion({
+    startsAt: "2026-11-12T17:00:00.000Z",
+    endsAt: "2026-11-14T17:00:00.000Z",
+  });
+
+  it("count when any day overlaps", () => {
+    expect(checkHardFilters(festival, hard)).toBe("ok");
+    const sunday = { start: "2026-11-15", end: "2026-11-15" };
+    expect(checkHardFilters(festival, { ...hard, dateRange: sunday })).toBe("outside_dates");
+  });
+
+  it("show under each day they are on", () => {
+    const on = (day: string) => filterResults([festival], { ...EMPTY_RESULT_FILTERS, day }, TZ);
+    expect(on("2026-11-14")).toHaveLength(1);
+    expect(on("2026-11-15")).toHaveLength(0);
+  });
+});

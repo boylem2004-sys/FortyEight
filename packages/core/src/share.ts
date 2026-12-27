@@ -1,4 +1,4 @@
-import { formatDateRange, formatEventTime } from "./dates";
+import { formatDateRange, formatEventWhen } from "./dates";
 import type { Plan } from "./schemas/plan";
 
 /** How many picks go into a shared message. More than this reads like spam in a group chat. */
@@ -11,7 +11,8 @@ export const SHARE_MAX_ITEMS = 5;
 export function planShareText(plan: Plan): string {
   const { dateRange, timezone } = plan.input;
   const lines = plan.items.slice(0, SHARE_MAX_ITEMS).map((item, i) => {
-    const when = item.startsAt ? formatEventTime(item.startsAt, timezone) : "any time";
+    // Same wording as the cards, so a missing start time never goes out as "12:00 AM".
+    const when = item.startsAt ? formatEventWhen(item, timezone).replace(/\.$/, "") : "any time";
     return `${i + 1}. ${item.title} (${when})`;
   });
   const more = plan.items.length - lines.length;

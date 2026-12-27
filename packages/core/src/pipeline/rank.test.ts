@@ -75,6 +75,20 @@ describe("heuristic ranker", () => {
     expect(heuristicScore(near, profile)).toBeGreaterThan(heuristicScore(far, profile));
   });
 
+  it("scores a dated event above a place that is always there", () => {
+    const event = makeSuggestion({ category: "restaurant" });
+    expect(heuristicScore(event, profile)).toBeGreaterThan(
+      heuristicScore({ ...event, startsAt: null }, profile),
+    );
+  });
+
+  it("does not treat an unknown distance as far away", () => {
+    const at = (distanceMiles: number | null) =>
+      heuristicScore(makeSuggestion({ distanceMiles }), profile);
+    expect(at(null)).toBeGreaterThan(at(profile.radiusMiles));
+    expect(at(null)).toBeLessThan(at(0));
+  });
+
   it("penalizes unverified and unpriced items", () => {
     const base = makeSuggestion();
     expect(heuristicScore({ ...base, verified: false }, profile)).toBeLessThan(
@@ -139,5 +153,29 @@ describe("selectCandidatesForRanking", () => {
       "near-liked",
       "far-liked",
     ]);
+  });
+});
+
+describe("variety", () => {
+  const concerts = Array.from({ length: 60 }, (_, i) =>
+    makeSuggestion({ sourceId: `c${i}`, category: "concert", distanceMiles: 1 }),
+  );
+  const dinner = makeSuggestion({ sourceId: "dinner", category: "restaurant", distanceMiles: 24 });
+
+  it("keeps the one restaurant in the candidates when concerts are closer", () => {
+    const picked = selectCandidatesForRanking([...concerts, dinner], profile, 10);
+    expect(picked).toHaveLength(10);
+    expect(picked.map((s) => s.sourceId)).toContain("dinner");
+  });
+
+  it("does not fill a plan with one category when the group likes two", async () => {
+    const rankings = await heuristicRanker.rank({
+      candidates: [...concerts, dinner],
+      profile,
+      limit: 5,
+    });
+    expect(rankings.map((r) => r.id)).toContain(dinner.id);
+    const scores = rankings.map((r) => r.fitScore);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
   });
 });

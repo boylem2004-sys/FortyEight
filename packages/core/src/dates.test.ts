@@ -8,9 +8,11 @@ import {
   formatDateRange,
   formatDayLabel,
   formatEventTime,
+  formatEventWhen,
   isValidTimeZone,
   listDates,
   localDateOf,
+  refreshWindow,
   timeZoneSchema,
   todayInTimeZone,
   upcomingWeekend,
@@ -144,6 +146,28 @@ describe("formatting", () => {
   it("formats event times in the given zone", () => {
     expect(formatEventTime("2026-11-15T00:30:00.000Z", "America/New_York")).toBe(
       "Sat, Nov 14, 7:30 PM",
+    );
+  });
+});
+
+describe("refreshWindow", () => {
+  it("runs from today through the weekend after the coming one", () => {
+    // Tuesday, then the Friday of the same week.
+    expect(refreshWindow("2026-12-29")).toEqual({ start: "2026-12-29", end: "2027-01-10" });
+    expect(refreshWindow("2027-01-01")).toEqual({ start: "2027-01-01", end: "2027-01-10" });
+  });
+});
+
+describe("formatEventWhen", () => {
+  const tz = "America/New_York";
+  const startsAt = "2026-11-14T00:30:00.000Z";
+
+  it("never invents a time", () => {
+    expect(formatEventWhen({ startsAt }, tz)).toBe(formatEventTime(startsAt, tz));
+    expect(formatEventWhen({ startsAt, allDay: true }, tz)).toBe("Fri, Nov 13. Check the time.");
+    expect(formatEventWhen({ startsAt: null }, tz)).toContain("Check hours");
+    expect(formatEventWhen({ startsAt, endsAt: "2026-11-15T17:00:00.000Z" }, tz)).toBe(
+      "Fri, Nov 13 to Sun, Nov 15",
     );
   });
 });

@@ -6,15 +6,18 @@ Last updated: 2026-12-27
 
 ## Pick up here
 
-Handoff from 2026-12-27, evening.
+**Just finished:** `events-tuesday` ran on the live site on December 27 at 1:59 PM Eastern, with the code from pull request 13. Every feed worked and 150 events are saved: 46 of 97 concerts have a time, 16 have a price, and 40 of 45 Grid events can show. Four test plans on the live site came back with real events in under 2 seconds.
 
-**Just finished:** pull requests 12 and 13 are merged, and the live site runs them. Added: a hand-made big-event list, concert times and prices read from ticket pages without an AI key, better sorting of Grid events, and a "Museums and tours" choice.
+**Next step (Michael):** review the roadmap and decide what the MVP is. Phases are in `PRD.md` section 12, open work is in `TODO.md`.
 
-**Half done:** the saved events are from a pull at 1:33 PM Eastern, before pull request 13. Until the next pull, LumiNature and other Grid events stay hidden. The four newest ticket sites have not been read from Vercel yet.
+**Then (Claude):** check the first run that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour.
 
-**Next step (Michael):** run `events-tuesday` by hand in Vercel. If not, it runs by itself on Tuesday, December 29 at noon Eastern.
+**Known data gaps:**
 
-**Then (Claude):** check the "Event refresh" line in the Vercel logs (kept about an hour), the `weekend_events` table, and a new live plan. In a trial, 46 of 97 concerts had a time, 16 had a price, and 40 of 52 Grid events could show. The table had 38, 14, and 15 before.
+- 51 of 97 concerts have no start time, and 81 have no price.
+- Movies, comedy, and theater have no event source. Those picks are only places from our own list.
+- Three concerts have no map spot (two at The Grape, one at Midtown Social), so the distance limit can't check them.
+- WXPN lists the January 9 show at The Grape at 8 AM, probably a typo for 8 PM.
 
 **Open questions for Michael:**
 
@@ -26,7 +29,7 @@ Handoff from 2026-12-27, evening.
 - After a merge, wait about 2 minutes before running a pull. One run used the old code. `/api/v1/health` shows the live commit.
 - Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
 - Two date tests fail against `next dev` because of its "Dev Tools" button. Use a production build (`E2E_USE_BUILD=1`).
-- Old plans never update. Make a new plan to test.
+- Old plans never update. Make a new plan to test. Plans are saved only on the device, never in the database, so test plans leave nothing behind.
 - Nothing can cost money until `ANTHROPIC_API_KEY` is added. Set a spend limit first.
 
 ## Now

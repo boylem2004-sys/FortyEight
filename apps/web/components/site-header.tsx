@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountLink } from "@/components/account/account-link";
 import { Logo } from "@/components/logo";
 
 /**
@@ -24,13 +25,14 @@ export function SiteHeader() {
         <Link href="/" className="rounded-full" aria-label="FortyEight home">
           <Logo />
         </Link>
-        <nav aria-label="Main">
+        <nav aria-label="Main" className="flex items-center gap-5">
           <Link
             href="/#how"
             className="rounded-full text-xs text-foreground/80 transition-colors hover:text-foreground"
           >
             How it works
           </Link>
+          <AccountLink />
         </nav>
       </div>
     </header>

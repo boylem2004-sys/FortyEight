@@ -36,8 +36,10 @@ export type Database = {
       };
       plan_items: {
         Row: {
+          all_day: boolean;
           category: string;
           distance_miles: number | null;
+          ends_at: string | null;
           fit_reason: string | null;
           fit_score: number | null;
           id: string;
@@ -61,8 +63,10 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          all_day?: boolean;
           category: string;
           distance_miles?: number | null;
+          ends_at?: string | null;
           fit_reason?: string | null;
           fit_score?: number | null;
           id?: string;
@@ -85,8 +89,10 @@ export type Database = {
           verified?: boolean;
         };
         Update: {
+          all_day?: boolean;
           category?: string;
           distance_miles?: number | null;
+          ends_at?: string | null;
           fit_reason?: string | null;
           fit_score?: number | null;
           id?: string;

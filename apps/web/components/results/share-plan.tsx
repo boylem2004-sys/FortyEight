@@ -10,8 +10,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 /** True when the person should be offered an account: not signed in, not asked before. */
 async function shouldNudge(): Promise<boolean> {
-  const { nudgeDismissed, pendingEmail } = useAccountStore.getState();
-  if (nudgeDismissed || pendingEmail) return false;
+  if (useAccountStore.getState().nudgeDismissed) return false;
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return true;
   const { data } = await supabase.auth.getSession();
@@ -21,7 +20,7 @@ async function shouldNudge(): Promise<boolean> {
 /**
  * Sends the plan to the group: the phone's share sheet where there is one,
  * the clipboard everywhere else. After a share goes out, offers to save the
- * person's answers in an account. That is the only place we ask.
+ * person's answers in an account. That is the only place we bring it up.
  */
 export function SharePlan({ plan }: { plan: Plan }) {
   const [copied, setCopied] = useState(false);

@@ -20,16 +20,19 @@ The phase is done. These are upkeep.
 - [ ] **Know when it breaks.** (Claude) Get an alert when a pull fails, when it saves far fewer events than usual, or when the site has errors. Today someone has to go look in Vercel.
 - [ ] **Protect `main`.** (You) No rules are on, so anyone with access can push straight to the live site. Steps are in `README.md` under "One-time GitHub setup". Turn off squash and rebase merging there too.
 
-## Phase 2: Accounts and the weekend timeline (next)
+## Phase 2: Accounts and the weekend timeline (now)
 
 Accounts:
 
 - [ ] **Turn off "Confirm email".** (You) In Supabase under Authentication, in the Email provider settings. Without this, new people wait for an email that never reaches them.
-- [ ] **Sign up, in, and out with email and password.** (Claude) Replaces the emailed sign-in link, which only reaches our Supabase team and only shows after sharing a plan.
-- [ ] **Keep accounts apart.** (Claude) Signing out must clear the device, because today a second person signing in on the same browser would get the first person's answers saved to their account. Add tests that one account can't read or change another's.
-- [ ] **Save plans to the account.** (Claude) They live only on the device today. The `plans` and `plan_items` tables exist but are unused.
-- [ ] **Account page.** (Claude) See and change preferences, see past plans, delete the account.
-- [ ] **Stop asking for a phone number.** (Claude) Nothing uses it. Bring it back with text messages in Phase 6.
+- [ ] **Update the live database.** (Claude, once Michael says yes) `20261228000000_plan_item_times.sql` adds two columns to the empty `plan_items` table. Plans can't save to accounts until it runs.
+- [x] **Sign up, in, and out with email and password.** Replaces the emailed link. In the header and after sharing a plan.
+- [x] **Keep accounts apart.** Signing out clears the device. Tests cover two people on one browser, and going around our API to the database.
+- [x] **Save plans to the account.** Open them on any device.
+- [x] **Account page.** Past plans, answers, sign out, delete the account.
+- [x] **Stop asking for a phone number.** Comes back with text messages in Phase 6.
+- [ ] **Try it on the preview.** (You) Sign up, make a plan, then sign in on your phone and check that it is there.
+- [ ] **Run the account tests on every pull request.** (Claude) They need a local Supabase, so today they only run by hand.
 
 Weekend timeline (rules are in `PRD.md`, Phase 2):
 
@@ -68,7 +71,7 @@ Weekend timeline (rules are in `PRD.md`, Phase 2):
 
 ## Before the MVP launch
 
-- [ ] **Privacy policy and terms.** (You, with Claude drafting) We collect names, emails, and phone numbers, and have neither page.
+- [ ] **Privacy policy and terms.** (You, with Claude drafting) We collect names and emails, and have neither page.
 - [ ] **Limit repeat requests.** (Claude) Cap how many plans one person can make in a short time. Must be on before Claude calls cost money.
 - [ ] **Count what matters.** (Claude) How many people finish the questions, get a plan, share, and come back.
 - [ ] **Icon and link preview.** (Claude) There is no browser tab icon, and links in a group chat show no picture.

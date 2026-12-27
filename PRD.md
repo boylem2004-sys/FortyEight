@@ -471,8 +471,8 @@ Decisions made while building Phase 0 that differ from or add to the sections ab
   - `plans.resolved_location` and `plans.meta` so a stored plan can be returned in the same shape as `POST /api/v1/plans`.
   - Check constraints (radius options, budget order, plan owner present, period format) and a sign-up trigger that creates `profiles` and a free `entitlements` row.
   - `plan_items`, `entitlements`, and `usage_counters` are read-only for users. The server writes them with the service role so nobody can edit their own rank, tier, or plan count.
-- **Routes not built yet**: `plans/[id]`, `saved`, `geocode`, `billing/*`, `webhooks/stripe`, `saved/page`, and `account/page` come in later phases. `plans` has POST only.
-- **Plans are kept on the device** (localStorage) until accounts save them (Phase 2), so `/results/[planId]` works after a reload on the same device.
+- **Routes not built yet**: `saved`, `geocode`, `billing/*`, `webhooks/stripe`, and `saved/page` come in later phases.
+- **Plans are kept on the device** (localStorage) and, when signed in, saved to the account with `PUT /plans/:id`. The device remembers which account its data belongs to, so two people on one browser never mix (`accountSyncStep` in core, `apps/web/lib/account.ts`).
 - **Phase 0 geocoding** uses a small fixture table (a dozen cities and ZIPs). Unknown places fall back to Philadelphia and the results page says so.
 - **Default dates**: Mon to Thu picks the coming Fri to Sun. Friday and Saturday pick the rest of the current weekend. Sunday rolls to next weekend.
 - **Web research trigger**: "movies/indie events" is read as the Movies or Festivals event type, or the Markets interest.

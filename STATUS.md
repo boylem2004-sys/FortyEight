@@ -6,13 +6,16 @@ Last updated: 2026-12-27
 
 ## Pick up here
 
-**Just finished:** `events-tuesday` ran on the live site on December 27 at 1:59 PM Eastern, with the code from pull request 13. Every feed worked and 150 events are saved: 46 of 97 concerts have a time, 16 have a price, and 40 of 45 Grid events can show. Four test plans on the live site came back with real events in under 2 seconds.
+**Just finished:** accounts, the first half of Phase 2, on the `michael` branch and not merged. Email and password sign-up, sign-in, and sign-out, an account page, plans saved to the account, and no mixing when two people share a browser. Tested against a local Supabase, not the live one.
 
-**Also just finished:** Michael reset the phases. They are in `PRD.md` section 12, and `TODO.md` follows them. Phase 1 is done and Phase 2 (accounts and the weekend timeline) is next. The MVP launches to everyone after Phase 5.
+**Next steps:**
 
-**Next step (Michael):** turn off "Confirm email" in Supabase (first item under Phase 2 in `TODO.md`), and tell Claude to start Phase 2.
+1. (Michael) Turn off "Confirm email" in Supabase. Until then, sign-up asks for an email that may never come.
+2. (Claude, once Michael says yes) Run `20261228000000_plan_item_times.sql` on the live database. Do this before merging. It only adds two columns, so the current live site is not affected.
+3. (Michael) Try accounts on the branch preview.
+4. (Claude) Build the weekend timeline, starting with real end times and assumed times.
 
-**Then (Claude):** check the first run that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour.
+**Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
 **Known data gaps:**
 
@@ -30,12 +33,14 @@ Last updated: 2026-12-27
 - After a merge, wait about 2 minutes before running a pull. One run used the old code. `/api/v1/health` shows the live commit.
 - Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
 - Two date tests fail against `next dev` because of its "Dev Tools" button. Use a production build (`E2E_USE_BUILD=1`).
-- Old plans never update. Make a new plan to test. Plans are saved only on the device, never in the database, so test plans leave nothing behind.
+- Old plans never update. Make a new plan to test. Signed out, a plan stays on the device. Signed in, it is saved to the account.
+- Previews and the live site share one Supabase, so accounts made on a preview are real.
+- A forgotten password can only be fixed by hand in Supabase until Phase 4.
 - Nothing can cost money until `ANTHROPIC_API_KEY` is added. Set a spend limit first.
 
 ## Now
 
-**Phases 0 and 1 are done. Phase 2, accounts and the weekend timeline, is next.** The live site uses real places and real events near Philadelphia.
+**Phases 0 and 1 are done. Phase 2 is under way: accounts are built, the weekend timeline is next.** The live site uses real places and real events near Philadelphia.
 
 Built: one shared event list that everyone's plan is picked from. It refreshes Tuesday at noon and Friday at 8 AM Eastern (`apps/web/vercel.json`), covering today through the end of the following weekend (about two weekends).
 
@@ -70,8 +75,8 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 ## Working today
 
 - Live site and previews, connected to Supabase.
-- Sign-up by emailed link, tested on the live site on 2026-12-27. Open the link in the same browser you signed up in.
-- Supabase matches `supabase/migrations`. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
+- On the live site until this branch is merged: the old sign-up by emailed link.
+- Supabase matches `supabase/migrations`, except the one in step 2 above. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 
 ## Decisions

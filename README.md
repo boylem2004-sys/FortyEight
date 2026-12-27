@@ -34,6 +34,8 @@ Open http://localhost:3000. No env vars needed to run with sample data. To add t
 | `pnpm db:start` / `db:stop` / `db:reset` | Local Supabase (needs Docker)                                      |
 | `pnpm db:types`                          | Regenerate `packages/db/src/database.types.ts` from local Supabase |
 
+The account tests (`apps/web/e2e/accounts.spec.ts`) are skipped unless the app points at a local Supabase. Run `pnpm db:start`, set the three Supabase values it prints, build, then run `E2E_USE_BUILD=1 pnpm test:e2e accounts`. They refuse to run against the live project. CI does not run them yet.
+
 First time running e2e tests on a new machine, install the browser:
 
 ```bash

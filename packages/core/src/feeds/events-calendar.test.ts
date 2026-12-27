@@ -5,6 +5,7 @@ import {
   isNearbyTown,
   normalizeCalendarEvent,
   parseCost,
+  parseShowTime,
   type EventsCalendarSite,
 } from "./events-calendar";
 
@@ -64,6 +65,23 @@ describe("normalizeCalendarEvent", () => {
     expect(normalizeCalendarEvent(festival, site, TZ)?.endsAt).toBe("2027-01-05T04:59:00.000Z");
   });
 
+  it("reads a start time that is only in the description", () => {
+    const listing = {
+      all_day: true,
+      start_date: "2027-01-02 00:00:00",
+      end_date: "2027-01-02 23:59:59",
+      description: "<p>Show time: 8:00 PM</p>",
+    };
+    expect(normalizeCalendarEvent(event(listing), site, TZ)).toMatchObject({
+      startsAt: "2027-01-03T01:00:00.000Z",
+      allDay: false,
+    });
+    expect(normalizeCalendarEvent(event({ ...listing, description: "" }), site, TZ)).toMatchObject({
+      startsAt: "2027-01-02T05:00:00.000Z",
+      allDay: true,
+    });
+  });
+
   it("uses a site's own region labels when it has them", () => {
     const radio = { ...site, oneKind: true, localCategories: ["Philadelphia Area"] };
     const show = (region: string, venue: string) =>
@@ -93,6 +111,20 @@ describe("normalizeCalendarEvent", () => {
 
   it("throws on an unreadable date", () => {
     expect(() => normalizeCalendarEvent(event({ start_date: "soon" }), site, TZ)).toThrow();
+  });
+});
+
+describe("parseShowTime", () => {
+  it.each([
+    ["<p>Show time: 7:30 PM</p>", "19:30"],
+    ["Show time: 11:00 AM", "11:00"],
+    ["Show time: 12:15 pm", "12:15"],
+    ["Show time: 12:00 AM", null],
+    ["Show time: 25:00 PM", null],
+    ["Doors at 7", null],
+    [null, null],
+  ])("%s", (description, time) => {
+    expect(parseShowTime(description)).toBe(time);
   });
 });
 

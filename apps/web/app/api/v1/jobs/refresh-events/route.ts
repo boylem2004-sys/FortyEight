@@ -1,5 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { parseBearerToken, refreshEventsResponseSchema } from "@fortyeight/core";
+import {
+  BIG_EVENTS_FEED_ID,
+  parseBearerToken,
+  refreshEventsResponseSchema,
+} from "@fortyeight/core";
 import { refreshEvents } from "@/lib/server/events";
 import { jsonError, jsonOk } from "@/lib/server/http";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -27,7 +31,9 @@ export async function POST(request: Request) {
   const result = await refreshEvents(db);
   // A warning, so it stands out in the Vercel logs. One line per run.
   console.warn("Event refresh", JSON.stringify(result));
-  // Fail loudly when nothing worked, so the run shows as an error in Vercel.
-  const status = result.feeds.some((feed) => feed.ok) ? 200 : 500;
+  // Fail loudly when no outside calendar worked, so the run shows as an error in
+  // Vercel. Our own list doesn't count: it has nothing to fetch, so it always works.
+  const pulled = result.feeds.some((feed) => feed.ok && feed.id !== BIG_EVENTS_FEED_ID);
+  const status = pulled ? 200 : 500;
   return jsonOk(refreshEventsResponseSchema, result, { status });
 }

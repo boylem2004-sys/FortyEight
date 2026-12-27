@@ -60,6 +60,7 @@ const eventSchema = z.object({
   start_date: z.string(),
   end_date: text,
   cost: text,
+  description: text,
   categories: z.array(z.object({ name: z.string() })).nullish(),
   /** An empty array when the event has no venue. */
   venue: z.union([venueSchema, z.array(z.unknown())]).nullish(),
@@ -141,6 +142,22 @@ export function isNearbyTown(city: string): boolean {
   return NEARBY_TOWNS.has(city.toLowerCase().replace(/[.,]/g, "").trim());
 }
 
+/**
+ * The start time as HH:MM, when a listing only gives it in its text, like
+ * "Show time: 8:00 PM". WXPN does this. Times before 6 AM are left out: "12:00
+ * AM" could mean either night.
+ */
+export function parseShowTime(description: string | null | undefined): string | null {
+  const match = /\bshow time:\s*(\d{1,2}):([0-5]\d)\s*([ap])m\b/i.exec(
+    plainText(description ?? ""),
+  );
+  if (!match) return null;
+  const hour = Number(match[1]);
+  if (hour < 1 || hour > 12) return null;
+  const hour24 = (hour % 12) + (match[3]!.toLowerCase() === "p" ? 12 : 0);
+  return hour24 < 6 ? null : `${String(hour24).padStart(2, "0")}:${match[2]}`;
+}
+
 /** null when the event is called off, or is somewhere we don't cover. */
 export function normalizeCalendarEvent(
   raw: unknown,
@@ -164,13 +181,17 @@ export function normalizeCalendarEvent(
   // With no coordinates the distance filter can't help, so something must say it's local.
   if (!spot && !local) return null;
 
-  const allDay = event.all_day === true;
-  const startsAt = localTimeToUtc(event.start_date, timezone);
+  const dateOnly = event.all_day === true;
+  const dayStart = localTimeToUtc(event.start_date, timezone);
   const endsAt = event.end_date ? localTimeToUtc(event.end_date, timezone) : null;
   const runsForDays =
     endsAt !== null &&
-    localDateOf(endsAt, timezone) > localDateOf(startsAt, timezone) &&
-    (allDay || Date.parse(endsAt) - Date.parse(startsAt) >= 24 * 60 * 60 * 1000);
+    localDateOf(endsAt, timezone) > localDateOf(dayStart, timezone) &&
+    (dateOnly || Date.parse(endsAt) - Date.parse(dayStart) >= 24 * 60 * 60 * 1000);
+  const showTime = dateOnly && !runsForDays ? parseShowTime(event.description) : null;
+  const startsAt = showTime
+    ? zonedTimeToUtc(localDateOf(dayStart, timezone), showTime, timezone)
+    : dayStart;
 
   const cost = parseCost(event.cost ? plainText(event.cost) : null);
   const category = site.oneKind
@@ -185,7 +206,7 @@ export function normalizeCalendarEvent(
     category,
     startsAt,
     endsAt: runsForDays ? endsAt : null,
-    allDay,
+    allDay: dateOnly && showTime === null,
     venueName,
     lat: spot?.lat ?? null,
     lng: spot?.lng ?? null,

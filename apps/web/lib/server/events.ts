@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  bigEventsFeed,
   collectEvents,
   eventsCalendarFeed,
   PHILLY_CALENDAR_SITES,
@@ -31,6 +32,7 @@ const fetchJson: FetchJson = async (url) => {
 export function getEventFeeds(): EventFeed[] {
   const research = webResearchFeed();
   return [
+    bigEventsFeed,
     ...PHILLY_TEAMS.map(sportsFeed),
     ...PHILLY_CALENDAR_SITES.map(eventsCalendarFeed),
     ...(research ? [research] : []),

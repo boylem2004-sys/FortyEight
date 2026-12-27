@@ -13,7 +13,8 @@ The code is live, both keys are set, and the first pull worked. What is left:
 - [ ] **Check the place list.** (You) Visitors see it now. Read `packages/core/src/providers/curated.ts`, or look through plans on the site. Claude wrote it from general knowledge, so check that each place is still open, and that its price, link, and spot are right. Add your own favorites.
 - [ ] **Check the first scheduled runs.** (Claude) Tuesday at noon and Friday at 8 AM Eastern, up to 15 minutes late.
 - [ ] **Show the hidden Grid events.** (Claude) 37 of its 52 events are saved as "other" or "attraction", and no choice in the questions leads to those. LumiNature at the zoo never shows. Sort the good ones into real categories and leave out things like library office hours.
-- [ ] **Fill the big-event gap.** (You decide, Claude builds) The free sources had no Mummers Parade or New Year's Eve fireworks, and a festivals-only plan for January 1 to 3 had no dated events. Add a short list by hand, or turn on the web search below.
+- [ ] **Keep the big-event list going.** (You pick, Claude adds) `packages/core/src/feeds/big-events.ts` has 6 events through March. Details came from web search results, not the organizers' own pages, so click each link once. Add these when their dates are official: Lunar New Year parade (February), St. Patrick's Day Parade (March), Penn Relays (April), Broad Street Run (May).
+- [ ] **Concert times and prices.** (Claude) WXPN gives a start time for about a quarter of its concerts and never a price. The rest are only on each ticket page.
 
 ## 2. Make the suggestions good
 

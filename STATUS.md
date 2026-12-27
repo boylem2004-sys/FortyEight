@@ -6,14 +6,13 @@ Last updated: 2026-12-27
 
 ## Pick up here
 
-**Just finished:** accounts, the first half of Phase 2, on the `michael` branch and not merged. Email and password sign-up, sign-in, and sign-out, an account page, plans saved to the account, and no mixing when two people share a browser. Tested against a local Supabase, not the live one.
+**Just finished:** accounts, the first half of Phase 2, on the `michael` branch and not merged. Email and password sign-up, sign-in, and sign-out, an account page, plans saved to the account, and no mixing when two people share a browser. Tested against a local Supabase. The live database has the update it needs, but nobody has signed up on the live Supabase with it yet.
 
 **Next steps:**
 
 1. (Michael) Turn off "Confirm email" in Supabase. Until then, sign-up asks for an email that may never come.
-2. (Claude, once Michael says yes) Run `20261228000000_plan_item_times.sql` on the live database. Do this before merging. It only adds two columns, so the current live site is not affected.
-3. (Michael) Try accounts on the branch preview.
-4. (Claude) Build the weekend timeline, starting with real end times and assumed times.
+2. (Michael) Try accounts on the branch preview.
+3. (Claude) Build the weekend timeline, starting with real end times and assumed times.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
@@ -76,7 +75,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 
 - Live site and previews, connected to Supabase.
 - On the live site until this branch is merged: the old sign-up by emailed link.
-- Supabase matches `supabase/migrations`, except the one in step 2 above. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
+- Supabase matches `supabase/migrations`. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 
 ## Decisions

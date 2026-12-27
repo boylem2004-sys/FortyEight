@@ -25,7 +25,7 @@ The phase is done. These are upkeep.
 Accounts:
 
 - [ ] **Turn off "Confirm email".** (You) In Supabase under Authentication, in the Email provider settings. Without this, new people wait for an email that never reaches them.
-- [ ] **Update the live database.** (Claude, once Michael says yes) `20261228000000_plan_item_times.sql` adds two columns to the empty `plan_items` table. Plans can't save to accounts until it runs.
+- [x] **Update the live database.** Two columns added to `plan_items` on December 27.
 - [x] **Sign up, in, and out with email and password.** Replaces the emailed link. In the header and after sharing a plan.
 - [x] **Keep accounts apart.** Signing out clears the device. Tests cover two people on one browser, and going around our API to the database.
 - [x] **Save plans to the account.** Open them on any device.

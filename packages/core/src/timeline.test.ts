@@ -6,11 +6,13 @@ import { makePlanRequest, makeSuggestion } from "./test/factories";
 import {
   carryTimeline,
   defaultPlacement,
+  describeWhen,
   entryFromPlacement,
   farApart,
   formatStop,
   movePlacement,
   placementFromEntry,
+  previewOnTimeline,
   putOnTimeline,
   takeOffTimeline,
   timelineDays,
@@ -67,6 +69,42 @@ describe("timeWindows", () => {
       allDay: true,
     });
     expect(windows(festival).map((w) => w.date)).toEqual(["2026-11-14", "2026-11-15"]);
+  });
+});
+
+describe("describeWhen", () => {
+  const when = (item: Suggestion) => describeWhen(item, RANGE, TZ);
+
+  it("gives real times as they are, and marks a guessed end", () => {
+    expect(when(show)).toEqual({ days: "Fri, Nov 13", hours: "7:30 PM to 9:30 PM" });
+    expect(when(noEnd)).toEqual({ days: "Fri, Nov 13", hours: "7:30 PM to about 10:30 PM" });
+  });
+
+  it("gives places and events with no time their usual hours, marked as a guess", () => {
+    expect(when(bar)).toEqual({
+      days: "Fri, Nov 13 to Sun, Nov 15",
+      hours: "About 4:00 PM to 2:00 AM. Check hours.",
+    });
+    const noTime = makeSuggestion({ startsAt: "2026-11-14T05:00:00.000Z", allDay: true });
+    expect(when(noTime)).toEqual({
+      days: "Sat, Nov 14",
+      hours: "About 7:00 PM to 11:00 PM. Check hours.",
+    });
+  });
+});
+
+describe("previewOnTimeline", () => {
+  it("covers the whole event, or every day's hours for a place", () => {
+    expect(previewOnTimeline(show, RANGE, TZ)).toEqual([
+      { date: "2026-11-13", start: 19.5 * 60, end: 21.5 * 60 },
+    ]);
+    expect(previewOnTimeline(bar, RANGE, TZ)).toEqual(
+      ["2026-11-13", "2026-11-14", "2026-11-15"].map((date) => ({
+        date,
+        start: 16 * 60,
+        end: 26 * 60,
+      })),
+    );
   });
 });
 

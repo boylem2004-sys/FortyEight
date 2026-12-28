@@ -8,12 +8,13 @@ Last updated: 2026-12-28
 
 **Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
 
-A second design pass borrows shadcn/ui patterns and keeps the glass look. The home page has tap-to-start tiles, previews, questions, and a footer. The questions use icon tiles, result cards have icons, and one slider with two handles sets the times. Michael checked it on his phone and chose to keep all the home page tiles.
+**Third design pass (merges with the December 28 pull request):** all the questions now sit on one page, `/plan`, with a "Plan" link in the header. "Change answers" on a plan opens it with the old answers and dates filled in. The home page says what the site does, has one main button, shorter text, and our names in the footer. Cream is gone, so the timeline is green. With a mouse, pointing at an option shows all its possible hours on the timeline. Every card has a date and time range, with "about" on hours we assumed. Filters are always visible. The popup for setting times now links to the website too.
 
 **Next steps:**
 
-1. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
-2. (Claude) Start Phase 3, groups and voting, once Michael says so. He wants the timeline and look right first.
+1. (Michael) Send one of your own Philadelphia photos for the home page. It replaces the hourglass panel. Ask Liam if the footer may show his name.
+2. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
+3. (Claude) Start Phase 3, groups and voting, once Michael says so. He wants the timeline and look right first.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
@@ -85,7 +86,9 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 - One shared event list, not a search per person. Cheaper, faster, and we can check it before people see it.
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
-- Colors and fonts, for now: a light theme in mint, greens, cream, and sage with black accents, on clear glass panels. Black is the main button, green is anything chosen, orange is an overlap. League Spartan for titles, Dosis for the rest. Colors are in `packages/config/tailwind/theme.css`, glass and hover effects in `apps/web/app/globals.css`.
+- Colors and fonts, for now: a light theme in mint, greens, and sage with black accents, on clear glass panels. Black is the main button, green is anything chosen, orange is an overlap. League Spartan for titles, Dosis for the rest. Colors are in `packages/config/tailwind/theme.css`, glass and hover effects in `apps/web/app/globals.css`.
+- One page for every question, not steps. Home page tiles all stay.
+- No reviews or user numbers on the site until they are real.
 - Simple UI over the long scroll landing page. The old one is in git history before pull request 8.
 - The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).
 - Email and password accounts, with no Google sign-in for now. Confirmation emails and "forgot password" wait for the domain in Phase 4.

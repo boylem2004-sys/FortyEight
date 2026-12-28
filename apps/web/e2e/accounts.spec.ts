@@ -170,11 +170,10 @@ test.describe("one account can't reach another's", () => {
 });
 
 async function answerAndPlan(page: Page, people: number) {
-  await page.goto("/onboarding/activities");
+  await page.goto("/plan");
   await page.getByText("Restaurants", { exact: true }).click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("People going, with you").fill(String(people));
-  await page.getByRole("button", { name: "Plan my weekend" }).click();
+  await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
 }
 
@@ -216,7 +215,7 @@ test("two people sharing a browser never get each other's data", async ({ page }
   // Signing out clears the browser.
   await signOut(page);
   await page.goto("/plan");
-  await expect(page.getByRole("heading", { name: "One question first" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await page.goto(annsPlan);
   await expect(page.getByRole("heading", { name: "Plan not found" })).toBeVisible();
 
@@ -274,7 +273,7 @@ test("plans and answers follow you to another device", async ({ page, browser })
   await phone.goto("/plan");
   await expect(phone.getByLabel("People going, with you")).toHaveValue("5");
   await phone.getByLabel("People going, with you").fill("6");
-  await phone.getByRole("button", { name: "Plan my weekend" }).click();
+  await phone.getByRole("button", { name: "Show my options" }).click();
   await phone.waitForResponse(
     (r) => r.request().method() === "PUT" && r.url().endsWith("/preferences"),
   );

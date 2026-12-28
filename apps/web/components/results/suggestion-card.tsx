@@ -1,13 +1,14 @@
 import {
   CATEGORY_LABELS,
   describePrice,
+  describeWhen,
   firstSentence,
   formatDistance,
-  formatEventWhen,
+  type DateRange,
   type Suggestion,
 } from "@fortyeight/core";
 import { Check, Clock, ExternalLink, MapPin, Plus, Wallet, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -18,14 +19,28 @@ interface Props {
   item: Suggestion;
   groupSize: number;
   timezone: string;
+  dateRange: DateRange;
   /** When it is on the timeline, like "Sat, Nov 14, 7:00 PM to 10:00 PM". */
   planned: string | null;
-  onPick: () => void;
+  onPick: (id: string) => void;
+  /** Pointed at or tabbed to, so the timeline can show when it is on. */
+  onPreview: (id: string | null) => void;
 }
 
-/** One option. The card adds it to the weekend, and the website has its own link. */
-export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: Props) {
-  const when = formatEventWhen(item, timezone);
+/**
+ * One option. The card adds it to the weekend, and the website has its own link.
+ * Memoized, so pointing at one card does not redraw the whole list.
+ */
+export const SuggestionCard = memo(function SuggestionCard({
+  item,
+  groupSize,
+  timezone,
+  dateRange,
+  planned,
+  onPick,
+  onPreview,
+}: Props) {
+  const when = describeWhen(item, dateRange, timezone);
   const where = [item.venueName, formatDistance(item.distanceMiles)].filter(Boolean).join(" · ");
   const price = describePrice(item, groupSize);
   const titleId = `item-${item.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
@@ -39,6 +54,10 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
       )}
       aria-labelledby={titleId}
       role="article"
+      onPointerEnter={(e) => e.pointerType === "mouse" && onPreview(item.id)}
+      onPointerLeave={() => onPreview(null)}
+      onFocus={(e) => e.target.matches(":focus-visible") && onPreview(item.id)}
+      onBlur={() => onPreview(null)}
     >
       <div className="flex items-start gap-3">
         <IconTile icon={icon} className={cn("size-11", tone)} />
@@ -60,7 +79,10 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Detail icon={Clock}>{when}</Detail>
+        <Detail icon={Clock}>
+          <span className="font-semibold">{when.days}</span>
+          {when.hours && <span className="block">{when.hours}</span>}
+        </Detail>
         {where && <Detail icon={MapPin}>{where}</Detail>}
         <Detail icon={Wallet}>
           <span className="font-semibold">{price.perPerson}</span>
@@ -78,7 +100,7 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
         {/* Stretches over the whole card, so a tap anywhere but the link works. */}
         <button
           type="button"
-          onClick={onPick}
+          onClick={() => onPick(item.id)}
           aria-describedby={titleId}
           className="inline-flex min-h-6 items-center gap-1.5 text-left font-semibold after:absolute after:inset-0 after:rounded-card"
         >
@@ -119,7 +141,7 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
       </div>
     </Card>
   );
-}
+});
 
 function Detail({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (

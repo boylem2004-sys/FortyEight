@@ -200,21 +200,3 @@ export function isMultiDay(
   if (localDateOf(item.endsAt, timeZone) <= localDateOf(item.startsAt, timeZone)) return false;
   return item.allDay === true || Date.parse(item.endsAt) - Date.parse(item.startsAt) >= MS_PER_DAY;
 }
-
-/**
- * When something happens, for a card. Knows about events with no start time
- * and ones that run for several days.
- */
-export function formatEventWhen(
-  item: { startsAt: string | null; endsAt?: string | null; allDay?: boolean },
-  timeZone: string,
-): string {
-  if (item.startsAt === null) return "Any day. Check hours before you go.";
-  const start = localDateOf(item.startsAt, timeZone);
-  if (item.endsAt && isMultiDay(item, timeZone)) {
-    return formatDateRange({ start, end: localDateOf(item.endsAt, timeZone) });
-  }
-  if (item.allDay) return `${formatDayLabel(start)}. Check the time.`;
-  const from = formatEventTime(item.startsAt, timeZone);
-  return item.endsAt ? `${from} to ${formatClock(item.endsAt, timeZone)}` : from;
-}

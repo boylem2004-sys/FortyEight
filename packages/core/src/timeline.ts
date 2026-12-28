@@ -1,5 +1,6 @@
 import {
   formatClock,
+  formatDateRange,
   formatDayLabel,
   isMultiDay,
   listDates,
@@ -116,6 +117,41 @@ export function timeWindows(item: Suggestion, range: DateRange, timezone: string
       estimated: !item.endsAt,
     },
   ];
+}
+
+/**
+ * The day and time lines on a card. Every option gets both. Times we assumed
+ * say so, with "about".
+ */
+export function describeWhen(
+  item: Suggestion,
+  range: DateRange,
+  timezone: string,
+): { days: string; hours: string | null } {
+  const windows = timeWindows(item, range, timezone);
+  const first = windows[0];
+  const last = windows.at(-1);
+  if (!first || !last) {
+    // Runs on days outside the plan.
+    const start = localDateOf(item.startsAt!, timezone);
+    const end = item.endsAt ? localDateOf(item.endsAt, timezone) : start;
+    return { days: formatDateRange({ start, end }), hours: null };
+  }
+  const days =
+    first === last
+      ? formatDayLabel(first.date)
+      : formatDateRange({ start: first.date, end: last.date });
+  const from = formatClock(first.startsAt, timezone);
+  const to = formatClock(first.endsAt, timezone);
+  if (!first.estimated) return { days, hours: `${from} to ${to}` };
+  const startIsReal =
+    item.startsAt !== null &&
+    !item.allDay &&
+    Date.parse(item.startsAt) === Date.parse(first.startsAt);
+  return {
+    days,
+    hours: startIsReal ? `${from} to about ${to}` : `About ${from} to ${to}. Check hours.`,
+  };
 }
 
 /** Which of a pick's windows a block sits in. null when it is in none. */
@@ -338,6 +374,23 @@ export function timelineDays(
   });
 }
 
+/** A stretch on one day of the drawing, in minutes since midnight. */
+export interface TimelinePreview extends Placement {
+  date: IsoDate;
+}
+
+/** All the time an option could fill, one stretch per day, to show before it is added. */
+export function previewOnTimeline(
+  item: Suggestion,
+  range: DateRange,
+  timezone: string,
+): TimelinePreview[] {
+  return timeWindows(item, range, timezone).map((w) => {
+    const start = minutesInto(w.date, w.startsAt, timezone);
+    return { date: w.date, start, end: start + windowMinutes(w) };
+  });
+}
+
 /** Miles apart, in a straight line, that is worth a warning. */
 export const FAR_APART_MILES = 5;
 /** With at least this many minutes between two stops, the distance is no problem. */
@@ -379,7 +432,7 @@ export function formatStop(
 }
 
 /** The hours to draw: 10 AM to 10 PM, stretched to fit every block. */
-export function visibleHours(blocks: TimelineBlock[]): { from: number; to: number } {
+export function visibleHours(blocks: Placement[]): { from: number; to: number } {
   return {
     from: Math.min(10, ...blocks.map((b) => Math.floor(b.start / 60))),
     to: Math.max(22, ...blocks.map((b) => Math.ceil(b.end / 60))),

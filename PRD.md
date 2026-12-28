@@ -35,7 +35,7 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ## 4. User flow
 
-> Now built as two screens: activities, then group, dates, and budget together. Location is fixed to Philadelphia (25 miles) until we cover more places.
+> Now built as one page, `/plan`: activities, group, dates, and budget together. Old `/onboarding` links redirect there. Location is fixed to Philadelphia (25 miles) until we cover more places.
 
 1. Landing page -> "Plan my weekend".
 2. Onboarding wizard (5 short steps, one question per screen, progress bar):
@@ -156,7 +156,7 @@ fortyeight/
 │  ├─ web/                    # Next.js 16 app (UI + /api/v1 route handlers)
 │  │  ├─ app/
 │  │  │  ├─ (marketing)/page.tsx
-│  │  │  ├─ onboarding/[step]/page.tsx
+│  │  │  ├─ plan/page.tsx
 │  │  │  ├─ results/[planId]/page.tsx
 │  │  │  ├─ saved/page.tsx
 │  │  │  ├─ account/page.tsx
@@ -307,7 +307,7 @@ Goal: a deployed, empty-but-real skeleton where every layer is wired.
 4. `packages/api-client`: typed client for `/api/v1/health`, `/api/v1/preferences`, `/api/v1/plans`. Takes base URL + token getter so mobile can reuse it.
 5. `apps/web`: Next.js 16 App Router, Tailwind, shadcn/ui init, TanStack Query provider, Zustand store for onboarding.
    - Landing page.
-   - Onboarding wizard (2 screens covering the answers from section 4; the place is fixed to Philadelphia, see `SERVICE_AREA`) with validation from `packages/core`. Saves to local state.
+   - Planning page (one page covering the answers from section 4; the place is fixed to Philadelphia, see `SERVICE_AREA`) with validation from `packages/core`. Saves to local state.
    - Results page that calls `POST /api/v1/plans` and renders fixture suggestions as cards.
 6. `/api/v1/health` returns `{ ok: true, version }`. `/api/v1/plans` validates input with zod and returns fixture results from stub providers.
 7. Supabase: init CLI, write migration for section 11 tables + RLS policies, generate types into `packages/db`. Add server and browser Supabase helpers. Auth middleware that accepts cookie OR bearer token.
@@ -337,6 +337,7 @@ Weekend timeline:
 - The timeline starts empty. Nothing goes on it until the person adds it and sets its time.
 - Each pick's card has its own website link. The rest of the card adds the pick to the timeline.
 - The timeline is a calendar of the weekend. A pick fills a block of it.
+- Pointing at an option (computers only) previews every hour it could fill, before adding it.
 - When adding a pick, the person drags a start slider and an end slider to when they expect to be there. The sliders can't go past the event's start or end.
 - Missing times are assumed and marked "estimated". The sliders can't go past an assumed time either. Events get a typical length (such as 3 hours for a concert). Places with no hours, like restaurants and museums, get typical hours for their kind. Real times replace these before the MVP launch.
 - Picks may overlap. The overlapping part shows in orange.
@@ -375,10 +376,17 @@ Weekend timeline:
 - Text message integration.
 - Social media exports: a shareable image of the weekend, like Strava's route posts.
 
-### Phase 7: Maps and commute times
+### Phase 7: Maps, commute times, and full details
 
 - Google and Apple Maps integrations.
 - Plans account for the time it takes to get from one pick to the next.
+- Full details in the app. Clicking a listing opens a popup with enough to decide without visiting its website, so all the planning can happen in FortyEight:
+  - From the event or place's own website: what it is, photos, times, prices, age limits, parking, and what to know before going.
+  - From Google Maps: hours, rating, reviews, photos, and a map.
+  - From Reddit: a short summary of what locals say, with links to the threads.
+  - Each fact says where it came from, and the website link stays.
+- Check before building: Google limits how long its data can be kept and how reviews are shown, and Reddit needs an agreement for commercial use. Website text and photos belong to their owners, so use facts in our own words and get permission for photos.
+- Needs the Google key (Phase 4) and Claude (Phase 5). Gather details once per listing and share them with everyone, where the source allows it, to keep the cost down.
 
 ### Phase 8: Paid tier
 

@@ -80,12 +80,16 @@ Weekend timeline (rules are in `PRD.md`, Phase 2):
 - [ ] **Icon and link preview.** (Claude) There is no browser tab icon, and links in a group chat show no picture.
 - [ ] **Database plan.** (You) Supabase is on the free plan. Check its rules on pausing quiet projects and on backups.
 - [ ] **Test on real phones.** (You) One iPhone and one Android, start to finish, including sign-in.
+- [ ] **Hero photo.** (You pick, Claude adds) One big photo of yours, people out in Philadelphia. The hourglass panel holds the spot.
+- [ ] **Add real reviews.** (You collect, Claude adds) Ask the friends who test it. Never make one up.
 - [ ] **Watch 5 friends use it.** (You) Don't help them. Write down where they stop.
 
 ## After launch
 
 - [ ] **Phase 6, iPhone app.** Text messages and social media exports.
 - [ ] **Phase 7, maps.** Google and Apple Maps, with commute times between picks.
+- [ ] **Phase 7, full details in the app.** Clicking a listing opens a popup with details from its website, Google Maps, and Reddit, so nobody has to leave to plan. See `PRD.md`.
+- [ ] **Check the rules for that data first.** (You, with Claude's help) Google and Reddit both limit commercial use. Get a price too, before Phase 7 starts.
 - [ ] **Phase 8, paid tier.** Discuss the price first. Card fees take about a third of $1 a month, see `PRD.md`. Also decide what happens when one person in a group pays, since free is per group and paid is per user.
 - [ ] **Permission for the event data, before Phase 8.** The sports, WXPN, and Grid calendars are public, but nothing says we may use them in a paid product. ESPN's is undocumented and could change without notice, and MLB's own feed says non-commercial only. Ask WXPN and Grid, and move sports to a licensed source. WXPN's concert data credits JamBase, which sells a data feed. The ticket pages we read (listed in `ticket-page.ts`) allow it in robots.txt, but their terms have not been checked.
 - [ ] **Vercel plan, before Phase 8.** We are on the free Hobby plan. Check its rules on commercial use.

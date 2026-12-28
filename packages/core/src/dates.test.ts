@@ -8,8 +8,6 @@ import {
   formatDateRange,
   formatDayLabel,
   formatEventTime,
-  formatEventWhen,
-  isMultiDay,
   isValidTimeZone,
   listDates,
   localDateOf,
@@ -156,25 +154,5 @@ describe("refreshWindow", () => {
     // Tuesday, then the Friday of the same week.
     expect(refreshWindow("2026-12-29")).toEqual({ start: "2026-12-29", end: "2027-01-10" });
     expect(refreshWindow("2027-01-01")).toEqual({ start: "2027-01-01", end: "2027-01-10" });
-  });
-});
-
-describe("formatEventWhen", () => {
-  const tz = "America/New_York";
-  const startsAt = "2026-11-14T00:30:00.000Z";
-
-  it("never invents a time", () => {
-    expect(formatEventWhen({ startsAt }, tz)).toBe(formatEventTime(startsAt, tz));
-    expect(formatEventWhen({ startsAt, allDay: true }, tz)).toBe("Fri, Nov 13. Check the time.");
-    expect(formatEventWhen({ startsAt: null }, tz)).toContain("Check hours");
-    expect(formatEventWhen({ startsAt, endsAt: "2026-11-15T17:00:00.000Z" }, tz)).toBe(
-      "Fri, Nov 13 to Sun, Nov 15",
-    );
-  });
-
-  it("shows when a one-night event ends, even past midnight", () => {
-    const endsAt = "2026-11-14T06:00:00.000Z";
-    expect(isMultiDay({ startsAt, endsAt }, tz)).toBe(false);
-    expect(formatEventWhen({ startsAt, endsAt }, tz)).toBe("Fri, Nov 13, 7:30 PM to 1:00 AM");
   });
 });

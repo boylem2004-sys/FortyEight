@@ -25,20 +25,27 @@ const PRICE_OPTIONS = BUDGET_PRESETS.filter((p) => p.maxCents !== null);
 export function ResultsFilters({ filters, onChange, categories, days, radiusMiles }: Props) {
   const distances = RADIUS_OPTIONS.filter((r) => r < radiusMiles);
   return (
-    <fieldset className="grid grid-cols-2 gap-3 glass rounded-card p-4 sm:grid-cols-4">
-      <legend className="sr-only">Filter results</legend>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filter-category" className="text-xs text-muted-foreground">
+    <div
+      role="group"
+      aria-labelledby="filters-title"
+      className="flex flex-wrap items-center gap-2 text-muted-foreground"
+    >
+      <h3 id="filters-title" className="font-sans text-xs font-semibold max-sm:w-full sm:mr-1">
+        Filters
+      </h3>
+      <div className="max-sm:w-[calc(50%-0.25rem)]">
+        <Label htmlFor="filter-category" className="sr-only">
           Category
         </Label>
         <NativeSelect
+          quiet
           id="filter-category"
           value={filters.category ?? ""}
           onChange={(e) =>
             onChange({ ...filters, category: (e.target.value || null) as Category | null })
           }
         >
-          <option value="">All</option>
+          <option value="">Any category</option>
           {categories.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
@@ -46,11 +53,12 @@ export function ResultsFilters({ filters, onChange, categories, days, radiusMile
           ))}
         </NativeSelect>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filter-price" className="text-xs text-muted-foreground">
+      <div className="max-sm:w-[calc(50%-0.25rem)]">
+        <Label htmlFor="filter-price" className="sr-only">
           Max price
         </Label>
         <NativeSelect
+          quiet
           id="filter-price"
           value={filters.maxPriceCents ?? ""}
           onChange={(e) =>
@@ -60,7 +68,7 @@ export function ResultsFilters({ filters, onChange, categories, days, radiusMile
             })
           }
         >
-          <option value="">Any</option>
+          <option value="">Any price</option>
           {PRICE_OPTIONS.map((p) => (
             <option key={p.id} value={p.maxCents ?? ""}>
               {p.label}
@@ -68,11 +76,12 @@ export function ResultsFilters({ filters, onChange, categories, days, radiusMile
           ))}
         </NativeSelect>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filter-distance" className="text-xs text-muted-foreground">
+      <div className="max-sm:w-[calc(50%-0.25rem)]">
+        <Label htmlFor="filter-distance" className="sr-only">
           Distance
         </Label>
         <NativeSelect
+          quiet
           id="filter-distance"
           value={filters.maxDistanceMiles ?? ""}
           onChange={(e) =>
@@ -90,11 +99,12 @@ export function ResultsFilters({ filters, onChange, categories, days, radiusMile
           ))}
         </NativeSelect>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="filter-day" className="text-xs text-muted-foreground">
+      <div className="max-sm:w-[calc(50%-0.25rem)]">
+        <Label htmlFor="filter-day" className="sr-only">
           Day
         </Label>
         <NativeSelect
+          quiet
           id="filter-day"
           value={filters.day ?? ""}
           onChange={(e) => onChange({ ...filters, day: e.target.value || null })}
@@ -107,6 +117,6 @@ export function ResultsFilters({ filters, onChange, categories, days, radiusMile
           ))}
         </NativeSelect>
       </div>
-    </fieldset>
+    </div>
   );
 }

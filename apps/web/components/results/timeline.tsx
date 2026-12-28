@@ -4,18 +4,23 @@ import {
   farApart,
   formatDayLabel,
   formatStop,
+  previewOnTimeline,
   timelineDays,
   visibleHours,
   type Plan,
+  type Suggestion,
   type TimelineBlock,
+  type TimelinePreview,
 } from "@fortyeight/core";
 import { Car, CalendarDays } from "lucide-react";
+import type { CSSProperties } from "react";
 import { Empty } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
 
-/** Pixels per hour. */
-const HOUR = 36;
 const HEADER = 32;
+
+/** A length on the calendar. `--hour` is the height of one hour. */
+const tall = (minutes: number) => `calc(var(--hour) * ${minutes / 60})`;
 
 const hourLabel = (hour: number) => {
   const h = hour % 24;
@@ -25,15 +30,19 @@ const hourLabel = (hour: number) => {
 interface Props {
   plan: Plan;
   onPick: (itemId: string) => void;
+  /** Whether options can be previewed here. Then the calendar shows even when empty. */
+  canPreview: boolean;
+  /** An option to draw faintly, over all the time it could fill. */
+  preview?: Suggestion;
 }
 
 /** The weekend as a calendar: a column per day, and a block per pick. */
-export function Timeline({ plan, onPick }: Props) {
+export function Timeline({ plan, onPick, canPreview, preview }: Props) {
   const days = timelineDays(plan);
   const blocks = days.flatMap((d) => d.blocks);
-  const { timezone } = plan.input;
+  const { dateRange, timezone } = plan.input;
 
-  if (blocks.length === 0) {
+  if (blocks.length === 0 && !canPreview) {
     return (
       <Empty
         icon={CalendarDays}
@@ -44,13 +53,21 @@ export function Timeline({ plan, onPick }: Props) {
     );
   }
 
-  const { from, to } = visibleHours(blocks);
+  const { from, to } = visibleHours([
+    ...blocks,
+    // Room for every option from the start, so nothing jumps while pointing.
+    ...(canPreview ? plan.items.flatMap((i) => previewOnTimeline(i, dateRange, timezone)) : []),
+  ]);
+  const previews = preview ? previewOnTimeline(preview, dateRange, timezone) : [];
   const hours = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  const height = (to - from) * HOUR;
+  const height = tall((to - from) * 60);
   const warnings = days.flatMap((d) => farApart(d.blocks));
 
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className="flex flex-col gap-3 [--hour:2.25rem] lg:[--hour:clamp(1.5rem,calc((100dvh-22rem)/var(--hours)),2.25rem)]"
+      style={{ "--hours": to - from } as CSSProperties}
+    >
       <div
         className="overflow-x-auto"
         // Lets keyboard users scroll it sideways when there are many days.
@@ -65,7 +82,7 @@ export function Timeline({ plan, onPick }: Props) {
               "sticky left-0 z-20 w-13 shrink-0 text-xs text-muted-foreground",
               days.length > 3 && "bg-panel",
             )}
-            style={{ height: height + HEADER + 8 }}
+            style={{ height: `calc(${height} + ${HEADER + 8}px)` }}
           >
             {hours
               .filter((h) => (h - from) % 2 === 0)
@@ -73,7 +90,7 @@ export function Timeline({ plan, onPick }: Props) {
                 <span
                   key={h}
                   className="absolute right-2 -translate-y-1/2 whitespace-nowrap"
-                  style={{ top: HEADER + (h - from) * HOUR }}
+                  style={{ top: `calc(${HEADER}px + ${tall((h - from) * 60)})` }}
                 >
                   {hourLabel(h)}
                 </span>
@@ -94,7 +111,7 @@ export function Timeline({ plan, onPick }: Props) {
                       key={h}
                       aria-hidden
                       className="absolute inset-x-0 border-t border-foreground/15"
-                      style={{ top: (h - from) * HOUR }}
+                      style={{ top: tall((h - from) * 60) }}
                     />
                   ))}
                   <ul>
@@ -109,6 +126,11 @@ export function Timeline({ plan, onPick }: Props) {
                       </li>
                     ))}
                   </ul>
+                  {previews
+                    .filter((p) => p.date === day.date)
+                    .map((p) => (
+                      <Preview key={p.date} preview={p} from={from} />
+                    ))}
                 </div>
               </li>
             ))}
@@ -116,6 +138,12 @@ export function Timeline({ plan, onPick }: Props) {
         </div>
       </div>
 
+      {blocks.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">Nothing here yet.</span> Point at
+          something to see when it&apos;s on. Click to add it.
+        </p>
+      )}
       {blocks.some((b) => b.overlaps.length > 0) && (
         <p className="flex items-center gap-2 text-sm text-highlight">
           <span aria-hidden className="size-3 shrink-0 rounded-sm bg-overlap" />
@@ -135,6 +163,28 @@ export function Timeline({ plan, onPick }: Props) {
   );
 }
 
+const clockLabel = (minutes: number) => {
+  const m = minutes % 60;
+  const [hour, half] = hourLabel(Math.floor(minutes / 60)).split(" ");
+  return `${hour}${m ? `:${String(m).padStart(2, "0")}` : ""} ${half}`;
+};
+
+/** All the time an option could fill. The card says the same in words. */
+function Preview({ preview: { start, end }, from }: { preview: TimelinePreview; from: number }) {
+  return (
+    <div
+      aria-hidden
+      data-preview
+      className="pointer-events-none absolute inset-x-0 z-10 rounded-lg border-2 border-dashed border-foreground bg-primary/20 p-0.5"
+      style={{ top: tall(start - from * 60), height: `max(${tall(end - start)}, 15px)` }}
+    >
+      <span className="block w-fit max-w-full rounded-md bg-card px-1 text-[13px] leading-tight font-semibold">
+        {clockLabel(start)} to {clockLabel(end)}
+      </span>
+    </div>
+  );
+}
+
 function Block({
   block,
   from,
@@ -146,7 +196,6 @@ function Block({
   when: string;
   onPick: () => void;
 }) {
-  const px = (minutes: number) => (minutes / 60) * HOUR;
   const label = [
     block.item.title,
     when,
@@ -164,8 +213,8 @@ function Block({
       title={`${block.item.title}\n${when}`}
       className="absolute flex items-start overflow-hidden rounded-lg border border-panel bg-primary px-1.5 py-0.5 text-left text-[13px] leading-tight text-primary-foreground transition-[filter,box-shadow,translate] duration-300 hover:z-10 hover:shadow-[0_10px_18px_-10px_var(--foreground)] hover:brightness-110 motion-safe:hover:-translate-y-0.5 focus-visible:z-10"
       style={{
-        top: px(block.start - from * 60),
-        height: Math.max(px(block.end - block.start), 15),
+        top: tall(block.start - from * 60),
+        height: `max(${tall(block.end - block.start)}, 15px)`,
         left: `${(block.lane / block.lanes) * 100}%`,
         width: `${100 / block.lanes}%`,
       }}
@@ -176,7 +225,7 @@ function Block({
           aria-hidden
           data-overlap
           className="absolute inset-x-0 bg-overlap"
-          style={{ top: px(o.start - block.start), height: px(o.end - o.start) }}
+          style={{ top: tall(o.start - block.start), height: tall(o.end - o.start) }}
         />
       ))}
       <span

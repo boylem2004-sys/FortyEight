@@ -11,7 +11,7 @@ export function SiteFooter() {
       <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-3 px-gutter pt-6 pb-20 text-sm lg:pb-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Logo />
-          <p className="text-muted-foreground">Weekend plans around Philadelphia.</p>
+          <p className="text-muted-foreground">Made near Philadelphia by Michael and Liam.</p>
         </div>
         <nav aria-label="Footer" className="flex gap-5">
           <Link href="/#how" className={linkClass}>

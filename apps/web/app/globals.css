@@ -26,7 +26,7 @@
     z-index: -1;
     background:
       radial-gradient(45rem 38rem at 8% -5%, rgb(127 191 149 / 0.6), transparent 70%),
-      radial-gradient(50rem 42rem at 102% 22%, rgb(255 241 222 / 0.95), transparent 70%),
+      radial-gradient(50rem 42rem at 102% 22%, rgb(127 191 149 / 0.45), transparent 70%),
       radial-gradient(48rem 40rem at 72% 108%, rgb(141 155 122 / 0.5), transparent 70%),
       radial-gradient(38rem 34rem at 18% 92%, rgb(127 191 149 / 0.4), transparent 70%);
   }
@@ -77,10 +77,10 @@
   }
 }
 
-/* Cream glass, for the timeline. */
-@utility glass-cream {
-  --glass-from: rgb(255 241 222 / 0.95);
-  --glass-to: rgb(255 241 222 / 0.7);
+/* Green glass, for the timeline. */
+@utility glass-panel {
+  --glass-from: rgb(191 224 201 / 0.95);
+  --glass-to: rgb(191 224 201 / 0.75);
 }
 
 @utility glass-blur {

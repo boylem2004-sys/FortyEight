@@ -20,15 +20,15 @@ import {
   Info,
   Pencil,
   SearchX,
-  SlidersHorizontal,
   Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
+import { useCanPreview } from "@/lib/hooks/use-can-preview";
 import { usePlansStore } from "@/lib/stores/plans-store";
 import { PlaceDialog } from "./place-dialog";
 import { ResultsFilters } from "./results-filters";
@@ -38,7 +38,6 @@ import { Timeline } from "./timeline";
 
 export function PlanResults({ plan }: { plan: Plan }) {
   const [filters, setFilters] = useState<ResultFilters>(EMPTY_RESULT_FILTERS);
-  const [showFilters, setShowFilters] = useState(false);
   const setTimeline = usePlansStore((s) => s.setTimeline);
   const timelineRef = useRef<HTMLElement>(null);
   const [timelineInView, setTimelineInView] = useState(true);
@@ -51,6 +50,13 @@ export function PlanResults({ plan }: { plan: Plan }) {
   }, []);
   /** The option whose time is being set. */
   const [placingId, setPlacingId] = useState<string | null>(null);
+  /** The option being pointed at, drawn faintly on the timeline. */
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const canPreview = useCanPreview();
+  const openPicker = useCallback((id: string) => {
+    setPreviewId(null);
+    setPlacingId(id);
+  }, []);
   const placing = plan.items.find((i) => i.id === placingId);
 
   const { preferences, dateRange, timezone } = plan.input;
@@ -84,7 +90,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
           <Button asChild variant="secondary">
             <Link href="/plan">
               <Pencil aria-hidden />
-              Edit
+              Change answers
             </Link>
           </Button>
         </div>
@@ -117,7 +123,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
           description="Try a higher budget, other dates, or more kinds of things to do."
         >
           <Button asChild>
-            <Link href="/onboarding/activities">Change my answers</Link>
+            <Link href="/plan">Change my answers</Link>
           </Button>
         </Empty>
       ) : (
@@ -126,44 +132,30 @@ export function PlanResults({ plan }: { plan: Plan }) {
             id="timeline"
             ref={timelineRef}
             aria-labelledby="timeline-title"
-            className="flex scroll-mt-20 flex-col gap-3 glass glass-cream rounded-card p-4 text-panel-foreground lg:sticky lg:top-18 lg:order-last lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-5"
+            className="flex scroll-mt-20 flex-col gap-3 glass glass-panel rounded-card p-4 text-panel-foreground lg:sticky lg:top-18 lg:order-last lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-5"
           >
             <h2 id="timeline-title" className="text-2xl leading-none font-extrabold">
               Your timeline
             </h2>
-            <Timeline plan={plan} onPick={setPlacingId} />
+            <Timeline
+              plan={plan}
+              onPick={openPicker}
+              canPreview={canPreview}
+              preview={canPreview ? plan.items.find((i) => i.id === previewId) : undefined}
+            />
           </section>
 
           <section aria-labelledby="options-title" className="flex min-w-0 flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="options-title" className="text-2xl leading-none font-extrabold">
-                Things to do
-              </h2>
-              <Button
-                variant="secondary"
-                aria-expanded={showFilters}
-                aria-controls="result-filters"
-                onClick={() => setShowFilters((open) => !open)}
-              >
-                <SlidersHorizontal aria-hidden />
-                Filters
-                {activeFilters > 0 && (
-                  <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground">
-                    {activeFilters}
-                    <span className="sr-only"> on</span>
-                  </span>
-                )}
-              </Button>
-            </div>
-            <div id="result-filters" hidden={!showFilters}>
-              <ResultsFilters
-                filters={filters}
-                onChange={setFilters}
-                categories={categoriesIn(plan.items)}
-                days={listDates(dateRange)}
-                radiusMiles={preferences.radiusMiles}
-              />
-            </div>
+            <h2 id="options-title" className="text-2xl leading-none font-extrabold">
+              Things to do
+            </h2>
+            <ResultsFilters
+              filters={filters}
+              onChange={setFilters}
+              categories={categoriesIn(plan.items)}
+              days={listDates(dateRange)}
+              radiusMiles={preferences.radiusMiles}
+            />
 
             <div className="flex min-h-8 items-center justify-between gap-3">
               <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
@@ -193,7 +185,9 @@ export function PlanResults({ plan }: { plan: Plan }) {
                       groupSize={preferences.groupSize}
                       timezone={timezone}
                       planned={planned.get(item.id) ?? null}
-                      onPick={() => setPlacingId(item.id)}
+                      dateRange={dateRange}
+                      onPick={openPicker}
+                      onPreview={setPreviewId}
                     />
                   </li>
                 ))}

@@ -10,10 +10,12 @@ export interface PendingPlanRequest {
   /** New id per click, so "Regenerate" never reuses a cached result. */
   requestId: string;
   request: PlanRequest;
+  /** The plan being changed, whose timeline carries over. */
+  fromPlanId?: string;
 }
 
 interface PlansState {
-  /** What /results/new should generate. */
+  /** The plan being made, or the last one asked for. */
   pending: PendingPlanRequest | null;
   /** Recent plans on this device, by id. */
   plans: Record<string, Plan>;
@@ -21,7 +23,7 @@ interface PlansState {
   order: string[];
   /** Plans made here that are not in an account yet. */
   unsaved: string[];
-  requestPlan: (request: PlanRequest) => void;
+  requestPlan: (request: PlanRequest, fromPlanId?: string) => void;
   savePlan: (plan: Plan) => void;
   /** Puts in a plan that came from the account, so it is already saved. */
   loadPlan: (plan: Plan) => void;
@@ -54,7 +56,8 @@ export const usePlansStore = create<PlansState>()(
       plans: {},
       order: [],
       unsaved: [],
-      requestPlan: (request) => set({ pending: { requestId: crypto.randomUUID(), request } }),
+      requestPlan: (request, fromPlanId) =>
+        set({ pending: { requestId: crypto.randomUUID(), request, fromPlanId } }),
       savePlan: (plan) => set((s) => withPlan(s, plan, true)),
       loadPlan: (plan) => set((s) => withPlan(s, plan, false)),
       setTimeline: (plan, timeline) => set((s) => withPlan(s, { ...plan, timeline }, true)),

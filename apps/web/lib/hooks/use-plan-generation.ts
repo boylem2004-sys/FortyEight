@@ -28,7 +28,8 @@ export function usePlanGeneration(pending: PendingPlanRequest | null) {
         throw new Error("Signed out while the plan was being made");
       }
       const { plans, order } = usePlansStore.getState();
-      const withPicks = carryTimeline(plans[order[0] ?? ""], plan);
+      const from = pending!.fromPlanId ?? order[0] ?? "";
+      const withPicks = carryTimeline(plans[from], plan);
       savePlan(withPicks);
       return withPicks;
     },

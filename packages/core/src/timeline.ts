@@ -11,7 +11,7 @@ import {
 } from "./dates";
 import { haversineMiles, roundMiles } from "./geo";
 import type { Category } from "./schemas/enums";
-import type { Plan, TimelineEntry } from "./schemas/plan";
+import type { Plan, PlanRequest, TimelineEntry } from "./schemas/plan";
 import type { Suggestion } from "./schemas/suggestion";
 
 const MS_PER_MINUTE = 60_000;
@@ -332,10 +332,15 @@ function layOut(blocks: TimelineBlock[]) {
   }
 }
 
+/** The parts of a plan the calendar needs. Also works before there is a plan. */
+export interface TimelineSource {
+  input: Pick<PlanRequest, "dateRange" | "timezone">;
+  items: Suggestion[];
+  timeline: TimelineEntry[];
+}
+
 /** The plan's timeline as blocks, one list per day of the plan. */
-export function timelineDays(
-  plan: Pick<Plan, "input" | "items" | "timeline">,
-): { date: IsoDate; blocks: TimelineBlock[] }[] {
+export function timelineDays(plan: TimelineSource): { date: IsoDate; blocks: TimelineBlock[] }[] {
   const { dateRange, timezone } = plan.input;
   const byId = new Map(plan.items.map((i) => [i.id, i]));
   const blocks = plan.timeline.flatMap((entry): TimelineBlock[] => {

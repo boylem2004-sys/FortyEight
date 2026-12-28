@@ -170,11 +170,11 @@ test.describe("one account can't reach another's", () => {
 });
 
 async function answerAndPlan(page: Page, people: number) {
-  await page.goto("/plan");
+  await page.goto("/");
   await page.getByText("Restaurants", { exact: true }).click();
   await page.getByLabel("People going, with you").fill(String(people));
   await page.getByRole("button", { name: "Show my options" }).click();
-  await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
 }
 
 async function signUp(page: Page, name: string, email: string) {
@@ -207,14 +207,16 @@ test("two people sharing a browser never get each other's data", async ({ page }
 
   // Ann plans signed out, then signs up. Both the answers and the plan move in.
   await answerAndPlan(page, 7);
-  const annsPlan = page.url();
   await signUp(page, "Ann", ann);
   await expect(page.getByText("7 people")).toBeVisible();
-  await expect(page.locator(`a[href="${new URL(annsPlan).pathname}"]`)).toBeVisible();
+  const link = page.locator('a[href^="/?plan="]');
+  await expect(link).toHaveCount(1);
+  const annsPlan = (await link.getAttribute("href"))!;
 
   // Signing out clears the browser.
   await signOut(page);
-  await page.goto("/plan");
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Show my options" })).toBeVisible();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await page.goto(annsPlan);
   await expect(page.getByRole("heading", { name: "Plan not found" })).toBeVisible();
@@ -241,7 +243,6 @@ test("plans and answers follow you to another device", async ({ page, browser })
   const email = newEmail("cat");
   await signUp(page, "Cat", email);
   await answerAndPlan(page, 5);
-  const planUrl = page.url();
   // The save happens on its own, moments after the plan appears.
   await page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes("/plans/"));
 
@@ -256,7 +257,8 @@ test("plans and answers follow you to another device", async ({ page, browser })
   const phone = await other.newPage();
   await signIn(phone, email);
   await expect(phone.getByText("5 people")).toBeVisible();
-  await phone.goto(planUrl);
+  // The latest plan opens on its own.
+  await phone.goto("/");
   await expect(phone.getByRole("button", { name: /Change or remove/ })).toHaveCount(1);
 
   // Taking the pick off there takes it off here too.
@@ -270,10 +272,10 @@ test("plans and answers follow you to another device", async ({ page, browser })
   await expect(page.getByText("Nothing here yet.")).toBeVisible();
 
   // An answer changed there is here after a reload.
-  await phone.goto("/plan");
+  await phone.getByRole("button", { name: "Change answers" }).click();
   await expect(phone.getByLabel("People going, with you")).toHaveValue("5");
   await phone.getByLabel("People going, with you").fill("6");
-  await phone.getByRole("button", { name: "Show my options" }).click();
+  await phone.getByRole("button", { name: "Save changes" }).click();
   await phone.waitForResponse(
     (r) => r.request().method() === "PUT" && r.url().endsWith("/preferences"),
   );
@@ -311,7 +313,7 @@ test("deleting a plan, then the account", async ({ page }) => {
   await page.getByRole("button", { name: "Delete account" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show my options" })).toBeVisible();
 
   await page.goto("/account");
   await page.getByLabel("Email").fill(email);

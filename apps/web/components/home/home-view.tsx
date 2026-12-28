@@ -1,0 +1,322 @@
+"use client";
+
+import { ApiClientError } from "@fortyeight/api-client";
+import { SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { SignInNotice } from "@/components/account/sign-in-notice";
+import { PlanQuestions } from "@/components/plan/plan-questions";
+import { PlanResults } from "@/components/results/plan-results";
+import { ResultsSkeleton } from "@/components/results/results-skeleton";
+import { Timeline } from "@/components/results/timeline";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api } from "@/lib/api";
+import { getBrowserTimeZone } from "@/lib/browser";
+import { useAccount } from "@/lib/hooks/use-account";
+import { useCanPreview } from "@/lib/hooks/use-can-preview";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
+import { usePlanGeneration } from "@/lib/hooks/use-plan-generation";
+import { useOnboardingStore } from "@/lib/stores/onboarding-store";
+import { usePlansStore } from "@/lib/stores/plans-store";
+
+/**
+ * The home page: the questions, the options, and the timeline.
+ *
+ * It shows the last plan used that isn't over yet, or `?plan=<id>`. The
+ * questions start open when there is no plan. `?edit=1` opens them and
+ * `?edit=0` hides them, so links can do it too.
+ */
+export function HomeView() {
+  // Plans live in device storage, so the server can only send the outline.
+  return useHydrated() ? <Planner /> : <HomeSkeleton />;
+}
+
+function Planner() {
+  const params = useSearchParams();
+  const account = useAccount();
+  const userId = account.status === "signed-in" ? account.userId : null;
+  const [today] = useState(() => todayInTimeZone(new Date(), getBrowserTimeZone()));
+  const [building, setBuilding] = useState(false);
+  /** Making the plan failed and they went back to the answers. */
+  const [retry, setRetry] = useState(false);
+
+  const asked = params.get("plan");
+  const onDevice = usePlansStore(
+    (s) => s.order.find((id) => (s.plans[id]?.input.dateRange.end ?? "") >= today) ?? null,
+  );
+  // Nothing here, so look for one made on another device.
+  const saved = useQuery({
+    queryKey: ["plans", userId],
+    queryFn: ({ signal }) => api.plans.list(signal),
+    enabled: userId !== null && !asked && !onDevice,
+  });
+  const planId =
+    asked ?? onDevice ?? saved.data?.plans.find((p) => p.dateRange.end >= today)?.id ?? null;
+
+  const edit = params.get("edit");
+  const editing = edit === null ? planId === null : edit === "1";
+  const setEditing = (open: boolean) => {
+    const next = new URLSearchParams(params);
+    if (open === (planId === null)) next.delete("edit");
+    else next.set("edit", open ? "1" : "0");
+    showUrl(next);
+  };
+  const onSaved = () => {
+    setBuilding(true);
+    showUrl(new URLSearchParams());
+    window.scrollTo({ top: 0 });
+  };
+
+  let body: ReactNode;
+  if (building) {
+    body = (
+      <BuildPlan
+        onDone={() => {
+          setRetry(false);
+          setBuilding(false);
+        }}
+        onChange={() => {
+          setRetry(true);
+          setBuilding(false);
+          showUrl(new URLSearchParams({ edit: "1" }));
+        }}
+      />
+    );
+  } else if (planId) {
+    body = (
+      <StoredPlan
+        // A different plan is a fresh view, never leftover state from the last one.
+        key={planId}
+        planId={planId}
+        retry={retry}
+        editing={editing}
+        onEdit={setEditing}
+        onSaved={onSaved}
+      />
+    );
+  } else if (account.status === "loading" || saved.isLoading) {
+    body = <HomeSkeleton />;
+  } else {
+    body = <NewPlan today={today} editing={editing} onEdit={setEditing} onSaved={onSaved} />;
+  }
+
+  return (
+    <>
+      <div className="not-empty:mb-6">
+        <SignInNotice />
+      </div>
+      {body}
+    </>
+  );
+}
+
+/** Changes the address without loading anything. `useSearchParams` follows along. */
+function showUrl(params: URLSearchParams) {
+  const query = params.toString();
+  window.history.replaceState(null, "", query ? `/?${query}` : "/");
+}
+
+function Intro() {
+  return (
+    <header className="flex flex-col gap-3">
+      <h1 className="text-5xl leading-[0.92] font-extrabold tracking-tight text-balance sm:text-7xl">
+        Find your Philly weekend
+      </h1>
+      <p className="text-lg leading-snug text-pretty">
+        Real events and places within {SERVICE_AREA.radiusMiles} miles, matched to your group and
+        your budget. Free, no account needed.
+      </p>
+    </header>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div className="flex flex-col gap-6" aria-busy="true">
+      <Intro />
+      <Skeleton className="h-96 w-full rounded-card" />
+    </div>
+  );
+}
+
+/** Before there is a plan: the questions, over an empty weekend. */
+function NewPlan({
+  today,
+  editing,
+  onEdit,
+  onSaved,
+}: {
+  today: string;
+  editing: boolean;
+  onEdit: (open: boolean) => void;
+  onSaved: () => void;
+}) {
+  const canPreview = useCanPreview();
+  const draft = useOnboardingStore((s) => s.draft);
+  const dateRange: DateRange = upcomingWeekend(today);
+  return (
+    <div className="flex animate-rise-in flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Intro />
+        <Button
+          variant="secondary"
+          aria-expanded={editing}
+          aria-controls="questions"
+          onClick={() => onEdit(!editing)}
+        >
+          {editing ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+          {editing ? "Hide questions" : "Show questions"}
+        </Button>
+      </div>
+      <div id="questions" hidden={!editing} className="scroll-mt-20">
+        {/* The key starts it over when answers arrive from the account. */}
+        <PlanQuestions key={JSON.stringify(draft)} onSaved={onSaved} />
+      </div>
+      <section
+        id="timeline"
+        aria-labelledby="timeline-title"
+        className="flex scroll-mt-20 flex-col gap-3 glass glass-panel rounded-card p-4 text-panel-foreground lg:p-5"
+      >
+        <h2 id="timeline-title" className="text-2xl leading-none font-extrabold">
+          Your timeline
+        </h2>
+        <Timeline
+          plan={{
+            input: { dateRange, timezone: getBrowserTimeZone() },
+            items: [],
+            timeline: [],
+          }}
+          onPick={() => {}}
+          canPreview={canPreview}
+        />
+      </section>
+    </div>
+  );
+}
+
+/** Makes the plan that was just asked for. */
+function BuildPlan({ onDone, onChange }: { onDone: () => void; onChange: () => void }) {
+  const pending = usePlansStore((s) => s.pending);
+  const query = usePlanGeneration(pending);
+  const done = query.data !== undefined;
+
+  useEffect(() => {
+    if (done) onDone();
+  });
+
+  if (query.isError) {
+    const err = query.error;
+    const message =
+      err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.";
+    return (
+      <Card className="mx-auto max-w-content" role="alert">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertCircle aria-hidden className="size-5 text-destructive" />
+            <h1>We couldn&apos;t build your plan</h1>
+          </CardTitle>
+          <CardDescription>{message}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-3">
+          <Button onClick={() => query.refetch()}>Try again</Button>
+          <Button variant="outline" onClick={onChange}>
+            Change my answers
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return <ResultsSkeleton label="Finding the best things to do..." />;
+}
+
+/** A plan from this device, or else from the signed-in account. */
+function StoredPlan({
+  planId,
+  retry,
+  editing,
+  onEdit,
+  onSaved,
+}: {
+  planId: string;
+  retry: boolean;
+  editing: boolean;
+  onEdit: (open: boolean) => void;
+  onSaved: () => void;
+}) {
+  const onDevice = usePlansStore((s) => s.plans[planId]);
+  const account = useAccount();
+  const userId = account.status === "signed-in" ? account.userId : null;
+  const query = useQuery({
+    queryKey: ["plans", userId, planId],
+    queryFn: async ({ signal }) => {
+      const before = usePlansStore.getState().plans[planId];
+      const { plan } = await api.plans.get(planId, signal);
+      // The account's copy may be newer, from another device. But a change made
+      // here that isn't saved yet, or was made while this loaded, wins.
+      const { plans, unsaved, loadPlan } = usePlansStore.getState();
+      if (plans[planId] === before && !unsaved.includes(planId)) loadPlan(plan);
+      return plan;
+    },
+    enabled: userId !== null,
+    staleTime: 0,
+    retry: false,
+  });
+
+  const plan = onDevice ?? query.data;
+  if (plan) {
+    return (
+      <PlanResults
+        plan={plan}
+        editing={editing}
+        onEdit={onEdit}
+        questions={
+          <div id="questions" hidden={!editing} className="scroll-mt-20">
+            <PlanQuestions plan={plan} retry={retry} onSaved={onSaved} />
+          </div>
+        }
+      />
+    );
+  }
+  if (account.status === "loading" || query.isLoading) {
+    return <ResultsSkeleton label="Opening your plan..." />;
+  }
+
+  const missing =
+    !query.isError || (query.error instanceof ApiClientError && query.error.code === "not_found");
+  return (
+    <Card className="mx-auto max-w-content">
+      <CardHeader>
+        <CardTitle>
+          <h1>{missing ? "Plan not found" : "We couldn't open your plan"}</h1>
+        </CardTitle>
+        <CardDescription>
+          {!missing
+            ? "Something went wrong on our end. It's still saved."
+            : account.status === "signed-out"
+              ? "This plan isn't on this device. If you saved it to an account, sign in to see it."
+              : "It may have been deleted, or it belongs to someone else."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap gap-3">
+        {!missing && <Button onClick={() => query.refetch()}>Try again</Button>}
+        {account.status === "signed-out" && (
+          <Button asChild>
+            <Link href="/account">Sign in</Link>
+          </Button>
+        )}
+        <Button
+          asChild
+          variant={missing && account.status !== "signed-out" ? "default" : "outline"}
+        >
+          <Link href="/">Plan my weekend</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

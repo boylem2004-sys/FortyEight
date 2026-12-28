@@ -14,10 +14,10 @@ export function SiteFooter() {
           <p className="text-muted-foreground">Made near Philadelphia by Michael and Liam.</p>
         </div>
         <nav aria-label="Footer" className="flex gap-5">
-          <Link href="/#how" className={linkClass}>
+          <Link href="/how-it-works" className={linkClass}>
             How it works
           </Link>
-          <Link href="/#questions" className={linkClass}>
+          <Link href="/how-it-works#questions" className={linkClass}>
             Questions
           </Link>
         </nav>

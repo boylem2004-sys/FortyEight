@@ -35,7 +35,7 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ## 4. User flow
 
-> Now built as one page, `/plan`: activities, group, dates, and budget together. Old `/onboarding` links redirect there. Location is fixed to Philadelphia (25 miles) until we cover more places.
+> Now built as a panel at the top of the home page: activities, group, dates, and budget together. It hides once answered, and "Change answers" reopens it. Old `/plan`, `/onboarding`, and `/results` links redirect there. Location is fixed to Philadelphia (25 miles) until we cover more places.
 
 1. Landing page -> "Plan my weekend".
 2. Onboarding wizard (5 short steps, one question per screen, progress bar):

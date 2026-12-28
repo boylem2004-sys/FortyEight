@@ -8,11 +8,11 @@ Last updated: 2026-12-28
 
 **Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
 
-**Third design pass (merges with the December 28 pull request):** all the questions now sit on one page, `/plan`, with a "Plan" link in the header. "Change answers" on a plan opens it with the old answers and dates filled in. The home page says what the site does, has one main button, shorter text, and our names in the footer. Cream is gone, so the timeline is green. With a mouse, pointing at an option shows all its possible hours on the timeline. Every card has a date and time range, with "about" on hours we assumed. Filters are always visible. The popup for setting times now links to the website too.
+**On the `michael` branch, not merged yet:** the home page is now the planner. The questions sit in a panel at the top that opens and closes on the page, over the options and the timeline. New people see it open. Saving hides it. "Change answers" opens it again. The home page shows your latest plan that isn't over yet, and `/?plan=<id>` opens a certain one. `/plan`, `/onboarding`, and `/results` links redirect. The site is down to three pages: home, `/how-it-works`, and `/account`. The header has Plan, How it works, and Account tabs with dropdowns.
 
 **Next steps:**
 
-1. (Michael) Send one of your own Philadelphia photos for the home page. It replaces the hourglass panel. Ask Liam if the footer may show his name.
+1. (Michael) Check the new home page on the `michael` preview, then open a pull request. Ask Liam if the footer may show his name.
 2. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
 3. (Claude) Start Phase 3, groups and voting, once Michael says so. He wants the timeline and look right first.
 
@@ -21,7 +21,7 @@ Last updated: 2026-12-28
 **Known data gaps:**
 
 - 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times, so the timeline assumes them. Grid events do, and we keep them from the first refresh after December 28.
-- Movies, comedy, and theater have no event source. Those picks are only places from our own list, and the new home page tiles make those choices more visible.
+- Movies, comedy, and theater have no event source. Those picks are only places from our own list.
 - Three concerts have no map spot (two at The Grape, one at Midtown Social), so the distance limit can't check them.
 - WXPN lists the January 9 show at The Grape at 8 AM, probably a typo for 8 PM.
 
@@ -33,6 +33,7 @@ Last updated: 2026-12-28
 
 - After a merge, wait about 2 minutes before running a pull. One run used the old code. `/api/v1/health` shows the live commit.
 - Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
+- The account browser tests all pass against a local Supabase (`pnpm db:start`) as of December 28. CI skips them.
 - Two date tests fail against `next dev` because of its "Dev Tools" button. Use a production build (`E2E_USE_BUILD=1`).
 - Old plans never update. Make a new plan to test. Signed out, a plan stays on the device. Signed in, it is saved to the account.
 - Previews and the live site share one Supabase, so accounts made on a preview are real.
@@ -87,9 +88,9 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
 - Colors and fonts, for now: a light theme in mint, greens, and sage with black accents, on clear glass panels. Black is the main button, green is anything chosen, orange is an overlap. League Spartan for titles, Dosis for the rest. Colors are in `packages/config/tailwind/theme.css`, glass and hover effects in `apps/web/app/globals.css`.
-- One page for every question, not steps. Home page tiles all stay.
+- The home page is the planner. As few pages as possible. The questions open and close on it.
 - No reviews or user numbers on the site until they are real.
-- Simple UI over the long scroll landing page. The old one is in git history before pull request 8.
+- No landing page. Older ones are in git history (the long scroll one before pull request 8, the short one in pull request 18).
 - The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).
 - Email and password accounts, with no Google sign-in for now. Confirmation emails and "forgot password" wait for the domain in Phase 4.
 - No group chat and no raffles.

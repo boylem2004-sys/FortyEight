@@ -1,3 +1,6 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 const STEPS = [
   { title: "Answer four questions", body: "What, who, when, and how much." },
   { title: "See what fits", body: "Real events and places, with prices when we have them." },
@@ -7,14 +10,14 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section
-      id="how"
+      id="steps"
       aria-labelledby="how-it-works"
       className="grid scroll-mt-20 gap-8 rounded-card bg-primary p-6 text-primary-foreground sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:p-14"
     >
       <div>
-        <h2 id="how-it-works" className="text-4xl leading-none font-extrabold sm:text-6xl">
+        <h1 id="how-it-works" className="text-4xl leading-none font-extrabold sm:text-6xl">
           How it works
-        </h2>
+        </h1>
         <ol className="mt-8 flex flex-col gap-6">
           {STEPS.map(({ title, body }, i) => (
             <li key={title} className="flex gap-4">
@@ -31,6 +34,12 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
+        <Button asChild size="lg" className="mt-8">
+          <Link href="/">
+            Plan my weekend
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
       </div>
       {/* A small drawing of the real timeline. */}
       <div aria-hidden className="h-64 text-foreground select-none sm:h-80">

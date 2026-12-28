@@ -18,10 +18,13 @@ export function HowItWorks() {
       </h2>
       <ol className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
         {STEPS.map(({ title, body }, i) => (
-          <li key={title} className="flex gap-4 rounded-card bg-card p-5 sm:flex-col sm:p-6">
+          <li
+            key={title}
+            className="glass glass-hover flex gap-4 rounded-card p-5 sm:flex-col sm:p-6"
+          >
             <span
               aria-hidden
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground text-background text-sm font-semibold"
             >
               {i + 1}
             </span>

@@ -19,7 +19,7 @@ function PreviewStrip() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-panel text-panel-foreground">
+    <header className="sticky top-0 z-40 glass glass-blur border-x-0 border-t-0">
       <PreviewStrip />
       <div className="mx-auto flex h-14 w-full max-w-page items-center justify-between px-gutter">
         <Link href="/" className="rounded-full" aria-label="FortyEight home">

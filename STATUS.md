@@ -84,7 +84,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 - One shared event list, not a search per person. Cheaper, faster, and we can check it before people see it.
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
-- Colors and fonts, for now: slate page, deep green cards, maroon header and timeline, pink main buttons, teal picks, orange overlaps. League Spartan for titles, Dosis for the rest. All of it is in `packages/config/tailwind/theme.css`.
+- Colors and fonts, for now: a light theme in mint, greens, cream, and sage with black accents, on clear glass panels. Black is the main button, green is anything chosen, orange is an overlap. League Spartan for titles, Dosis for the rest. Colors are in `packages/config/tailwind/theme.css`, glass and hover effects in `apps/web/app/globals.css`.
 - Simple UI over the long scroll landing page. The old one is in git history before pull request 8.
 - The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).
 - Email and password accounts, with no Google sign-in for now. Confirmation emails and "forgot password" wait for the domain in Phase 4.

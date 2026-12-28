@@ -70,12 +70,12 @@ export function StepShell({
           {description && <p className="text-lg text-muted-foreground">{description}</p>}
         </div>
 
-        <div className="flex flex-col gap-8 rounded-card bg-card p-5 sm:p-8">{children}</div>
+        <div className="flex flex-col gap-8 glass rounded-card p-5 sm:p-8">{children}</div>
       </div>
 
-      <div className="sticky bottom-0 -mx-gutter mt-2 flex items-center justify-between gap-3 bg-background/90 px-gutter py-4 backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:px-0">
+      <div className="sticky bottom-0 -mx-gutter mt-2 flex items-center justify-between gap-3 px-gutter py-4 sm:static sm:mx-0 sm:px-0">
         {prev ? (
-          <Button asChild variant="ghost">
+          <Button asChild variant="secondary">
             <Link href={hrefForStep(prev)}>
               <ArrowLeft aria-hidden />
               Back

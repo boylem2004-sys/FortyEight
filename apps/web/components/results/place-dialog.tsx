@@ -82,7 +82,7 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
       ref={ref}
       onClose={onClose}
       aria-labelledby="place-title"
-      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-card bg-card p-6 pb-8 text-card-foreground backdrop:bg-background/70 backdrop:backdrop-blur-sm open:animate-rise-in sm:m-auto sm:max-w-md sm:rounded-card sm:p-8"
+      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-card glass glass-blur bg-transparent p-6 pb-8 text-card-foreground backdrop:bg-foreground/8 backdrop:backdrop-blur-xs open:animate-rise-in sm:m-auto sm:max-w-md sm:rounded-card sm:p-8"
     >
       <form
         className="flex flex-col gap-6"
@@ -165,7 +165,7 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
             </p>
           )}
           {far.map((f) => (
-            <p key={`${f.from}-${f.to}`} className="rounded-2xl bg-background p-3">
+            <p key={`${f.from}-${f.to}`} className="rounded-2xl bg-panel p-3">
               {f.miles} miles from {f.from === item.title ? f.to : f.from}, with{" "}
               {f.gap === 0 ? "no time" : `${f.gap} minutes`} to get there.
             </p>

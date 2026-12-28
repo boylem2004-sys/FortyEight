@@ -77,7 +77,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
       </div>
 
       {plan.meta.fixtureData && (
-        <p className="flex gap-2 rounded-2xl bg-card p-4 text-sm">
+        <p className="flex gap-2 glass rounded-2xl p-4 text-sm">
           <FlaskConical aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
             <span className="font-semibold">Sample data.</span> These picks are made up so you can
@@ -112,7 +112,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
             id="timeline"
             ref={timelineRef}
             aria-labelledby="timeline-title"
-            className="flex scroll-mt-20 flex-col gap-3 rounded-card bg-panel p-4 text-panel-foreground lg:sticky lg:top-18 lg:order-last lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-5"
+            className="flex scroll-mt-20 flex-col gap-3 glass glass-cream rounded-card p-4 text-panel-foreground lg:sticky lg:top-18 lg:order-last lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-5"
           >
             <h2 id="timeline-title" className="text-2xl leading-none font-extrabold">
               Your timeline

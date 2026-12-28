@@ -6,3 +6,4 @@ playwright-report/
 test-results/
 packages/db/src/database.types.ts
 supabase/config.toml
+.claude/skills/illustrate/

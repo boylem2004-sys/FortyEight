@@ -8,11 +8,11 @@ Last updated: 2026-12-28
 
 **Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
 
-**On the `michael` branch, not merged yet:** the home page is now the planner. The questions sit in a panel at the top that opens and closes on the page, over the options and the timeline. New people see it open. Saving hides it. "Change answers" opens it again. The home page shows your latest plan that isn't over yet, and `/?plan=<id>` opens a certain one. `/plan`, `/onboarding`, and `/results` links redirect. The site is down to three pages: home, `/how-it-works`, and `/account`. The header has Plan, How it works, and Account tabs with dropdowns.
+**Also merged to `main` on December 28 (pull request 19):** the home page is now the planner. The questions sit in a panel at the top that opens and closes on the page, over the options and the timeline. New people see it open. Saving hides it. "Change answers" opens it again. The home page shows your latest plan that isn't over yet, and `/?plan=<id>` opens a certain one. `/plan`, `/onboarding`, and `/results` links redirect. The site is down to three pages: home, `/how-it-works`, and `/account`. The header has Plan, How it works, and Account tabs with dropdowns.
 
 **Next steps:**
 
-1. (Michael) Check the new home page on the `michael` preview, then open a pull request. Ask Liam if the footer may show his name.
+1. (Michael) Check the new home page on the live site. Ask Liam if the footer may show his name.
 2. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
 3. (Claude) Start Phase 3, groups and voting, once Michael says so. He wants the timeline and look right first.
 
@@ -31,6 +31,7 @@ Last updated: 2026-12-28
 
 **Good to know:**
 
+- The `illustrate` skill (logos, icons, social cards) is in `.claude/skills/illustrate`, copied from `code-katz/claude-illustrate-skill` at commit `7189cde` (MIT). It does not update by itself. Generated pictures need an image tool, and none is connected.
 - After a merge, wait about 2 minutes before running a pull. One run used the old code. `/api/v1/health` shows the live commit.
 - Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
 - The account browser tests all pass against a local Supabase (`pnpm db:start`) as of December 28. CI skips them.

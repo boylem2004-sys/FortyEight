@@ -37,9 +37,9 @@ Accounts:
 Weekend timeline (rules are in `PRD.md`, Phase 2):
 
 - [x] **Update the live database for the timeline.** Two columns added to `plan_items`.
-- [ ] **Try the timeline on the preview.** (You) On your phone too. Check that the assumed hours feel right. They are in one table in `packages/core/src/timeline.ts`.
+- [ ] **Try the timeline.** (You) On your phone too. Check that the assumed hours feel right. They are in one table in `packages/core/src/timeline.ts`.
 - [x] **Show everything that fits.** No more cut to 10.
-- [x] **Real end times.** Kept for Grid events. They show up after the first refresh that follows the merge.
+- [x] **Real end times.** Kept for Grid events. They show up after the first refresh after December 28.
 - [x] **Assumed times.** Marked "estimated".
 - [x] **A website link on each card.**
 - [x] **The timeline.** Day by day, with start and end sliders and orange overlaps. Saved with the plan.

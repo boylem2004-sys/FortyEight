@@ -6,18 +6,18 @@ Last updated: 2026-12-28
 
 ## Pick up here
 
-**Just finished:** the weekend timeline, the second half of Phase 2, on the `michael` branch and not merged. Plans now show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. Tested against a local Supabase. Accounts are on the same branch, and Michael tried them on the preview.
+**Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs.
 
 **Next steps:**
 
-1. (Michael) Try the timeline on the branch preview, signed in. The live database has the update it needs.
-2. (Claude) Open the pull request for Phase 2 when Michael asks, then start Phase 3, groups and voting.
+1. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
+2. (Claude) Start Phase 3, groups and voting.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
 **Known data gaps:**
 
-- 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times, so the timeline assumes them. Grid events do, and we keep them from the first refresh after this branch is merged.
+- 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times, so the timeline assumes them. Grid events do, and we keep them from the first refresh after December 28.
 - Movies, comedy, and theater have no event source. Those picks are only places from our own list.
 - Three concerts have no map spot (two at The Grape, one at Midtown Social), so the distance limit can't check them.
 - WXPN lists the January 9 show at The Grape at 8 AM, probably a typo for 8 PM.
@@ -38,7 +38,7 @@ Last updated: 2026-12-28
 
 ## Now
 
-**Phases 0 and 1 are done. Phase 2 (accounts and the weekend timeline) is built and waiting to be tried and merged.** The live site uses real places and real events near Philadelphia.
+**Phases 0 and 1 are done. Phase 2 (accounts and the weekend timeline) is built and live. Phase 3 (groups and voting) is next.** The live site uses real places and real events near Philadelphia.
 
 Built: one shared event list that everyone's plan is picked from. It refreshes Tuesday at noon and Friday at 8 AM Eastern (`apps/web/vercel.json`), covering today through the end of the following weekend (about two weekends).
 
@@ -73,7 +73,6 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 ## Working today
 
 - Live site and previews, connected to Supabase.
-- On the live site until this branch is merged: the old sign-up by emailed link.
 - Supabase matches `supabase/migrations`. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 

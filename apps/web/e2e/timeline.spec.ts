@@ -94,3 +94,31 @@ test("changing an answer keeps the timeline", async ({ page }) => {
   expect(page.url()).not.toBe(first);
   await expect(timeline(page).getByRole("button", { name: /Change or remove/ })).toHaveCount(1);
 });
+
+test("each end of the time slider can be dragged", async ({ page }) => {
+  await planWith(page, "Restaurants");
+  await cards(page, "Restaurant").first().getByRole("button", { name: "Add to weekend" }).click();
+  const start = time(page, "Get there");
+  const end = time(page, "Leave");
+  await start.press("Home");
+  await end.press("End");
+  // Let the sheet finish sliding in before measuring it.
+  await page.waitForTimeout(700);
+  const box = (await start.boundingBox())!;
+  const y = box.y + box.height / 2;
+  const drag = async (from: number, to: number) => {
+    await page.mouse.move(from, y);
+    await page.mouse.down();
+    await page.mouse.move(to, y, { steps: 5 });
+    await page.mouse.up();
+  };
+  // It is open 11 AM to 10 PM, so the middle is 4:30 PM.
+  await drag(box.x + 14, box.x + box.width / 2);
+  await expect(start).toHaveAttribute("aria-valuetext", "4:30 PM");
+  await expect(end).toHaveAttribute("aria-valuetext", "10:00 PM");
+  // Both at the far right: the start has to be the one on top, or it is stuck.
+  await drag(box.x + box.width / 2, box.x + box.width - 14);
+  await expect(start).toHaveAttribute("aria-valuetext", "9:30 PM");
+  await drag(box.x + box.width - 14 - 16, box.x + box.width / 2);
+  await expect(start).toHaveAttribute("aria-valuetext", /^4:(15|30|45) PM$|^5:/);
+});

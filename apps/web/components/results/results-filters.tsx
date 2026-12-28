@@ -25,7 +25,7 @@ const PRICE_OPTIONS = BUDGET_PRESETS.filter((p) => p.maxCents !== null);
 export function ResultsFilters({ filters, onChange, categories, days, radiusMiles }: Props) {
   const distances = RADIUS_OPTIONS.filter((r) => r < radiusMiles);
   return (
-    <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <fieldset className="grid grid-cols-2 gap-3 glass rounded-card p-4 sm:grid-cols-4">
       <legend className="sr-only">Filter results</legend>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="filter-category" className="text-xs text-muted-foreground">

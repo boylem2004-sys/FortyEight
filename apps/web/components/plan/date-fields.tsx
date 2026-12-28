@@ -36,6 +36,7 @@ export function DateFields({
     <div className="flex flex-col gap-3">
       <ChipRadioGroup<DateMode>
         legend="When"
+        fill
         options={[
           { value: "weekend", label: "This weekend" },
           { value: "custom", label: "Pick dates" },

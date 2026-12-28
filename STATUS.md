@@ -8,6 +8,8 @@ Last updated: 2026-12-28
 
 **Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
 
+**Waiting on the `michael` branch, not live:** a second design pass that borrows shadcn/ui patterns and keeps the glass look. The home page has tap-to-start tiles, previews, questions, and a footer. The questions use icon tiles, result cards have icons, and one slider with two handles sets the times. Michael should check it on his phone first.
+
 **Next steps:**
 
 1. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
@@ -18,7 +20,7 @@ Last updated: 2026-12-28
 **Known data gaps:**
 
 - 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times, so the timeline assumes them. Grid events do, and we keep them from the first refresh after December 28.
-- Movies, comedy, and theater have no event source. Those picks are only places from our own list.
+- Movies, comedy, and theater have no event source. Those picks are only places from our own list, and the new home page tiles make those choices more visible.
 - Three concerts have no map spot (two at The Grape, one at Midtown Social), so the distance limit can't check them.
 - WXPN lists the January 9 show at The Grape at 8 AM, probably a typo for 8 PM.
 

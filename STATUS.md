@@ -10,9 +10,8 @@ Last updated: 2026-12-28
 
 **Next steps:**
 
-1. (Michael, then Claude) Say go on the timeline's database update (`20261228000000_plan_item_timeline.sql`). The live database does not have it yet, so signed-in plans on the preview stay on the device until it runs.
-2. (Michael) Try the timeline on the branch preview.
-3. (Claude) Open the pull request for Phase 2 when Michael asks, then start Phase 3, groups and voting.
+1. (Michael) Try the timeline on the branch preview, signed in. The live database has the update it needs.
+2. (Claude) Open the pull request for Phase 2 when Michael asks, then start Phase 3, groups and voting.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
@@ -75,7 +74,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 
 - Live site and previews, connected to Supabase.
 - On the live site until this branch is merged: the old sign-up by emailed link.
-- Supabase matches `supabase/migrations`, except the timeline update above. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
+- Supabase matches `supabase/migrations`. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 
 ## Decisions

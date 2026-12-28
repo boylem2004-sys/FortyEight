@@ -36,7 +36,7 @@ Accounts:
 
 Weekend timeline (rules are in `PRD.md`, Phase 2):
 
-- [ ] **Run the timeline's database update.** (You say go, Claude runs it) `supabase/migrations/20261228000000_plan_item_timeline.sql` adds two columns to `plan_items`. Until then, signed-in plans on the preview don't save to the account. Do it before merging.
+- [x] **Update the live database for the timeline.** Two columns added to `plan_items`.
 - [ ] **Try the timeline on the preview.** (You) On your phone too. Check that the assumed hours feel right. They are in one table in `packages/core/src/timeline.ts`.
 - [x] **Show everything that fits.** No more cut to 10.
 - [x] **Real end times.** Kept for Grid events. They show up after the first refresh that follows the merge.

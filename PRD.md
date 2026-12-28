@@ -376,10 +376,17 @@ Weekend timeline:
 - Text message integration.
 - Social media exports: a shareable image of the weekend, like Strava's route posts.
 
-### Phase 7: Maps and commute times
+### Phase 7: Maps, commute times, and full details
 
 - Google and Apple Maps integrations.
 - Plans account for the time it takes to get from one pick to the next.
+- Full details in the app. Clicking a listing opens a popup with enough to decide without visiting its website, so all the planning can happen in FortyEight:
+  - From the event or place's own website: what it is, photos, times, prices, age limits, parking, and what to know before going.
+  - From Google Maps: hours, rating, reviews, photos, and a map.
+  - From Reddit: a short summary of what locals say, with links to the threads.
+  - Each fact says where it came from, and the website link stays.
+- Check before building: Google limits how long its data can be kept and how reviews are shown, and Reddit needs an agreement for commercial use. Website text and photos belong to their owners, so use facts in our own words and get permission for photos.
+- Needs the Google key (Phase 4) and Claude (Phase 5). Gather details once per listing and share them with everyone, where the source allows it, to keep the cost down.
 
 ### Phase 8: Paid tier
 

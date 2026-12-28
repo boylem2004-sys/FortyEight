@@ -79,6 +79,13 @@ test("the website link opens the site without adding the pick", async ({ page })
   );
   await link.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // The popup for setting times has the same link.
+  const href = await link.getAttribute("href");
+  await page.getByRole("button", { name: "Add to weekend" }).first().click();
+  const inPopup = page.getByRole("dialog").getByRole("link", { name: /More info/ });
+  await expect(inPopup).toHaveAttribute("href", href!);
+  await expect(inPopup).toHaveAttribute("target", "_blank");
 });
 
 test("changing an answer keeps the timeline", async ({ page }) => {

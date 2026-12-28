@@ -20,7 +20,7 @@ import {
   type Suggestion,
   type TimelineEntry,
 } from "@fortyeight/core";
-import { X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ChipRadioGroup } from "@/components/onboarding/chip-group";
 import { Button } from "@/components/ui/button";
@@ -108,6 +108,18 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
               <p className="text-sm text-muted-foreground">
                 {[CATEGORY_LABELS[item.category], item.venueName].filter(Boolean).join(" · ")}
               </p>
+              {item.url && (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex min-h-8 [overflow-wrap:anywhere] items-center gap-1.5 rounded-full text-sm font-semibold text-link underline underline-offset-4"
+                >
+                  More info at {new URL(item.url).hostname.replace(/^www\./, "")}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                  <ExternalLink aria-hidden className="size-4 shrink-0" />
+                </a>
+              )}
             </div>
           </div>
           <Button

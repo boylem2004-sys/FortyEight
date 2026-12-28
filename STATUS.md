@@ -8,11 +8,11 @@ Last updated: 2026-12-28
 
 **Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
 
-**On the `michael` branch, not live yet:** all the questions now sit on one page, `/plan`, with a "Plan" link in the header. "Change answers" on a plan opens it with the old answers and dates filled in. The home page says what the site does, has one main button, shorter text, and our names in the footer. Cream is gone, so the timeline is green. With a mouse, pointing at an option shows all its possible hours on the timeline. Every card has a date and time range, with "about" on hours we assumed. Filters are always visible. The popup for setting times now links to the website too.
+**Third design pass (merges with the December 28 pull request):** all the questions now sit on one page, `/plan`, with a "Plan" link in the header. "Change answers" on a plan opens it with the old answers and dates filled in. The home page says what the site does, has one main button, shorter text, and our names in the footer. Cream is gone, so the timeline is green. With a mouse, pointing at an option shows all its possible hours on the timeline. Every card has a date and time range, with "about" on hours we assumed. Filters are always visible. The popup for setting times now links to the website too.
 
 **Next steps:**
 
-1. (Michael) Check the new pages on the preview, then merge. Send one of your own Philadelphia photos for the home page. It replaces the hourglass panel. Ask Liam if the footer may show his name.
+1. (Michael) Send one of your own Philadelphia photos for the home page. It replaces the hourglass panel. Ask Liam if the footer may show his name.
 2. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
 3. (Claude) Start Phase 3, groups and voting, once Michael says so. He wants the timeline and look right first.
 

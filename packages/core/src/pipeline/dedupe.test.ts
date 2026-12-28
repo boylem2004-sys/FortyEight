@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeSuggestion } from "../test/factories";
-import {
-  dedupeSuggestions,
-  dropRepeatShowings,
-  isDuplicate,
-  titleSimilarity,
-  titleTokens,
-} from "./dedupe";
+import { dedupeSuggestions, isDuplicate, titleSimilarity, titleTokens } from "./dedupe";
 
 const TZ = "America/New_York";
 
@@ -71,23 +65,5 @@ describe("dedupeSuggestions", () => {
       venueName: "Corner Club",
     });
     expect(dedupeSuggestions([tm, other], TZ).map((s) => s.sourceId)).toEqual(["tm-1", "tm-2"]);
-  });
-});
-
-describe("dropRepeatShowings", () => {
-  it("keeps the first night of a repeating event, and every open-any-day place", () => {
-    const first = makeSuggestion({ sourceId: "1", title: "Light Show" });
-    const second = makeSuggestion({
-      sourceId: "2",
-      title: "Light Show",
-      startsAt: "2026-11-15T00:30:00.000Z",
-    });
-    const elsewhere = { ...second, id: "x:3", venueName: "Other Park" };
-    const place = makeSuggestion({ sourceId: "4", title: "Light Show", startsAt: null });
-    expect(dropRepeatShowings([first, second, elsewhere, place])).toEqual([
-      first,
-      elsewhere,
-      place,
-    ]);
   });
 });

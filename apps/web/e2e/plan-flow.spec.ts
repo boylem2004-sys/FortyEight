@@ -38,14 +38,14 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   const cards = page.getByRole("article");
   const count = await cards.count();
   expect(count).toBeGreaterThanOrEqual(5);
-  expect(count).toBeLessThanOrEqual(10);
+  await expect(page.getByText(`${count} options, best first`)).toBeVisible();
   await expect(cards.first().getByText("Why this fits:")).toBeVisible();
 
   // Filters stay out of the way until asked for, then narrow the list
   await expect(page.getByLabel("Category")).toBeHidden();
   await page.getByRole("button", { name: "Filters" }).click();
   await page.getByLabel("Category").selectOption("restaurant");
-  await expect(page.getByText(/^Showing \d+ of \d+ picks$/)).toBeVisible();
+  await expect(page.getByText(/^Showing \d+ of \d+ options$/)).toBeVisible();
   const restaurantCards = await cards.count();
   expect(restaurantCards).toBeLessThan(count);
   for (const card of await cards.all()) {
@@ -70,6 +70,10 @@ test("sharing a plan offers an account, once", async ({ page }) => {
   await page.getByRole("button", { name: "Plan my weekend" }).click();
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
 
+  // There is nothing to share until something is on the timeline.
+  await expect(page.getByRole("button", { name: "Share plan" })).toBeHidden();
+  await page.getByRole("button", { name: "Add to weekend" }).first().click();
+  await page.getByRole("button", { name: "Add to my weekend" }).click();
   await page.getByRole("button", { name: "Share plan" }).click();
   const dialog = page.getByRole("dialog", { name: "Keep this plan" });
   await expect(dialog).toBeVisible();

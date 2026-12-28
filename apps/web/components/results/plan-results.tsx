@@ -6,25 +6,50 @@ import {
   EMPTY_RESULT_FILTERS,
   filterResults,
   formatDateRange,
+  formatStop,
   listDates,
+  putOnTimeline,
+  takeOffTimeline,
+  timelineDays,
   type Plan,
   type ResultFilters,
 } from "@fortyeight/core";
-import { FlaskConical, Info, Pencil, SlidersHorizontal } from "lucide-react";
+import { CalendarDays, FlaskConical, Info, Pencil, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { usePlansStore } from "@/lib/stores/plans-store";
+import { PlaceDialog } from "./place-dialog";
 import { ResultsFilters } from "./results-filters";
 import { SharePlan } from "./share-plan";
 import { SuggestionCard } from "./suggestion-card";
+import { Timeline } from "./timeline";
 
 export function PlanResults({ plan }: { plan: Plan }) {
   const [filters, setFilters] = useState<ResultFilters>(EMPTY_RESULT_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+  const setTimeline = usePlansStore((s) => s.setTimeline);
+  const timelineRef = useRef<HTMLElement>(null);
+  const [timelineInView, setTimelineInView] = useState(true);
+  useEffect(() => {
+    const el = timelineRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([e]) => setTimelineInView(!!e?.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  /** The option whose time is being set. */
+  const [placingId, setPlacingId] = useState<string | null>(null);
+  const placing = plan.items.find((i) => i.id === placingId);
 
   const { preferences, dateRange, timezone } = plan.input;
   const visible = filterResults(plan.items, filters, timezone);
   const filtered = visible.length !== plan.items.length;
+  const planned = new Map(
+    timelineDays(plan).flatMap(({ date, blocks }) =>
+      blocks.map((b) => [b.item.id, formatStop(b.entry, date, timezone)] as const),
+    ),
+  );
   const typedLabel = preferences.location.label;
 
   return (
@@ -61,24 +86,13 @@ export function PlanResults({ plan }: { plan: Plan }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {plan.items.length > 0 && <SharePlan plan={plan} />}
+        {plan.timeline.length > 0 && <SharePlan plan={plan} />}
         <Button asChild variant="secondary">
           <Link href="/plan">
             <Pencil aria-hidden />
             Edit
           </Link>
         </Button>
-        {plan.items.length > 0 && (
-          <Button
-            variant="secondary"
-            aria-expanded={showFilters}
-            aria-controls="result-filters"
-            onClick={() => setShowFilters((open) => !open)}
-          >
-            <SlidersHorizontal aria-hidden />
-            Filters
-          </Button>
-        )}
       </div>
 
       {plan.items.length === 0 ? (
@@ -92,49 +106,107 @@ export function PlanResults({ plan }: { plan: Plan }) {
           </Button>
         </div>
       ) : (
-        <>
-          <div id="result-filters" hidden={!showFilters}>
-            <ResultsFilters
-              filters={filters}
-              onChange={setFilters}
-              categories={categoriesIn(plan.items)}
-              days={listDates(dateRange)}
-              radiusMiles={preferences.radiusMiles}
-            />
-          </div>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+          <section
+            id="timeline"
+            ref={timelineRef}
+            aria-labelledby="timeline-title"
+            className="flex scroll-mt-20 flex-col gap-3 lg:sticky lg:top-16 lg:order-last lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
+          >
+            <h2 id="timeline-title" className="text-2xl font-semibold">
+              Your timeline
+            </h2>
+            <Timeline plan={plan} onPick={setPlacingId} />
+          </section>
 
-          <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-            {filtered
-              ? `Showing ${visible.length} of ${plan.items.length} picks`
-              : `${plan.items.length} picks, best first`}
-          </p>
-
-          {visible.length === 0 ? (
-            <div className="rounded-card border border-dashed border-border p-8 text-center">
-              <h2 className="text-lg font-semibold">No picks match these filters</h2>
+          <section aria-labelledby="options-title" className="flex min-w-0 flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="options-title" className="text-2xl font-semibold">
+                Things to do
+              </h2>
               <Button
-                variant="outline"
-                className="mt-4"
-                onClick={() => setFilters(EMPTY_RESULT_FILTERS)}
+                variant="secondary"
+                aria-expanded={showFilters}
+                aria-controls="result-filters"
+                onClick={() => setShowFilters((open) => !open)}
               >
-                Clear filters
+                <SlidersHorizontal aria-hidden />
+                Filters
               </Button>
             </div>
-          ) : (
-            <ol className="grid gap-3 md:grid-cols-2">
-              {visible.map((item) => (
-                <li key={item.id}>
-                  <SuggestionCard
-                    item={item}
-                    rank={plan.items.indexOf(item) + 1}
-                    groupSize={preferences.groupSize}
-                    timezone={timezone}
-                  />
-                </li>
-              ))}
-            </ol>
-          )}
-        </>
+            <div id="result-filters" hidden={!showFilters}>
+              <ResultsFilters
+                filters={filters}
+                onChange={setFilters}
+                categories={categoriesIn(plan.items)}
+                days={listDates(dateRange)}
+                radiusMiles={preferences.radiusMiles}
+              />
+            </div>
+
+            <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
+              {filtered
+                ? `Showing ${visible.length} of ${plan.items.length} options`
+                : `${plan.items.length} options, best first`}
+            </p>
+
+            {visible.length === 0 ? (
+              <div className="rounded-card border border-dashed border-border p-8 text-center">
+                <h2 className="text-lg font-semibold">Nothing matches these filters</h2>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => setFilters(EMPTY_RESULT_FILTERS)}
+                >
+                  Clear filters
+                </Button>
+              </div>
+            ) : (
+              <ol className="grid gap-3 md:grid-cols-2">
+                {visible.map((item) => (
+                  <li key={item.id}>
+                    <SuggestionCard
+                      item={item}
+                      groupSize={preferences.groupSize}
+                      timezone={timezone}
+                      planned={planned.get(item.id) ?? null}
+                      onPick={() => setPlacingId(item.id)}
+                    />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </div>
+      )}
+
+      {plan.timeline.length > 0 && !timelineInView && (
+        <Button
+          asChild
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 -translate-x-1/2 lg:hidden"
+        >
+          <a href="#timeline">
+            <CalendarDays aria-hidden />
+            My weekend ({plan.timeline.length})
+          </a>
+        </Button>
+      )}
+
+      {placing && (
+        <PlaceDialog
+          key={placing.id}
+          plan={plan}
+          item={placing}
+          onSave={(entry) => {
+            setTimeline(plan, putOnTimeline(plan.timeline, entry));
+            setPlacingId(null);
+          }}
+          onRemove={() => {
+            setTimeline(plan, takeOffTimeline(plan.timeline, placing.id));
+            setPlacingId(null);
+          }}
+          onClose={() => setPlacingId(null)}
+        />
       )}
     </div>
   );

@@ -50,8 +50,10 @@ async function savePlans(userId: string) {
       // The server will never take this one (made by an older version), so stop trying.
       const refused = error instanceof ApiClientError && error.code === "bad_request";
       if (!refused) throw error;
+      console.error("The account refused a plan", error);
     }
-    markSaved(id);
+    // Changed again while saving? Then it is still unsaved, and the next run gets it.
+    if (usePlansStore.getState().plans[id] === plan) markSaved(id);
   }
 }
 

@@ -49,7 +49,8 @@ export function AccountSync() {
     () =>
       usePlansStore.subscribe((now, before) => {
         if (now.unsaved.length < before.unsaved.length) {
-          void queryClient.invalidateQueries({ queryKey: ["plans"] });
+          const { ownerId } = useAccountStore.getState();
+          void queryClient.invalidateQueries({ queryKey: ["plans", ownerId], exact: true });
         }
       }),
     [queryClient],

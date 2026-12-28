@@ -69,12 +69,21 @@ function StoredPlan({ planId }: { planId: string }) {
   const userId = account.status === "signed-in" ? account.userId : null;
   const query = useQuery({
     queryKey: ["plans", userId, planId],
-    queryFn: ({ signal }) => api.plans.get(planId, signal),
-    enabled: !onDevice && userId !== null,
+    queryFn: async ({ signal }) => {
+      const before = usePlansStore.getState().plans[planId];
+      const { plan } = await api.plans.get(planId, signal);
+      // The account's copy may be newer, from another device. But a change made
+      // here that isn't saved yet, or was made while this loaded, wins.
+      const { plans, unsaved, loadPlan } = usePlansStore.getState();
+      if (plans[planId] === before && !unsaved.includes(planId)) loadPlan(plan);
+      return plan;
+    },
+    enabled: userId !== null,
+    staleTime: 0,
     retry: false,
   });
 
-  const plan = onDevice ?? query.data?.plan;
+  const plan = onDevice ?? query.data;
   if (plan) return <PlanResults plan={plan} />;
   if (account.status === "loading" || query.isLoading) {
     return <ResultsSkeleton label="Opening your plan..." />;

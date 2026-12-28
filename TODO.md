@@ -2,7 +2,7 @@
 
 What is left, by phase. `STATUS.md` says how things are now, and `PRD.md` section 12 says what each phase is for. Check a box when it is done, and delete the item once nobody needs to see it. Never put secret values here.
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 **Who:** (You) means Michael or Liam. (Claude) means ask Claude to do it.
 
@@ -24,23 +24,26 @@ The phase is done. These are upkeep.
 
 Accounts:
 
-- [ ] **Turn off "Confirm email".** (You) In Supabase under Authentication, in the Email provider settings. Without this, new people wait for an email that never reaches them.
+- [x] **Turn off "Confirm email".** (You) In Supabase under Authentication, in the Email provider settings. Without this, new people wait for an email that never reaches them.
 - [x] **Update the live database.** Two columns added to `plan_items` on December 27.
 - [x] **Sign up, in, and out with email and password.** Replaces the emailed link. In the header and after sharing a plan.
 - [x] **Keep accounts apart.** Signing out clears the device. Tests cover two people on one browser, and going around our API to the database.
 - [x] **Save plans to the account.** Open them on any device.
 - [x] **Account page.** Past plans, answers, sign out, delete the account.
 - [x] **Stop asking for a phone number.** Comes back with text messages in Phase 6.
-- [ ] **Try it on the preview.** (You) Sign up, make a plan, then sign in on your phone and check that it is there.
+- [x] **Try it on the preview.** Michael did, and it all works.
 - [ ] **Run the account tests on every pull request.** (Claude) They need a local Supabase, so today they only run by hand.
 
 Weekend timeline (rules are in `PRD.md`, Phase 2):
 
-- [ ] **Keep real end times.** (Claude) Grid's calendar gives an end time for nearly every event, and we drop it today. Concerts and sports have none.
-- [ ] **Assumed times.** (Claude) Typical lengths for events and typical hours for places, marked "estimated".
-- [ ] **A website link on each card.** (Claude) Today the whole card opens the event's site.
-- [ ] **The timeline.** (Claude) Weekend calendar, start and end sliders, orange overlaps, saved with the plan. Must work on a phone and with a keyboard.
-- [ ] **A "far apart" warning.** (Claude) When back-to-back picks are many miles apart. Real commute times come in Phase 7.
+- [ ] **Run the timeline's database update.** (You say go, Claude runs it) `supabase/migrations/20261228000000_plan_item_timeline.sql` adds two columns to `plan_items`. Until then, signed-in plans on the preview don't save to the account. Do it before merging.
+- [ ] **Try the timeline on the preview.** (You) On your phone too. Check that the assumed hours feel right. They are in one table in `packages/core/src/timeline.ts`.
+- [x] **Show everything that fits.** No more cut to 10.
+- [x] **Real end times.** Kept for Grid events. They show up after the first refresh that follows the merge.
+- [x] **Assumed times.** Marked "estimated".
+- [x] **A website link on each card.**
+- [x] **The timeline.** Day by day, with start and end sliders and orange overlaps. Saved with the plan.
+- [x] **A "far apart" warning.** Straight-line miles. Real commute times come in Phase 7.
 
 ## Phase 3: Groups and voting
 

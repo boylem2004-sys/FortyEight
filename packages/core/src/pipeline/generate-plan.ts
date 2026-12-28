@@ -3,13 +3,12 @@ import type { Location } from "../schemas/preferences";
 import type { Plan, PlanRequest, ResolvedLocation } from "../schemas/plan";
 import type { Suggestion } from "../schemas/suggestion";
 import type { Geocoder, Provider, ProviderSearchInput } from "../providers/types";
-import { dedupeSuggestions, dropRepeatShowings } from "./dedupe";
+import { dedupeSuggestions } from "./dedupe";
 import { applyHardFilters, withDistance, type HardFilterInput } from "./filters";
 import {
   applyRanking,
   MAX_PLAN_ITEMS,
   MIN_PLAN_ITEMS,
-  selectCandidatesForRanking,
   type Ranker,
   type RankingProfile,
 } from "./rank";
@@ -92,7 +91,7 @@ async function searchProvider(
  * resolve location -> fan out to providers -> normalize -> distance ->
  * dedupe -> hard filter -> (web research fallback) -> rank -> plan.
  *
- * Caching (F8) and persistence (plans, plan_items) come in later phases.
+ * The timeline starts empty. People add to it themselves.
  */
 export async function generatePlan(request: PlanRequest, deps: PipelineDeps): Promise<Plan> {
   const prefs = request.preferences;
@@ -135,8 +134,6 @@ export async function generatePlan(request: PlanRequest, deps: PipelineDeps): Pr
     candidates = dedupeSuggestions([...candidates, ...prepare(web)], request.timezone);
   }
 
-  candidates = dropRepeatShowings(candidates);
-
   const profile: RankingProfile = {
     interests: prefs.interests,
     interestsFreeform: prefs.interestsFreeform,
@@ -146,12 +143,12 @@ export async function generatePlan(request: PlanRequest, deps: PipelineDeps): Pr
     radiusMiles: prefs.radiusMiles,
   };
 
-  const toRank = selectCandidatesForRanking(candidates, profile);
+  // Everything that fits is shown. The ranker only sets the order.
   const rankings =
-    toRank.length > 0
-      ? await deps.ranker.rank({ candidates: toRank, profile, limit: MAX_PLAN_ITEMS })
+    candidates.length > 0
+      ? await deps.ranker.rank({ candidates, profile, limit: MAX_PLAN_ITEMS })
       : [];
-  const items = applyRanking(toRank, rankings, MAX_PLAN_ITEMS);
+  const items = applyRanking(candidates, rankings, MAX_PLAN_ITEMS);
 
   return {
     id: deps.newId(),
@@ -160,6 +157,7 @@ export async function generatePlan(request: PlanRequest, deps: PipelineDeps): Pr
     input: request,
     location,
     items,
+    timeline: [],
     meta: {
       candidateCount: candidates.length,
       usedWebResearch,

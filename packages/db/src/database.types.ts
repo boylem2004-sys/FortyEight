@@ -47,6 +47,8 @@ export type Database = {
           lat: number | null;
           lng: number | null;
           plan_id: string;
+          planned_end: string | null;
+          planned_start: string | null;
           price_estimated: boolean;
           price_known: boolean;
           price_max_cents: number | null;
@@ -74,6 +76,8 @@ export type Database = {
           lat?: number | null;
           lng?: number | null;
           plan_id: string;
+          planned_end?: string | null;
+          planned_start?: string | null;
           price_estimated?: boolean;
           price_known?: boolean;
           price_max_cents?: number | null;
@@ -100,6 +104,8 @@ export type Database = {
           lat?: number | null;
           lng?: number | null;
           plan_id?: string;
+          planned_end?: string | null;
+          planned_start?: string | null;
           price_estimated?: boolean;
           price_known?: boolean;
           price_max_cents?: number | null;

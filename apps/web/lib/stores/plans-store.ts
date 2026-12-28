@@ -1,6 +1,6 @@
 "use client";
 
-import type { Plan, PlanRequest } from "@fortyeight/core";
+import type { Plan, PlanRequest, TimelineEntry } from "@fortyeight/core";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -23,9 +23,28 @@ interface PlansState {
   unsaved: string[];
   requestPlan: (request: PlanRequest) => void;
   savePlan: (plan: Plan) => void;
+  /** Puts in a plan that came from the account, so it is already saved. */
+  loadPlan: (plan: Plan) => void;
+  setTimeline: (plan: Plan, timeline: TimelineEntry[]) => void;
   markSaved: (id: string) => void;
   removePlan: (id: string) => void;
   reset: () => void;
+}
+
+/** Puts a plan first in the list and drops the oldest ones past the limit. */
+function withPlan(
+  s: Pick<PlansState, "plans" | "order" | "unsaved">,
+  plan: Plan,
+  isUnsaved: boolean,
+): Pick<PlansState, "plans" | "order" | "unsaved"> {
+  const order = [plan.id, ...s.order.filter((id) => id !== plan.id)].slice(0, MAX_STORED_PLANS);
+  const plans: Record<string, Plan> = {};
+  for (const id of order) {
+    const p = id === plan.id ? plan : s.plans[id];
+    if (p) plans[id] = p;
+  }
+  const others = s.unsaved.filter((id) => id !== plan.id && id in plans);
+  return { plans, order, unsaved: isUnsaved ? [plan.id, ...others] : others };
 }
 
 export const usePlansStore = create<PlansState>()(
@@ -36,20 +55,9 @@ export const usePlansStore = create<PlansState>()(
       order: [],
       unsaved: [],
       requestPlan: (request) => set({ pending: { requestId: crypto.randomUUID(), request } }),
-      savePlan: (plan) =>
-        set((s) => {
-          const order = [plan.id, ...s.order.filter((id) => id !== plan.id)].slice(
-            0,
-            MAX_STORED_PLANS,
-          );
-          const plans: Record<string, Plan> = {};
-          for (const id of order) {
-            const p = id === plan.id ? plan : s.plans[id];
-            if (p) plans[id] = p;
-          }
-          const unsaved = [plan.id, ...s.unsaved.filter((id) => id !== plan.id && id in plans)];
-          return { plans, order, unsaved };
-        }),
+      savePlan: (plan) => set((s) => withPlan(s, plan, true)),
+      loadPlan: (plan) => set((s) => withPlan(s, plan, false)),
+      setTimeline: (plan, timeline) => set((s) => withPlan(s, { ...plan, timeline }, true)),
       markSaved: (id) => set((s) => ({ unsaved: s.unsaved.filter((x) => x !== id) })),
       removePlan: (id) =>
         set((s) => {
@@ -62,12 +70,20 @@ export const usePlansStore = create<PlansState>()(
     }),
     {
       name: "fortyeight:plans",
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       // Version 1 had no accounts, so none of its plans are saved to one.
+      // Version 2 plans had no timeline.
       migrate: (stored) => {
-        const old = stored as Pick<PlansState, "pending" | "plans" | "order">;
-        return { ...old, unsaved: old.order };
+        const old = stored as Pick<PlansState, "pending" | "plans" | "order"> &
+          Partial<Pick<PlansState, "unsaved">>;
+        const plans = Object.fromEntries(
+          Object.entries(old.plans).map(([id, plan]) => [
+            id,
+            { ...plan, timeline: (plan as Partial<Plan>).timeline ?? [] },
+          ]),
+        );
+        return { ...old, plans, unsaved: old.unsaved ?? old.order };
       },
     },
   ),

@@ -41,6 +41,7 @@ const plan: Plan = {
   },
   location: { label: "Philadelphia, PA", lat: 39.95, lng: -75.17, approximate: false },
   items: [item],
+  timeline: [],
   meta: { candidateCount: 1, usedWebResearch: false, fixtureData: false },
 };
 const ok = (p: unknown) => savePlanRequestSchema.safeParse(p).success;
@@ -55,6 +56,18 @@ describe("savePlanRequestSchema", () => {
     expect(ok({ ...plan, items: [{ ...item, url: "javascript:alert(1)" }] })).toBe(false);
     expect(ok({ ...plan, items: [{ ...item, imageUrl: "data:text/html,hi" }] })).toBe(false);
     expect(ok({ ...plan, items: [{ ...item, url: null }] })).toBe(true);
+  });
+
+  it("keeps the timeline to this plan's own picks, once each", () => {
+    const stop = {
+      itemId: item.id,
+      startsAt: "2027-01-02T15:00:00.000Z",
+      endsAt: "2027-01-02T17:00:00.000Z",
+    };
+    expect(ok({ ...plan, timeline: [stop] })).toBe(true);
+    expect(ok({ ...plan, timeline: [stop, stop] })).toBe(false);
+    expect(ok({ ...plan, timeline: [{ ...stop, itemId: "curated:other" }] })).toBe(false);
+    expect(ok({ ...plan, timeline: [{ ...stop, endsAt: stop.startsAt }] })).toBe(false);
   });
 
   it("limits how many picks one plan can hold", () => {

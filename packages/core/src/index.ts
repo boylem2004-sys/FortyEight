@@ -16,6 +16,7 @@ export * from "./price";
 export * from "./service-area";
 export * from "./share";
 export * from "./text";
+export * from "./timeline";
 export * from "./weekend-clock";
 
 // Providers

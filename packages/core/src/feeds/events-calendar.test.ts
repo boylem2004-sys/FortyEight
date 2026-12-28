@@ -38,7 +38,7 @@ describe("normalizeCalendarEvent", () => {
       title: "Japanese Breakfast – Night 2",
       category: "concert",
       startsAt: "2027-01-03T01:00:00.000Z",
-      endsAt: null,
+      endsAt: "2027-01-03T04:00:00.000Z",
       venueName: "Union Transfer",
       priceMinCents: 2500,
       priceMaxCents: 4000,
@@ -59,9 +59,13 @@ describe("normalizeCalendarEvent", () => {
     expect(normalizeCalendarEvent(event({ venue }), site, TZ)).toMatchObject({ lat: 40.04 });
   });
 
-  it("keeps an end only for events that run for days", () => {
-    const late = event({ end_date: "2027-01-03 01:00:00" });
-    expect(normalizeCalendarEvent(late, site, TZ)?.endsAt).toBeNull();
+  it("keeps a real end, and drops ones that mean nothing", () => {
+    const end = (overrides: Record<string, unknown>) =>
+      normalizeCalendarEvent(event(overrides), site, TZ)?.endsAt ?? null;
+    expect(end({ end_date: "2027-01-03 01:00:00" })).toBe("2027-01-03T06:00:00.000Z");
+    expect(end({ end_date: "2027-01-02 20:00:00" })).toBeNull();
+    // The feed's stand-in for "no end given".
+    expect(end({ all_day: true, end_date: "2027-01-02 23:59:59" })).toBeNull();
     const festival = event({ all_day: true, end_date: "2027-01-04 23:59:59" });
     expect(normalizeCalendarEvent(festival, site, TZ)?.endsAt).toBe("2027-01-05T04:59:00.000Z");
   });

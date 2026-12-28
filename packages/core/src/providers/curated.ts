@@ -1,3 +1,4 @@
+import { dayOfWeek, listDates, zonedTimeToUtc } from "../dates";
 import type { Category } from "../schemas/enums";
 import { suggestionId, type Suggestion } from "../schemas/suggestion";
 import type { Provider } from "./types";
@@ -13,7 +14,12 @@ export interface CuratedPlace {
   /** Rough dollars per person, [low, high]. [0, 0] is free. */
   dollars: [low: number, high: number];
   url: string;
+  /** For something on only one day of the week. 0 = Sunday ... 6 = Saturday. */
+  onlyOn?: number;
 }
+
+/** A place, plus the start of its day when it is only on one day of the week. */
+type CuratedPick = CuratedPlace & { startsAt: string | null };
 
 const place = (
   slug: string,
@@ -24,7 +30,8 @@ const place = (
   lng: number,
   dollars: [number, number],
   url: string,
-): CuratedPlace => ({ slug, name, category, area, lat, lng, dollars, url });
+  onlyOn?: number,
+): CuratedPlace => ({ slug, name, category, area, lat, lng, dollars, url, onlyOn });
 
 /**
  * Starter list. Written from general knowledge, so prices are estimates and
@@ -187,13 +194,14 @@ export const CURATED_PLACES: readonly CuratedPlace[] = [
   ),
   place(
     "clark-park",
-    "Clark Park Farmers' Market (Saturdays)",
+    "Clark Park Farmers' Market",
     "market",
     "West Philadelphia",
     39.9484,
     -75.2093,
     [0, 20],
     "https://thefoodtrust.org/",
+    6,
   ),
   // Restaurants
   place(
@@ -414,11 +422,22 @@ export const CURATED_PLACES: readonly CuratedPlace[] = [
 const curatedCategories = new Set(CURATED_PLACES.map((p) => p.category));
 
 /** Places that are there every weekend. No calls, no cost, no refresh. */
-export const curatedPlacesProvider: Provider<CuratedPlace> = {
+export const curatedPlacesProvider: Provider<CuratedPick> = {
   id: "curated",
   supports: (category) => curatedCategories.has(category),
-  async search({ categories }) {
-    return CURATED_PLACES.filter((p) => categories.includes(p.category));
+  async search({ categories, dateRange, timezone }) {
+    return CURATED_PLACES.filter((p) => categories.includes(p.category)).flatMap(
+      (p): CuratedPick[] => {
+        if (p.onlyOn === undefined) return [{ ...p, startsAt: null }];
+        return listDates(dateRange)
+          .filter((date) => dayOfWeek(date) === p.onlyOn)
+          .map((date) => ({
+            ...p,
+            slug: `${p.slug}-${date}`,
+            startsAt: zonedTimeToUtc(date, "00:00", timezone),
+          }));
+      },
+    );
   },
   normalize(p): Suggestion {
     return {
@@ -427,7 +446,8 @@ export const curatedPlacesProvider: Provider<CuratedPlace> = {
       sourceId: p.slug,
       title: p.name,
       category: p.category,
-      startsAt: null,
+      startsAt: p.startsAt,
+      allDay: p.startsAt !== null,
       venueName: p.area,
       lat: p.lat,
       lng: p.lng,

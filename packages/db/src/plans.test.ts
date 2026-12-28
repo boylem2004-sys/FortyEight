@@ -46,12 +46,21 @@ const plan: Plan = {
   },
   location: { label: "Philadelphia, PA", lat: 39.95, lng: -75.17, approximate: false },
   items: [item, second],
+  timeline: [
+    { itemId: second.id, startsAt: "2027-01-03T00:00:00.000Z", endsAt: "2027-01-03T02:00:00.000Z" },
+  ],
   meta: { candidateCount: 12, usedWebResearch: false, fixtureData: false },
 };
 
 const row = planToRow("11111111-1111-1111-1111-111111111111", plan) as PlanRow;
 const items = plan.items.map(
-  (suggestion, i) => planItemToRow(plan.id, suggestion, i + 1) as PlanItemRow,
+  (suggestion, i) =>
+    planItemToRow(
+      plan.id,
+      suggestion,
+      i + 1,
+      plan.timeline.find((e) => e.itemId === suggestion.id),
+    ) as PlanItemRow,
 );
 
 describe("plan row mapping", () => {
@@ -63,6 +72,13 @@ describe("plan row mapping", () => {
     const [first, last] = items as [PlanItemRow, PlanItemRow];
     const back = planFromRows(row, [{ ...first, category: "retired" }, last]);
     expect(back?.items).toEqual([second]);
+  });
+
+  it("drops a timeline entry along with a pick that no longer fits", () => {
+    const [first, last] = items as [PlanItemRow, PlanItemRow];
+    const back = planFromRows(row, [first, { ...last, category: "retired" }]);
+    expect(back?.items).toEqual([item]);
+    expect(back?.timeline).toEqual([]);
   });
 
   it("returns null when the plan itself no longer fits", () => {

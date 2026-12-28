@@ -17,7 +17,7 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 > v1 here is the original plan. The MVP is now Phases 0 to 5 in section 12, which includes the weekend timeline, groups, and voting, and leaves payments for after launch.
 
 - Onboarding that captures: location, interests, budget, group size, liked event types.
-- Generate 5 to 10 ranked suggestions for a chosen weekend, each with: title, category, date/time, venue, distance, price per person, why it fits, and a link out.
+- Show every option that fits a chosen weekend, best first, each with: title, category, date/time, venue, distance, price per person, why it fits, and a link out.
 - Save preferences so repeat use is one tap.
 - Save/favorite suggestions.
 - Free tier with a monthly limit on generated plans; paid tier via Stripe.
@@ -109,7 +109,7 @@ interface Provider {
 3. Fan out to providers in parallel. Respect rate limits.
 4. Normalize to `Suggestion`. Dedupe by venue + date + fuzzy title.
 5. Hard filter (date, distance, price per person). Unknown price = keep but flag.
-6. AI rank: send the top ~40 candidates (compact JSON) plus user profile to Claude. Return top 5 to 10 with a fit score and 1 to 2 sentence reason. Use structured output (JSON schema). Model never invents items: it may only pick from the provided candidate IDs.
+6. AI rank: send the top ~40 candidates (compact JSON) plus user profile to Claude. Return a fit score and 1 to 2 sentence reason for each. Options it did not score still show, after the ones it did. Use structured output (JSON schema). Model never invents items: it may only pick from the provided candidate IDs.
 7. AI web research fallback: only if fewer than 5 good candidates OR the user selected movies/indie events. Use Claude with the web search tool, ask for structured results with source URLs, and mark them `source: 'ai_web'` and `verified: false` in the UI.
 8. Store the plan in `plans` + `plan_items`.
 
@@ -333,11 +333,15 @@ Accounts:
 
 Weekend timeline:
 
+- People see everything that fits their answers, best first, not a short list. Every showing of a repeating event is its own option.
+- The timeline starts empty. Nothing goes on it until the person adds it and sets its time.
 - Each pick's card has its own website link. The rest of the card adds the pick to the timeline.
 - The timeline is a calendar of the weekend. A pick fills a block of it.
 - When adding a pick, the person drags a start slider and an end slider to when they expect to be there. The sliders can't go past the event's start or end.
 - Missing times are assumed and marked "estimated". The sliders can't go past an assumed time either. Events get a typical length (such as 3 hours for a concert). Places with no hours, like restaurants and museums, get typical hours for their kind. Real times replace these before the MVP launch.
 - Picks may overlap. The overlapping part shows in orange.
+- Back-to-back picks 5 or more miles apart with under an hour between them get a "far apart" warning.
+- Changing an answer keeps the timeline, as long as the dates stay the same.
 
 ### Phase 3: Groups and voting
 

@@ -2,23 +2,23 @@
 
 Where the project stands. What is left is in `TODO.md`. Claude keeps this current (see `CLAUDE.md`), so a new session can start from here. Never put secret values in this file.
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Pick up here
 
-**Just finished:** accounts, the first half of Phase 2, on the `michael` branch and not merged. Email and password sign-up, sign-in, and sign-out, an account page, plans saved to the account, and no mixing when two people share a browser. Tested against a local Supabase. The live database has the update it needs, but nobody has signed up on the live Supabase with it yet.
+**Just finished:** the weekend timeline, the second half of Phase 2, on the `michael` branch and not merged. Plans now show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. Tested against a local Supabase. Accounts are on the same branch, and Michael tried them on the preview.
 
 **Next steps:**
 
-1. (Michael) Turn off "Confirm email" in Supabase. Until then, sign-up asks for an email that may never come.
-2. (Michael) Try accounts on the branch preview.
-3. (Claude) Build the weekend timeline, starting with real end times and assumed times.
+1. (Michael, then Claude) Say go on the timeline's database update (`20261228000000_plan_item_timeline.sql`). The live database does not have it yet, so signed-in plans on the preview stay on the device until it runs.
+2. (Michael) Try the timeline on the branch preview.
+3. (Claude) Open the pull request for Phase 2 when Michael asks, then start Phase 3, groups and voting.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
 **Known data gaps:**
 
-- 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times. Grid events do, but we drop them.
+- 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times, so the timeline assumes them. Grid events do, and we keep them from the first refresh after this branch is merged.
 - Movies, comedy, and theater have no event source. Those picks are only places from our own list.
 - Three concerts have no map spot (two at The Grape, one at Midtown Social), so the distance limit can't check them.
 - WXPN lists the January 9 show at The Grape at 8 AM, probably a typo for 8 PM.
@@ -39,7 +39,7 @@ Last updated: 2026-12-27
 
 ## Now
 
-**Phases 0 and 1 are done. Phase 2 is under way: accounts are built, the weekend timeline is next.** The live site uses real places and real events near Philadelphia.
+**Phases 0 and 1 are done. Phase 2 (accounts and the weekend timeline) is built and waiting to be tried and merged.** The live site uses real places and real events near Philadelphia.
 
 Built: one shared event list that everyone's plan is picked from. It refreshes Tuesday at noon and Friday at 8 AM Eastern (`apps/web/vercel.json`), covering today through the end of the following weekend (about two weekends).
 
@@ -75,11 +75,13 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 
 - Live site and previews, connected to Supabase.
 - On the live site until this branch is merged: the old sign-up by emailed link.
-- Supabase matches `supabase/migrations`. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
+- Supabase matches `supabase/migrations`, except the timeline update above. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 
 ## Decisions
 
+- Show every option that fits, best first. The timeline starts empty, and only the person adds to it.
+- Assumed hours and lengths live in one table in `packages/core/src/timeline.ts`, until Phase 4 brings real hours.
 - One shared event list, not a search per person. Cheaper, faster, and we can check it before people see it.
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.

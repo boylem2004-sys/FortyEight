@@ -37,6 +37,13 @@ function makePlan(title = "A show"): Plan {
       timezone: "America/New_York",
     },
     location: { label: "Philadelphia, PA", lat: 39.9526, lng: -75.1652, approximate: false },
+    timeline: [
+      {
+        itemId: "public_calendar:show-1",
+        startsAt: "2027-01-03T00:00:00.000Z",
+        endsAt: "2027-01-03T03:00:00.000Z",
+      },
+    ],
     items: [
       {
         id: "public_calendar:show-1",
@@ -97,7 +104,7 @@ test.describe("one account can't reach another's", () => {
       ],
     }).toEqual(plan);
     expect((await ann.api.plans.list()).plans).toMatchObject([
-      { id: plan.id, topPicks: ["A show"], dateRange: plan.input.dateRange },
+      { id: plan.id, picks: ["A show"], dateRange: plan.input.dateRange },
     ]);
 
     expect((await bob.api.plans.list()).plans).toEqual([]);
@@ -164,7 +171,7 @@ test.describe("one account can't reach another's", () => {
 
 async function answerAndPlan(page: Page, people: number) {
   await page.goto("/onboarding/activities");
-  await page.getByText("Concerts", { exact: true }).click();
+  await page.getByText("Restaurants", { exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("People going, with you").fill(String(people));
   await page.getByRole("button", { name: "Plan my weekend" }).click();
@@ -239,12 +246,29 @@ test("plans and answers follow you to another device", async ({ page, browser })
   // The save happens on its own, moments after the plan appears.
   await page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes("/plans/"));
 
+  const saved = () =>
+    page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes("/plans/"));
+  const firstSave = saved();
+  await page.getByRole("button", { name: "Add to weekend" }).first().click();
+  await page.getByRole("button", { name: "Add to my weekend" }).click();
+  expect((await firstSave).status()).toBe(200);
+
   const other = await browser.newContext();
   const phone = await other.newPage();
   await signIn(phone, email);
   await expect(phone.getByText("5 people")).toBeVisible();
   await phone.goto(planUrl);
-  await expect(phone.getByRole("heading", { level: 1, name: /Your weekend near/ })).toBeVisible();
+  await expect(phone.getByRole("button", { name: /Change or remove/ })).toHaveCount(1);
+
+  // Taking the pick off there takes it off here too.
+  const removed = phone.waitForResponse(
+    (r) => r.request().method() === "PUT" && r.url().includes("/plans/"),
+  );
+  await phone.getByRole("button", { name: /Change or remove/ }).click();
+  await phone.getByRole("button", { name: "Remove from my weekend" }).click();
+  await removed;
+  await page.reload();
+  await expect(page.getByText("Nothing here yet.")).toBeVisible();
 
   // An answer changed there is here after a reload.
   await phone.goto("/plan");

@@ -9,6 +9,7 @@ import {
   formatDayLabel,
   formatEventTime,
   formatEventWhen,
+  isMultiDay,
   isValidTimeZone,
   listDates,
   localDateOf,
@@ -169,5 +170,11 @@ describe("formatEventWhen", () => {
     expect(formatEventWhen({ startsAt, endsAt: "2026-11-15T17:00:00.000Z" }, tz)).toBe(
       "Fri, Nov 13 to Sun, Nov 15",
     );
+  });
+
+  it("shows when a one-night event ends, even past midnight", () => {
+    const endsAt = "2026-11-14T06:00:00.000Z";
+    expect(isMultiDay({ startsAt, endsAt }, tz)).toBe(false);
+    expect(formatEventWhen({ startsAt, endsAt }, tz)).toBe("Fri, Nov 13, 7:30 PM to 1:00 AM");
   });
 });

@@ -6,7 +6,8 @@ import { stubGooglePlacesProvider } from "../providers/stubs/google-places";
 import { stubTicketmasterProvider } from "../providers/stubs/ticketmaster";
 import type { Provider } from "../providers/types";
 import { planSchema } from "../schemas/plan";
-import { makePlanRequest, makePreferences } from "../test/factories";
+import type { Suggestion } from "../schemas/suggestion";
+import { makePlanRequest, makePreferences, makeSuggestion } from "../test/factories";
 import {
   generatePlan,
   LocationNotFoundError,
@@ -30,11 +31,11 @@ function deps(overrides: Partial<PipelineDeps> = {}): PipelineDeps {
 }
 
 describe("generatePlan", () => {
-  it("builds a valid plan of 5 to 10 ranked items from the stubs", async () => {
+  it("builds a valid plan, with nothing on the timeline yet", async () => {
     const plan = await generatePlan(makePlanRequest(), deps());
     expect(planSchema.safeParse(plan).success).toBe(true);
     expect(plan.items.length).toBeGreaterThanOrEqual(5);
-    expect(plan.items.length).toBeLessThanOrEqual(10);
+    expect(plan.timeline).toEqual([]);
     expect(plan.status).toBe("ready");
     expect(plan.meta.fixtureData).toBe(true);
   });
@@ -50,6 +51,21 @@ describe("generatePlan", () => {
         expect(day >= request.dateRange.start && day <= request.dateRange.end).toBe(true);
       }
     }
+  });
+
+  it("shows everything that fits, not a short list", async () => {
+    const many = Array.from({ length: 120 }, (_, i) =>
+      makeSuggestion({ sourceId: `show-${i}`, title: `Band ${i}`, venueName: `Room ${i}` }),
+    );
+    const provider: Provider<unknown> = {
+      id: "ticketmaster",
+      supports: () => true,
+      search: async () => many,
+      normalize: (raw) => raw as Suggestion,
+    };
+    const plan = await generatePlan(makePlanRequest(), deps({ providers: [provider] }));
+    expect(plan.items).toHaveLength(120);
+    expect(plan.meta.candidateCount).toBe(120);
   });
 
   it("ranks best first and explains every pick", async () => {

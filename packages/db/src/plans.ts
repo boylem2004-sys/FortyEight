@@ -5,6 +5,7 @@ import {
   type Plan,
   type PlanSummary,
   type Suggestion,
+  type TimelineEntry,
 } from "@fortyeight/core";
 import type { DbClient } from "./client";
 import type { Tables, TablesInsert } from "./database.types";
@@ -14,7 +15,6 @@ export type PlanItemRow = Tables<"plan_items">;
 
 /** How many saved plans a list returns. */
 export const PLAN_LIST_LIMIT = 50;
-const TOP_PICKS = 3;
 const UNIQUE_VIOLATION = "23505";
 
 export function planToRow(userId: string, plan: Plan): TablesInsert<"plans"> {
@@ -35,6 +35,7 @@ export function planItemToRow(
   planId: string,
   item: Suggestion,
   rank: number,
+  planned?: TimelineEntry,
 ): TablesInsert<"plan_items"> {
   return {
     plan_id: planId,
@@ -59,6 +60,8 @@ export function planItemToRow(
     fit_score: item.fitScore,
     fit_reason: item.fitReason,
     verified: item.verified,
+    planned_start: planned?.startsAt ?? null,
+    planned_end: planned?.endsAt ?? null,
   };
 }
 
@@ -92,13 +95,33 @@ function itemFromRow(row: PlanItemRow): Suggestion | null {
 
 /** null when the plan itself no longer matches the schema. */
 export function planFromRows(row: PlanRow, items: PlanItemRow[]): Plan | null {
+  const ranked = [...items]
+    .sort((a, b) => a.rank - b.rank)
+    .flatMap((itemRow) => {
+      const item = itemFromRow(itemRow);
+      return item ? [{ item, itemRow }] : [];
+    });
+  const timeline = ranked
+    .flatMap(({ item, itemRow: { planned_start, planned_end } }) =>
+      planned_start && planned_end
+        ? [
+            {
+              itemId: item.id,
+              startsAt: new Date(planned_start).toISOString(),
+              endsAt: new Date(planned_end).toISOString(),
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const parsed = planSchema.safeParse({
     id: row.id,
     status: row.status,
     createdAt: row.created_at,
     input: row.input,
     location: row.resolved_location,
-    items: [...items].sort((a, b) => a.rank - b.rank).flatMap((item) => itemFromRow(item) ?? []),
+    items: ranked.map(({ item }) => item),
+    timeline,
     meta: row.meta,
   });
   return parsed.success ? parsed.data : null;
@@ -122,8 +145,11 @@ export async function getPlan(db: DbClient, userId: string, planId: string): Pro
 export async function listPlans(db: DbClient, userId: string): Promise<PlanSummary[]> {
   const { data, error } = await db
     .from("plans")
-    .select("id, created_at, date_start, date_end, plan_items(title, rank)")
+    .select("id, created_at, date_start, date_end, plan_items(title, planned_start)")
     .eq("user_id", userId)
+    // Only what is on the timeline. Plans with nothing on it are still listed.
+    .not("plan_items.planned_start", "is", null)
+    .order("planned_start", { referencedTable: "plan_items" })
     .order("created_at", { ascending: false })
     .limit(PLAN_LIST_LIMIT);
   if (error) throw error;
@@ -131,10 +157,7 @@ export async function listPlans(db: DbClient, userId: string): Promise<PlanSumma
     id: row.id,
     createdAt: row.created_at,
     dateRange: { start: row.date_start, end: row.date_end },
-    topPicks: [...row.plan_items]
-      .sort((a, b) => a.rank - b.rank)
-      .slice(0, TOP_PICKS)
-      .map((item) => item.title),
+    picks: row.plan_items.map((item) => item.title),
   }));
 }
 
@@ -155,7 +178,7 @@ export async function deletePlan(db: DbClient, userId: string, planId: string): 
  * can't write plan_items themselves, so this checks who owns the plan.
  *
  * Returns false, and changes nothing, when the id is someone else's plan.
- * Saving the same plan twice is fine, and finishes a save that was cut short.
+ * Saving again updates the timeline, and finishes a save that was cut short.
  */
 export async function savePlan(admin: DbClient, userId: string, plan: Plan): Promise<boolean> {
   const { error } = await admin.from("plans").insert(planToRow(userId, plan));
@@ -166,7 +189,11 @@ export async function savePlan(admin: DbClient, userId: string, plan: Plan): Pro
     if (existing.data?.user_id !== userId) return false;
   }
   if (plan.items.length === 0) return true;
-  const rows = plan.items.map((item, i) => planItemToRow(plan.id, item, i + 1));
+  const planned = new Map(plan.timeline.map((entry) => [entry.itemId, entry]));
+  // One statement, so a plan's options and timeline always change together.
+  const rows = plan.items.map((item, i) =>
+    planItemToRow(plan.id, item, i + 1, planned.get(item.id)),
+  );
   const saved = await admin.from("plan_items").upsert(rows, { onConflict: "plan_id,rank" });
   if (saved.error) throw saved.error;
   return true;

@@ -135,7 +135,7 @@ function PlanRow({ plan, userId }: { plan: PlanSummary; userId: string }) {
             <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
           </span>
           <span className="block truncate text-sm text-muted-foreground">
-            {plan.topPicks.length > 0 ? plan.topPicks.join(", ") : "No picks"}
+            {plan.picks.length > 0 ? plan.picks.join(", ") : "Nothing added yet"}
           </span>
         </Link>
         <Button

@@ -14,7 +14,7 @@ export const suggestionSchema = z.object({
   category: categorySchema,
   /** ISO instant. null for places that are open across the weekend. */
   startsAt: z.iso.datetime({ offset: true }).nullable(),
-  /** Set only for things that run more than a day, such as a weekend festival. */
+  /** null when the source gives no end. See `isMultiDay` for things that run for days. */
   endsAt: z.iso.datetime({ offset: true }).nullable().optional(),
   /** True when the source gave a date but no start time. */
   allDay: z.boolean().optional(),

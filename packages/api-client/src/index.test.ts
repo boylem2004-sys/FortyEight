@@ -23,6 +23,7 @@ const plan: Plan = {
   input: request,
   location: { label: "Blue Bell, PA", lat: 40.15, lng: -75.27, approximate: false },
   items: [],
+  timeline: [],
   meta: { candidateCount: 0, usedWebResearch: false, fixtureData: true },
 };
 

@@ -2,18 +2,21 @@ import {
   createPlanResponseSchema,
   dateRangeProblem,
   generatePlan,
+  listPlansResponseSchema,
   LocationNotFoundError,
   planRequestSchema,
   todayInTimeZone,
 } from "@fortyeight/core";
+import { listPlans } from "@fortyeight/db";
+import { requireUser } from "@/lib/server/auth";
 import { jsonError, jsonOk, parseJsonBody } from "@/lib/server/http";
 import { getPipelineDeps } from "@/lib/server/pipeline";
 
 /**
  * POST /api/v1/plans
  * Builds a ranked weekend plan from preferences + dates.
- * Anonymous use is allowed. Phase 1 adds auth-aware persistence and
- * Phase 2 adds usage limits here.
+ * Works signed out, and saves nothing. Signed-in devices save the plan with
+ * PUT /api/v1/plans/:id. Phase 8 adds usage limits here.
  */
 export async function POST(request: Request) {
   const parsed = await parseJsonBody(request, planRequestSchema, "plan request");
@@ -42,5 +45,18 @@ export async function POST(request: Request) {
     }
     console.error("Plan generation failed", error);
     return jsonError("internal", "We couldn't build your plan. Please try again.");
+  }
+}
+
+/** GET /api/v1/plans: plans saved to the signed-in account, newest first. */
+export async function GET(request: Request) {
+  const result = await requireUser(request);
+  if ("response" in result) return result.response;
+  try {
+    const plans = await listPlans(result.auth.db, result.auth.userId);
+    return jsonOk(listPlansResponseSchema, { plans });
+  } catch (error) {
+    console.error("Listing plans failed", error);
+    return jsonError("internal", "We couldn't load your plans.");
   }
 }

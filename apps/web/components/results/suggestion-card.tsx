@@ -6,19 +6,21 @@ import {
   formatEventWhen,
   type Suggestion,
 } from "@fortyeight/core";
-import { ExternalLink } from "lucide-react";
+import { Check, ExternalLink, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 interface Props {
   item: Suggestion;
-  rank: number;
   groupSize: number;
   timezone: string;
+  /** When it is on the timeline, like "Sat, Nov 14, 7:00 PM to 10:00 PM". */
+  planned: string | null;
+  onPick: () => void;
 }
 
-/** One pick. The whole card opens the event page when there is one. */
-export function SuggestionCard({ item, rank, groupSize, timezone }: Props) {
+/** One option. The card adds it to the weekend, and the website has its own link. */
+export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: Props) {
   const when = formatEventWhen(item, timezone);
   const where = [item.venueName, formatDistance(item.distanceMiles)].filter(Boolean).join(" · ");
   const price = describePrice(item, groupSize);
@@ -26,42 +28,22 @@ export function SuggestionCard({ item, rank, groupSize, timezone }: Props) {
 
   return (
     <Card
-      className="relative flex h-full flex-col gap-2 p-5 text-sm transition-shadow has-[a:hover]:ring-1 has-[a:hover]:ring-input"
+      className="relative flex h-full flex-col gap-2 p-5 text-sm transition-shadow has-[button:hover]:ring-1 has-[button:hover]:ring-input"
       aria-labelledby={titleId}
       role="article"
     >
-      <div className="flex items-center gap-2">
-        <span className="font-semibold text-muted-foreground">
-          <span className="sr-only">Pick </span>
-          <span aria-hidden>#</span>
-          {rank}
-        </span>
+      <div className="flex flex-wrap items-center gap-2">
         <Badge variant="accent">{CATEGORY_LABELS[item.category]}</Badge>
         {!item.verified && (
           <Badge variant="warning" title="Found by AI web research. Double check the details.">
             Unverified
           </Badge>
         )}
-        {item.url && (
-          <ExternalLink aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" />
-        )}
       </div>
 
-      <h2 id={titleId} className="text-lg leading-snug font-semibold">
-        {item.url ? (
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded after:absolute after:inset-0 after:rounded-card"
-          >
-            {item.title}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ) : (
-          item.title
-        )}
-      </h2>
+      <h3 id={titleId} className="text-lg leading-snug font-semibold">
+        {item.title}
+      </h3>
 
       <p>{when}</p>
       {where && <p className="text-muted-foreground">{where}</p>}
@@ -75,6 +57,43 @@ export function SuggestionCard({ item, rank, groupSize, timezone }: Props) {
           {firstSentence(item.fitReason)}
         </p>
       )}
+
+      <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+        {/* Stretches over the whole card, so a tap anywhere but the link works. */}
+        <button
+          type="button"
+          onClick={onPick}
+          aria-describedby={titleId}
+          className="inline-flex min-h-6 items-center gap-1.5 text-left font-semibold after:absolute after:inset-0 after:rounded-card"
+        >
+          {planned ? (
+            <>
+              <Check aria-hidden className="size-4 shrink-0 text-success" />
+              <span>
+                <span className="sr-only">Change time: </span>
+                {planned}
+              </span>
+            </>
+          ) : (
+            <>
+              <Plus aria-hidden className="size-4 shrink-0 text-link" />
+              Add to weekend
+            </>
+          )}
+        </button>
+        {item.url && (
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative z-10 -m-2 inline-flex shrink-0 items-center gap-1.5 rounded-full p-2 font-semibold text-link underline-offset-4 hover:underline"
+          >
+            Website
+            <span className="sr-only"> for {item.title} (opens in a new tab)</span>
+            <ExternalLink aria-hidden className="size-4" />
+          </a>
+        )}
+      </div>
     </Card>
   );
 }

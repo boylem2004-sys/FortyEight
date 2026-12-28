@@ -38,14 +38,14 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   const cards = page.getByRole("article");
   const count = await cards.count();
   expect(count).toBeGreaterThanOrEqual(5);
-  expect(count).toBeLessThanOrEqual(10);
+  await expect(page.getByText(`${count} options, best first`)).toBeVisible();
   await expect(cards.first().getByText("Why this fits:")).toBeVisible();
 
   // Filters stay out of the way until asked for, then narrow the list
   await expect(page.getByLabel("Category")).toBeHidden();
   await page.getByRole("button", { name: "Filters" }).click();
   await page.getByLabel("Category").selectOption("restaurant");
-  await expect(page.getByText(/^Showing \d+ of \d+ picks$/)).toBeVisible();
+  await expect(page.getByText(/^Showing \d+ of \d+ options$/)).toBeVisible();
   const restaurantCards = await cards.count();
   expect(restaurantCards).toBeLessThan(count);
   for (const card of await cards.all()) {
@@ -59,7 +59,7 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("sharing a plan offers to save your answers, once", async ({ page }) => {
+test("sharing a plan offers an account, once", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: async () => {}, configurable: true });
   });
@@ -70,17 +70,23 @@ test("sharing a plan offers to save your answers, once", async ({ page }) => {
   await page.getByRole("button", { name: "Plan my weekend" }).click();
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
 
+  // There is nothing to share until something is on the timeline.
+  await expect(page.getByRole("button", { name: "Share plan" })).toBeHidden();
+  await page.getByRole("button", { name: "Add to weekend" }).first().click();
+  await page.getByRole("button", { name: "Add to my weekend" }).click();
   await page.getByRole("button", { name: "Share plan" }).click();
-  const dialog = page.getByRole("dialog", { name: "Skip the questions next time" });
+  const dialog = page.getByRole("dialog", { name: "Keep this plan" });
   await expect(dialog).toBeVisible();
 
-  // Name and email are needed. Phone is not.
-  await dialog.getByRole("button", { name: "Save my answers" }).click();
+  // Everything is checked before it is sent.
+  await dialog.getByRole("button", { name: "Create account" }).click();
   await expect(dialog.getByText("Enter your name")).toBeVisible();
   await expect(dialog.getByText("Enter a valid email")).toBeVisible();
+  await expect(dialog.getByText("Use at least 8 characters")).toBeVisible();
   await dialog.getByLabel("Name").fill("Sam");
   await dialog.getByLabel("Email").fill("sam@example.com");
-  await dialog.getByRole("button", { name: "Save my answers" }).click();
+  await dialog.getByLabel("Password").fill("a fine password");
+  await dialog.getByRole("button", { name: "Create account" }).click();
   // The test server has no accounts set up, and says so instead of failing quietly.
   await expect(dialog.getByText(/Accounts aren't switched on yet/)).toBeVisible();
 

@@ -1,4 +1,4 @@
-import { localDateOf, type DateRange, type IsoDate } from "../dates";
+import { isMultiDay, localDateOf, type DateRange, type IsoDate } from "../dates";
 import { haversineMiles, roundMiles, type LatLng } from "../geo";
 import type { Category } from "../schemas/enums";
 import type { Suggestion } from "../schemas/suggestion";
@@ -14,13 +14,15 @@ export function withDistance(item: Suggestion, center: LatLng): Suggestion {
 
 /** True when any part of the item falls in the range. No start time always passes. */
 export function isOnDuring(
-  item: Pick<Suggestion, "startsAt" | "endsAt">,
+  item: Pick<Suggestion, "startsAt" | "endsAt" | "allDay">,
   range: DateRange,
   timezone: string,
 ): boolean {
   if (item.startsAt === null) return true;
   const first = localDateOf(item.startsAt, timezone);
-  const last = item.endsAt ? localDateOf(item.endsAt, timezone) : first;
+  // A show that ends after midnight is only on the night it starts.
+  const last =
+    item.endsAt && isMultiDay(item, timezone) ? localDateOf(item.endsAt, timezone) : first;
   return first <= range.end && last >= range.start;
 }
 

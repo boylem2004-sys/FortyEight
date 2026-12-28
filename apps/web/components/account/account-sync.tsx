@@ -1,58 +1,71 @@
 "use client";
 
-import { firstIncompleteStep, preferencesSchema, withServiceArea } from "@fortyeight/core";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { api } from "@/lib/api";
+import { syncAccount } from "@/lib/account";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { useAccountStore } from "@/lib/stores/account-store";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
+import { usePlansStore } from "@/lib/stores/plans-store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 /**
- * Keeps a signed-in person's answers in their account. Renders nothing.
- *
- * - Answers on this device are complete: save them to the account.
- * - This device has no answers yet (new phone, cleared browser): load the
- *   saved ones, so they skip the questions.
- *
- * Does nothing when signed out or when accounts are not set up.
+ * Keeps answers and plans in the signed-in person's account, and clears the
+ * device when they leave. Renders nothing. The work is in `lib/account.ts`.
  */
 export function AccountSync() {
   const hydrated = useHydrated();
+  const queryClient = useQueryClient();
   const draft = useOnboardingStore((s) => s.draft);
+  const unsavedPlans = usePlansStore((s) => s.unsaved);
 
+  // Runs on load and after changes. The wait turns a burst of edits into one save.
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = window.setTimeout(() => {
+      // Not worth interrupting anyone. It stays on this device and is tried again.
+      syncAccount().catch((error: unknown) => console.error("Saving to the account failed", error));
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, draft, unsavedPlans]);
+
+  // Runs right away when someone signs in or out, in this tab or another.
   useEffect(() => {
     if (!hydrated) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT") return;
+      // Supabase can't be called from inside this callback, so step out of it first.
+      window.setTimeout(() => {
+        syncAccount().catch((error: unknown) => console.error("Account sync failed", error));
+      }, 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [hydrated]);
 
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      const { data } = await supabase.auth.getSession();
-      if (cancelled || !data.session) return;
-      useAccountStore.getState().setPendingEmail(null);
-      try {
-        const local = preferencesSchema.safeParse(withServiceArea(draft));
-        if (local.success) {
-          await api.preferences.put(local.data);
-        } else if (firstIncompleteStep(draft) === "activities") {
-          const saved = await api.preferences.get();
-          if (!cancelled && saved.preferences) {
-            useOnboardingStore.getState().update(saved.preferences);
-          }
+  // The list of saved plans is out of date once one more is saved.
+  useEffect(
+    () =>
+      usePlansStore.subscribe((now, before) => {
+        if (now.unsaved.length < before.unsaved.length) {
+          const { ownerId } = useAccountStore.getState();
+          void queryClient.invalidateQueries({ queryKey: ["plans", ownerId], exact: true });
         }
-      } catch (error) {
-        // Not worth interrupting anyone. Answers are still on this device.
-        console.error("Syncing saved answers failed", error);
-      }
-      // Wait for edits to settle, so a burst of changes is one save.
-    }, 800);
+      }),
+    [queryClient],
+  );
 
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [hydrated, draft]);
+  // Nothing fetched for one person may be shown to the next.
+  useEffect(
+    () =>
+      useAccountStore.subscribe((now, before) => {
+        if (before.ownerId !== null && now.ownerId !== before.ownerId) {
+          queryClient.removeQueries({ queryKey: ["plans"] });
+        }
+      }),
+    [queryClient],
+  );
 
   return null;
 }

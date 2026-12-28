@@ -1,6 +1,8 @@
 import "server-only";
 import { parseBearerToken } from "@fortyeight/core";
 import type { DbClient } from "@fortyeight/db";
+import { isSupabaseConfigured } from "@/lib/env";
+import { jsonError } from "@/lib/server/http";
 import { createSupabaseClientForToken, createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface AuthContext {
@@ -49,4 +51,16 @@ export async function getAuthContext(request: Request): Promise<AuthContext | nu
     method: "cookie",
     db,
   };
+}
+
+/** For routes that need an account: who is calling, or a ready error response. */
+export async function requireUser(
+  request: Request,
+): Promise<{ auth: AuthContext } | { response: Response }> {
+  if (!isSupabaseConfigured()) {
+    return { response: jsonError("not_configured", "Accounts are not set up yet.") };
+  }
+  const auth = await getAuthContext(request);
+  if (!auth) return { response: jsonError("unauthorized", "Sign in first.") };
+  return { auth };
 }

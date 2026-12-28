@@ -2,20 +2,30 @@ import {
   API_BASE_PATH,
   apiErrorSchema,
   createPlanResponseSchema,
+  deleteAccountResponseSchema,
+  deletePlanResponseSchema,
   getPreferencesResponseSchema,
   healthResponseSchema,
+  listPlansResponseSchema,
   planRequestSchema,
   putPreferencesRequestSchema,
   putPreferencesResponseSchema,
+  savedPlanResponseSchema,
+  savePlanRequestSchema,
   toApiIssues,
   type ApiErrorCode,
   type ApiIssue,
   type CreatePlanResponse,
+  type DeleteAccountResponse,
+  type DeletePlanResponse,
   type GetPreferencesResponse,
   type HealthResponse,
+  type ListPlansResponse,
+  type Plan,
   type PlanRequest,
   type Preferences,
   type PutPreferencesResponse,
+  type SavedPlanResponse,
 } from "@fortyeight/core";
 import type { z } from "zod";
 
@@ -140,8 +150,35 @@ export function createApiClient(options: ApiClientOptions) {
           signal,
         });
       },
+      /** Plans saved to the signed-in account, newest first. */
+      list(signal?: AbortSignal): Promise<ListPlansResponse> {
+        return request("/plans", listPlansResponseSchema, { signal });
+      },
+      get(id: string, signal?: AbortSignal): Promise<SavedPlanResponse> {
+        return request(planPath(id), savedPlanResponseSchema, { signal });
+      },
+      /** Saves a plan to the signed-in account. Safe to repeat. */
+      async save(plan: Plan, signal?: AbortSignal): Promise<SavedPlanResponse> {
+        return request(planPath(plan.id), savedPlanResponseSchema, {
+          method: "PUT",
+          body: validateBody(savePlanRequestSchema, plan),
+          signal,
+        });
+      },
+      remove(id: string, signal?: AbortSignal): Promise<DeletePlanResponse> {
+        return request(planPath(id), deletePlanResponseSchema, { method: "DELETE", signal });
+      },
+    },
+
+    account: {
+      /** Deletes the signed-in account and everything saved in it. */
+      remove(signal?: AbortSignal): Promise<DeleteAccountResponse> {
+        return request("/account", deleteAccountResponseSchema, { method: "DELETE", signal });
+      },
     },
   };
 }
+
+const planPath = (id: string) => `/plans/${encodeURIComponent(id)}`;
 
 export type ApiClient = ReturnType<typeof createApiClient>;

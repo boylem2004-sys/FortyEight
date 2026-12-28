@@ -179,6 +179,28 @@ export function formatEventTime(instant: string, timeZone: string): string {
   }).format(new Date(instant));
 }
 
+/** "7:30 PM" for an instant, shown in a time zone. */
+export function formatClock(instant: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(instant));
+}
+
+/**
+ * True for things that run over several days, like a festival. A show that
+ * ends at 1 AM is still one evening.
+ */
+export function isMultiDay(
+  item: { startsAt: string | null; endsAt?: string | null; allDay?: boolean },
+  timeZone: string,
+): boolean {
+  if (item.startsAt === null || !item.endsAt) return false;
+  if (localDateOf(item.endsAt, timeZone) <= localDateOf(item.startsAt, timeZone)) return false;
+  return item.allDay === true || Date.parse(item.endsAt) - Date.parse(item.startsAt) >= MS_PER_DAY;
+}
+
 /**
  * When something happens, for a card. Knows about events with no start time
  * and ones that run for several days.
@@ -189,7 +211,10 @@ export function formatEventWhen(
 ): string {
   if (item.startsAt === null) return "Any day. Check hours before you go.";
   const start = localDateOf(item.startsAt, timeZone);
-  if (item.endsAt) return formatDateRange({ start, end: localDateOf(item.endsAt, timeZone) });
+  if (item.endsAt && isMultiDay(item, timeZone)) {
+    return formatDateRange({ start, end: localDateOf(item.endsAt, timeZone) });
+  }
   if (item.allDay) return `${formatDayLabel(start)}. Check the time.`;
-  return formatEventTime(item.startsAt, timeZone);
+  const from = formatEventTime(item.startsAt, timeZone);
+  return item.endsAt ? `${from} to ${formatClock(item.endsAt, timeZone)}` : from;
 }

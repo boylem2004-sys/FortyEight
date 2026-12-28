@@ -5,8 +5,8 @@ const STEPS = [
     body: "This weekend, or any dates in the next two weeks.",
   },
   {
-    title: "Get a short list",
-    body: "5 to 10 picks for your group, best first. Share it in the chat.",
+    title: "Build your weekend",
+    body: "See everything that fits, add what you like to a timeline, and share it.",
   },
 ] as const;
 

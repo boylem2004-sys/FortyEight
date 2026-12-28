@@ -2,23 +2,28 @@
 
 Where the project stands. What is left is in `TODO.md`. Claude keeps this current (see `CLAUDE.md`), so a new session can start from here. Never put secret values in this file.
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Pick up here
 
-Handoff from 2026-12-27, evening.
+**Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs.
 
-**Just finished:** pull requests 12 and 13 are merged, and the live site runs them. Added: a hand-made big-event list, concert times and prices read from ticket pages without an AI key, better sorting of Grid events, and a "Museums and tours" choice.
+**Next steps:**
 
-**Half done:** the saved events are from a pull at 1:33 PM Eastern, before pull request 13. Until the next pull, LumiNature and other Grid events stay hidden. The four newest ticket sites have not been read from Vercel yet.
+1. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
+2. (Claude) Start Phase 3, groups and voting.
 
-**Next step (Michael):** run `events-tuesday` by hand in Vercel. If not, it runs by itself on Tuesday, December 29 at noon Eastern.
+**Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
-**Then (Claude):** check the "Event refresh" line in the Vercel logs (kept about an hour), the `weekend_events` table, and a new live plan. In a trial, 46 of 97 concerts had a time, 16 had a price, and 40 of 52 Grid events could show. The table had 38, 14, and 15 before.
+**Known data gaps:**
+
+- 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times, so the timeline assumes them. Grid events do, and we keep them from the first refresh after December 28.
+- Movies, comedy, and theater have no event source. Those picks are only places from our own list.
+- Three concerts have no map spot (two at The Grape, one at Midtown Social), so the distance limit can't check them.
+- WXPN lists the January 9 show at The Grape at 8 AM, probably a typo for 8 PM.
 
 **Open questions for Michael:**
 
-- Are the first users friends or strangers? It decides how much of section 3 in `TODO.md` can wait.
 - Who checks the web search finds each week? Should the GitHub repo stay public?
 
 **Good to know:**
@@ -26,12 +31,14 @@ Handoff from 2026-12-27, evening.
 - After a merge, wait about 2 minutes before running a pull. One run used the old code. `/api/v1/health` shows the live commit.
 - Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
 - Two date tests fail against `next dev` because of its "Dev Tools" button. Use a production build (`E2E_USE_BUILD=1`).
-- Old plans never update. Make a new plan to test.
+- Old plans never update. Make a new plan to test. Signed out, a plan stays on the device. Signed in, it is saved to the account.
+- Previews and the live site share one Supabase, so accounts made on a preview are real.
+- A forgotten password can only be fixed by hand in Supabase until Phase 4.
 - Nothing can cost money until `ANTHROPIC_API_KEY` is added. Set a spend limit first.
 
 ## Now
 
-**Phase 1, real suggestions near Philadelphia, is in progress.** The live site uses real places and real events.
+**Phases 0 and 1 are done. Phase 2 (accounts and the weekend timeline) is built and live. Phase 3 (groups and voting) is next.** The live site uses real places and real events near Philadelphia.
 
 Built: one shared event list that everyone's plan is picked from. It refreshes Tuesday at noon and Friday at 8 AM Eastern (`apps/web/vercel.json`), covering today through the end of the following weekend (about two weekends).
 
@@ -66,14 +73,18 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 ## Working today
 
 - Live site and previews, connected to Supabase.
-- Sign-up by emailed link, tested on the live site on 2026-12-27. Open the link in the same browser you signed up in.
 - Supabase matches `supabase/migrations`. The `weekend_events` table holds the event list. The unused October design (friends, reviews, posts) is archived there in the `legacy_oct` schemas.
 - Allowed sign-in addresses are in Supabase under Authentication, URL Configuration. A new domain or branch preview must be added there.
 
 ## Decisions
 
+- Show every option that fits, best first. The timeline starts empty, and only the person adds to it.
+- Assumed hours and lengths live in one table in `packages/core/src/timeline.ts`, until Phase 4 brings real hours.
 - One shared event list, not a search per person. Cheaper, faster, and we can check it before people see it.
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
 - Simple UI over the long scroll landing page. The old one is in git history before pull request 8.
-- Google and Apple sign-in and saved items come after real suggestions work.
+- The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).
+- Email and password accounts, with no Google sign-in for now. Confirmation emails and "forgot password" wait for the domain in Phase 4.
+- No group chat and no raffles.
+- The goal is monthly recurring revenue: a small free tier, then about $1 per user per month.

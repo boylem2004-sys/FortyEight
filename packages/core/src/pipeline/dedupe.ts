@@ -69,21 +69,6 @@ export function isDuplicate(a: Suggestion, b: Suggestion, timezone: string): boo
 }
 
 /**
- * Keeps one showing of something that repeats over several days, such as a
- * light show that is on every night. The first one listed wins.
- */
-export function dropRepeatShowings(items: Suggestion[]): Suggestion[] {
-  const seen = new Set<string>();
-  return items.filter((item) => {
-    if (item.startsAt === null) return true;
-    const key = `${item.title.toLowerCase()}|${normalizeVenue(item.venueName)}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-/**
  * Removes the same event listed by more than one source (same venue, same
  * local day, similar title). Keeps the best copy: verified, priced, then by
  * source priority. Order of first appearance is kept.

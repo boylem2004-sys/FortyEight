@@ -36,9 +36,17 @@ test.describe("API v1", () => {
     expect((await res.json()).error.code).toBe("invalid_date_range");
   });
 
-  test("preferences needs Supabase or a signed-in user", async ({ request }) => {
-    const res = await request.get("/api/v1/preferences");
-    expect([401, 503]).toContain(res.status());
+  test("account data needs Supabase and a signed-in user", async ({ request }) => {
+    const plan = "/api/v1/plans/00000000-0000-4000-8000-000000000001";
+    const responses = await Promise.all([
+      request.get("/api/v1/preferences"),
+      request.get("/api/v1/plans"),
+      request.get(plan),
+      request.put(plan, { data: {} }),
+      request.delete(plan),
+      request.delete("/api/v1/account"),
+    ]);
+    for (const res of responses) expect([401, 503]).toContain(res.status());
   });
 
   test("the event refresh job turns away anyone without the secret", async ({ request }) => {

@@ -4,28 +4,34 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 interface AccountState {
-  /** Email we sent a sign-in link to. Set until the person signs in. */
-  pendingEmail: string | null;
+  /** Account the answers and plans on this device belong to. null = made while signed out. */
+  ownerId: string | null;
   /** True once the person said "not now" to saving their answers. */
   nudgeDismissed: boolean;
-  setPendingEmail: (email: string | null) => void;
+  setOwner: (ownerId: string) => void;
   dismissNudge: () => void;
+  reset: () => void;
 }
 
-/** Small account flags kept on this device, so we do not nag people twice. */
+/** Small account facts kept on this device. The sign-in itself lives in a cookie. */
 export const useAccountStore = create<AccountState>()(
   persist(
     (set) => ({
-      pendingEmail: null,
+      ownerId: null,
       nudgeDismissed: false,
-      setPendingEmail: (pendingEmail) => set({ pendingEmail }),
+      setOwner: (ownerId) => set({ ownerId }),
       dismissNudge: () => set({ nudgeDismissed: true }),
+      reset: () => set({ ownerId: null, nudgeDismissed: false }),
     }),
     {
       name: "fortyeight:account",
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ pendingEmail: s.pendingEmail, nudgeDismissed: s.nudgeDismissed }),
+      partialize: (s) => ({ ownerId: s.ownerId, nudgeDismissed: s.nudgeDismissed }),
+      migrate: (stored) => ({
+        ownerId: null,
+        nudgeDismissed: (stored as { nudgeDismissed?: boolean }).nudgeDismissed ?? false,
+      }),
     },
   ),
 );

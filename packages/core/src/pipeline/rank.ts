@@ -28,17 +28,22 @@ export interface RankerInput {
 }
 
 /**
- * Picks and explains the best candidates. Phase 1 adds a Claude ranker that
+ * Picks and explains the best candidates. Phase 5 adds a Claude ranker that
  * implements this same interface.
  */
 export interface Ranker {
   rank(input: RankerInput): Promise<Ranking[]>;
 }
 
-/** How many candidates we hand to the ranker (keeps AI prompts small). */
+/** How many candidates the Claude ranker will read (Phase 5). Keeps its prompts small. */
 export const MAX_RANKING_CANDIDATES = 40;
+/** Fewer than this and we look for more with web research. */
 export const MIN_PLAN_ITEMS = 5;
-export const MAX_PLAN_ITEMS = 10;
+/**
+ * People see everything that fits, best first. This only stops a runaway feed
+ * from making a plan too big to send and save.
+ */
+export const MAX_PLAN_ITEMS = 500;
 
 /* ------------------------------------------------------------------ */
 /* Guardrail: the ranker may only return ids it was given.            */
@@ -147,9 +152,9 @@ export const heuristicRanker: Ranker = {
     const out: Ranking[] = [];
     while (left.length > 0 && out.length < limit) {
       // Each repeat of a category counts a little less, so a big concert
-      // calendar can't fill the whole plan when the group likes other things too.
+      // calendar can't fill the top of the list when the group likes other things too.
       const value = (c: (typeof left)[number]) =>
-        clampScore(c.score - REPEAT_PENALTY * (picked.get(c.item.category) ?? 0));
+        c.score - REPEAT_PENALTY * (picked.get(c.item.category) ?? 0);
       let best = 0;
       left.forEach((c, i) => {
         if (value(c) > value(left[best]!)) best = i;

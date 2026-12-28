@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { localDateOf, zonedTimeToUtc } from "../dates";
+import { isMultiDay, localDateOf, zonedTimeToUtc } from "../dates";
 import type { Category } from "../schemas/enums";
 import { suggestionId, type Suggestion } from "../schemas/suggestion";
 import { plainText } from "../text";
@@ -197,6 +197,8 @@ export function parseShowTime(description: string | null | undefined): string | 
   return hour24 < 6 ? null : `${String(hour24).padStart(2, "0")}:${match[2]}`;
 }
 
+const SHORTEST_EVENT_MS = 15 * 60 * 1000;
+
 /** null when the event is called off, or is somewhere we don't cover. */
 export function normalizeCalendarEvent(
   raw: unknown,
@@ -224,10 +226,11 @@ export function normalizeCalendarEvent(
   const dateOnly = event.all_day === true;
   const dayStart = localTimeToUtc(event.start_date, timezone);
   const endsAt = event.end_date ? localTimeToUtc(event.end_date, timezone) : null;
-  const runsForDays =
-    endsAt !== null &&
-    localDateOf(endsAt, timezone) > localDateOf(dayStart, timezone) &&
-    (dateOnly || Date.parse(endsAt) - Date.parse(dayStart) >= 24 * 60 * 60 * 1000);
+  const runsForDays = isMultiDay({ startsAt: dayStart, endsAt, allDay: dateOnly }, timezone);
+  // "All day" events end at 11:59 PM in the feed, which means nothing. Neither
+  // does an end that is the same as the start.
+  const hasRealEnd =
+    endsAt !== null && !dateOnly && Date.parse(endsAt) - Date.parse(dayStart) >= SHORTEST_EVENT_MS;
   const showTime = dateOnly && !runsForDays ? parseShowTime(event.description) : null;
   const startsAt = showTime
     ? zonedTimeToUtc(localDateOf(dayStart, timezone), showTime, timezone)
@@ -245,7 +248,7 @@ export function normalizeCalendarEvent(
     title,
     category,
     startsAt,
-    endsAt: runsForDays ? endsAt : null,
+    endsAt: runsForDays || hasRealEnd ? endsAt : null,
     allDay: dateOnly && showTime === null,
     venueName,
     lat: spot?.lat ?? null,

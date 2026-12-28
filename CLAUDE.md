@@ -26,7 +26,7 @@ This repo is public. Never put secret values, email addresses, or private detail
 - All API routes live under `/api/v1`. Do not break existing contracts; add `v2` instead.
 - Auth works by cookie (web) or `Authorization: Bearer <supabase_jwt>` (mobile). Use `getAuthContext(request)` from `apps/web/lib/server/auth.ts`. It returns a client that acts as the user, so RLS applies.
 - Every new table gets RLS policies in the same migration. Billing and usage tables are read-only for users.
-- Keep provider calls behind the `Provider` interface (`packages/core/src/providers/types.ts`). Always go through the cache (once it exists in Phase 1).
+- Keep provider calls behind the `Provider` interface (`packages/core/src/providers/types.ts`). Always go through the cache (once it exists).
 - AI ranking may only return IDs from the candidate list it was given. `applyRanking` enforces this; do not bypass it.
 - Write a Vitest test for any new function in `packages/core`.
 - Prefer small PRs, one feature per branch.
@@ -49,7 +49,7 @@ The full workflow is in `README.md` under "Working together".
 | `packages/db`         | Generated Supabase types (`database.types.ts`, do not hand-edit) + query helpers.                                                         |
 | `packages/config`     | Shared tsconfig, ESLint, Prettier, and the Tailwind theme (`tailwind/theme.css`).                                                         |
 | `apps/web`            | Next.js 16 App Router. UI plus `/api/v1` route handlers.                                                                                  |
-| `apps/mobile`         | Placeholder for the Expo app (Phase 3).                                                                                                   |
+| `apps/mobile`         | Placeholder for the Expo app (Phase 6).                                                                                                   |
 | `supabase/`           | CLI config and SQL migrations.                                                                                                            |
 
 ## Commands

@@ -1,4 +1,4 @@
-# FortyEight mobile (planned, Phase 3)
+# FortyEight mobile (planned, Phase 6)
 
 No code here yet. This folder holds the plan so the web build keeps the iOS move cheap.
 
@@ -10,7 +10,7 @@ No code here yet. This folder holds the plan so the web build keeps the iOS move
   use NativeWind v4 and generate a JS preset from that file.
 - **TanStack Query** and **Zustand**, same as web
 - **react-hook-form** + zod resolver, same as web
-- **Supabase JS** for auth (email magic link, Google, Sign in with Apple)
+- **Supabase JS** for auth (email and password, Sign in with Apple)
 - PostHog and Sentry React Native SDKs
 
 ## What it reuses
@@ -33,7 +33,7 @@ The app checks the `entitlements` table, never Stripe directly. In the US the ap
 Stripe web checkout. Elsewhere, Apple In-App Purchase (likely via RevenueCat) becomes a second writer
 to the same table. See PRD section 10.
 
-## Getting started (when Phase 3 begins)
+## Getting started (when Phase 6 begins)
 
 ```bash
 pnpm dlx create-expo-app@latest apps/mobile --template default

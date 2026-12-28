@@ -29,26 +29,38 @@ export const INITIAL_DRAFT: PreferencesDraft = {
 
 interface OnboardingState {
   draft: PreferencesDraft;
+  /** True when answers changed here and are not in the person's account yet. */
+  unsaved: boolean;
   update: (patch: Partial<PreferencesDraft>) => void;
+  /** Puts in answers that came from the account. */
+  load: (draft: PreferencesDraft) => void;
+  markSaved: () => void;
   reset: () => void;
 }
 
 /**
  * Onboarding wizard state, saved on this device so anonymous users keep their
- * answers. Signed-in users also sync to /api/v1/preferences (Phase 1).
+ * answers. When signed in, `syncAccount` keeps them in the account too.
  */
 export const useOnboardingStore = create<OnboardingState>()(
   persist(
     (set) => ({
       draft: INITIAL_DRAFT,
-      update: (patch) => set((s) => ({ draft: { ...s.draft, ...patch } })),
-      reset: () => set({ draft: INITIAL_DRAFT }),
+      unsaved: false,
+      update: (patch) => set((s) => ({ draft: { ...s.draft, ...patch }, unsaved: true })),
+      load: ({ interests, interestsFreeform, eventTypes, groupSize, budget }) =>
+        set({
+          draft: { interests, interestsFreeform, eventTypes, groupSize, budget },
+          unsaved: false,
+        }),
+      markSaved: () => set({ unsaved: false }),
+      reset: () => set({ draft: INITIAL_DRAFT, unsaved: false }),
     }),
     {
       name: "fortyeight:onboarding",
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ draft: s.draft }),
+      partialize: (s) => ({ draft: s.draft, unsaved: s.unsaved }),
     },
   ),
 );

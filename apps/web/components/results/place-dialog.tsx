@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CATEGORY_LABELS,
   defaultPlacement,
   entryFromPlacement,
   farApart,
@@ -23,7 +24,10 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ChipRadioGroup } from "@/components/onboarding/chip-group";
 import { Button } from "@/components/ui/button";
+import { IconTile } from "@/components/ui/icon-tile";
 import { Label } from "@/components/ui/label";
+import { RangeSlider } from "@/components/ui/range-slider";
+import { CATEGORY_LOOKS } from "@/lib/activity-icons";
 
 interface Props {
   plan: Plan;
@@ -62,10 +66,13 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
+  const look = CATEGORY_LOOKS[item.category];
   const window = windows[index];
   if (!window) return null;
   const total = windowMinutes(window);
   const entry = entryFromPlacement(item.id, window, placement);
+  const startText = formatClock(entry.startsAt, timezone);
+  const endText = formatClock(entry.endsAt, timezone);
   const set = (edge: "start" | "end", minutes: number) =>
     setSpot({ index, placement: movePlacement(placement, edge, minutes, total) });
 
@@ -92,9 +99,17 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
         }}
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="place-title" className="text-2xl leading-tight font-bold normal-case">
-            {item.title}
-          </h2>
+          <div className="flex min-w-0 items-start gap-3">
+            <IconTile icon={look.icon} className={`size-12 ${look.tone}`} />
+            <div className="min-w-0">
+              <h2 id="place-title" className="text-2xl leading-tight font-bold normal-case">
+                {item.title}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {[CATEGORY_LABELS[item.category], item.venueName].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+          </div>
           <Button
             type="button"
             variant="secondary"
@@ -123,23 +138,28 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
 
         <div className="flex flex-col gap-4">
           {windows.length === 1 && <p className="font-semibold">{formatDayLabel(window.date)}</p>}
-          <TimeSlider
-            id="place-start"
-            label="Get there"
-            value={placement.start}
-            text={formatClock(entry.startsAt, timezone)}
-            total={total}
-            onChange={(m) => set("start", m)}
+          <div className="grid grid-cols-2 gap-3">
+            <TimeReadout htmlFor="place-start" label="Get there" text={startText} />
+            <TimeReadout htmlFor="place-end" label="Leave" text={endText} />
+          </div>
+          <RangeSlider
+            // Rounded up so an odd ending is reachable. `movePlacement` holds it to the real end.
+            max={Math.ceil(total / TIMELINE_STEP) * TIMELINE_STEP}
+            step={TIMELINE_STEP}
+            start={{
+              id: "place-start",
+              value: placement.start,
+              "aria-valuetext": startText,
+              onChange: (e) => set("start", Number(e.target.value)),
+            }}
+            end={{
+              id: "place-end",
+              value: placement.end,
+              "aria-valuetext": endText,
+              onChange: (e) => set("end", Number(e.target.value)),
+            }}
           />
-          <TimeSlider
-            id="place-end"
-            label="Leave"
-            value={placement.end}
-            text={formatClock(entry.endsAt, timezone)}
-            total={total}
-            onChange={(m) => set("end", m)}
-          />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="flex -mt-3 justify-between text-xs text-muted-foreground">
             <span>
               {item.startsAt === null ? "Opens" : "Starts"} {formatClock(window.startsAt, timezone)}
             </span>
@@ -187,37 +207,15 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
   );
 }
 
-interface SliderProps {
-  id: string;
-  label: string;
-  value: number;
-  /** The time it stands for, shown and read aloud. */
-  text: string;
-  total: number;
-  onChange: (minutes: number) => void;
-}
-
-function TimeSlider({ id, label, value, text, total, onChange }: SliderProps) {
+function TimeReadout({ htmlFor, label, text }: { htmlFor: string; label: string; text: string }) {
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-baseline justify-between">
-        <Label htmlFor={id}>{label}</Label>
-        <output htmlFor={id} className="text-lg font-semibold tabular-nums">
-          {text}
-        </output>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={0}
-        // Rounded up so an odd ending is reachable. `movePlacement` holds it to the real end.
-        max={Math.ceil(total / TIMELINE_STEP) * TIMELINE_STEP}
-        step={TIMELINE_STEP}
-        value={value}
-        aria-valuetext={text}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-11 w-full cursor-pointer touch-pan-y accent-primary"
-      />
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-white/60 px-4 py-3">
+      <Label htmlFor={htmlFor} className="text-muted-foreground">
+        {label}
+      </Label>
+      <output htmlFor={htmlFor} className="text-2xl leading-none font-bold tabular-nums">
+        {text}
+      </output>
     </div>
   );
 }

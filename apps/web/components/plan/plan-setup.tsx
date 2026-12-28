@@ -3,12 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BUDGET_PRESETS,
+  budgetLabel,
   budgetFromPreset,
   dateRangeProblem,
   dateRangeSchema,
   DEFAULT_BUDGET_PRESET_ID,
   firstIncompleteStep,
   formatCents,
+  formatDateRange,
   GROUP_SIZE_MAX,
   GROUP_SIZE_MIN,
   groupBudgetStepSchema,
@@ -31,6 +33,7 @@ import { ChipRadioGroup } from "@/components/onboarding/chip-group";
 import { FieldError } from "@/components/onboarding/field-error";
 import { StepShell } from "@/components/onboarding/step-shell";
 import { StepSkeleton } from "@/components/onboarding/step-skeleton";
+import { WeekendSummary } from "@/components/onboarding/weekend-summary";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -115,6 +118,7 @@ function PlanSetupForm() {
     defaultValues: { groupSize: draft.groupSize, budget: draft.budget },
   });
   const groupSize = useWatch({ control, name: "groupSize" });
+  const budget = useWatch({ control, name: "budget" });
   const sizeError = formState.errors.groupSize?.message;
   const budgetError =
     formState.errors.budget?.message ?? formState.errors.budget?.maxCents?.message;
@@ -141,6 +145,20 @@ function PlanSetupForm() {
         void submitForm(e);
       }}
       submitLabel="Plan my weekend"
+      aside={
+        <WeekendSummary
+          eventTypes={draft.eventTypes}
+          group={Number.isFinite(groupSize) ? String(groupSize) : undefined}
+          when={
+            mode === "weekend"
+              ? formatDateRange(weekend)
+              : dateError
+                ? undefined
+                : formatDateRange(custom)
+          }
+          budget={budgetLabel(budget)}
+        />
+      }
     >
       <Controller
         control={control}
@@ -214,6 +232,7 @@ function PlanSetupForm() {
           <div className="flex flex-col gap-3">
             <ChipRadioGroup
               legend="Budget per person, for the whole weekend"
+              fill
               options={BUDGET_OPTIONS}
               value={presetForBudget(field.value)?.id ?? DEFAULT_BUDGET_PRESET_ID}
               onChange={(id) => field.onChange(budgetFromPreset(id))}

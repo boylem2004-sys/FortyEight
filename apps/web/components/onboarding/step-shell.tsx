@@ -14,6 +14,10 @@ interface StepShellProps {
   description?: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
   submitLabel?: string;
+  /** Sits under the title on wide screens. */
+  aside?: ReactNode;
+  /** A few words beside the button, like "3 picked". */
+  note?: string;
   children: ReactNode;
 }
 
@@ -24,6 +28,8 @@ export function StepShell({
   description,
   onSubmit,
   submitLabel = "Next",
+  aside,
+  note,
   children,
 }: StepShellProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -37,7 +43,11 @@ export function StepShell({
   }, [step]);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex animate-rise-in flex-col gap-8 sm:pt-4">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="flex animate-rise-in flex-col gap-6 sm:gap-8 sm:pt-4"
+    >
       <div
         role="progressbar"
         aria-label={`Step ${index + 1} of ${total}`}
@@ -49,7 +59,7 @@ export function StepShell({
         {ONBOARDING_STEPS.map((s, i) => (
           <span
             key={s}
-            className={cn("h-1 flex-1 rounded-full", i <= index ? "bg-primary" : "bg-muted")}
+            className={cn("h-1.5 flex-1 rounded-full", i <= index ? "bg-primary" : "bg-muted")}
           />
         ))}
         <span aria-hidden className="ml-2 text-xs text-muted-foreground tabular-nums">
@@ -58,7 +68,7 @@ export function StepShell({
       </div>
 
       {/* On wide screens the question sits beside its answers. */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-12">
         <div className="flex flex-col gap-2">
           <h1
             ref={headingRef}
@@ -68,26 +78,31 @@ export function StepShell({
             {title}
           </h1>
           {description && <p className="text-lg text-muted-foreground">{description}</p>}
+          {aside}
         </div>
 
-        <div className="flex flex-col gap-8 glass rounded-card p-5 sm:p-8">{children}</div>
-      </div>
-
-      <div className="sticky bottom-0 -mx-gutter mt-2 flex items-center justify-between gap-3 px-gutter py-4 sm:static sm:mx-0 sm:px-0">
-        {prev ? (
-          <Button asChild variant="secondary">
-            <Link href={hrefForStep(prev)}>
-              <ArrowLeft aria-hidden />
-              Back
-            </Link>
-          </Button>
-        ) : (
-          <span />
-        )}
-        <Button type="submit" size="lg">
-          {submitLabel}
-          <ArrowRight aria-hidden />
-        </Button>
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex flex-col gap-8 glass rounded-card p-4 sm:p-8">{children}</div>
+          {/* On phones the buttons stay in reach at the bottom of the screen. */}
+          <div className="z-10 flex items-center justify-between gap-3 max-sm:sticky max-sm:bottom-3 max-sm:glass max-sm:rounded-full max-sm:p-2 max-sm:glass-blur">
+            {prev ? (
+              <Button asChild variant="secondary">
+                <Link href={hrefForStep(prev)}>
+                  <ArrowLeft aria-hidden />
+                  Back
+                </Link>
+              </Button>
+            ) : (
+              <span role="status" className="pl-3 text-sm font-semibold">
+                {note}
+              </span>
+            )}
+            <Button type="submit" size="lg" className="max-sm:h-11">
+              {submitLabel}
+              <ArrowRight aria-hidden />
+            </Button>
+          </div>
+        </div>
       </div>
     </form>
   );

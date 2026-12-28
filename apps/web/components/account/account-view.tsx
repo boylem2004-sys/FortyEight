@@ -8,7 +8,13 @@ import {
   type PlanSummary,
 } from "@fortyeight/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Trash2 } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronRight,
+  MonitorSmartphone,
+  SlidersHorizontal,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -16,6 +22,8 @@ import { FieldError } from "@/components/onboarding/field-error";
 import { StepSkeleton } from "@/components/onboarding/step-skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty } from "@/components/ui/empty";
+import { IconTile } from "@/components/ui/icon-tile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { clearDevice, signOut } from "@/lib/account";
 import { api } from "@/lib/api";
@@ -32,7 +40,7 @@ export function AccountView() {
   if (!hydrated || account.status === "loading") return <StepSkeleton />;
   if (account.status === "signed-in") {
     return (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <header className="flex flex-col gap-1 lg:col-span-2">
           <h1 className="text-4xl leading-none font-extrabold">
             {account.name ? `Hi, ${account.name}` : "Your account"}
@@ -47,6 +55,19 @@ export function AccountView() {
   }
   return <SignedOut />;
 }
+
+const PERKS = [
+  {
+    icon: MonitorSmartphone,
+    title: "Open it anywhere",
+    body: "Start on your phone, finish on a computer.",
+  },
+  {
+    icon: SlidersHorizontal,
+    title: "Skip the questions",
+    body: "We remember what your group likes to do.",
+  },
+] as const;
 
 function SignedOut() {
   const [mode, setMode] = useState<AuthMode>("sign-in");
@@ -65,6 +86,17 @@ function SignedOut() {
           <AuthForm mode={mode} onModeChange={setMode} />
         </CardContent>
       </Card>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {PERKS.map(({ icon, title, body }) => (
+          <li key={title} className="flex gap-3 glass rounded-2xl p-4 text-sm">
+            <IconTile icon={icon} className="bg-secondary text-secondary-foreground" />
+            <div>
+              <p className="font-bold">{title}</p>
+              <p className="text-muted-foreground">{body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -96,12 +128,15 @@ function SavedPlans({ userId }: { userId: string }) {
           </div>
         )}
         {plans?.length === 0 && (
-          <div className="flex flex-col items-start gap-3">
-            <p className="text-muted-foreground">No plans yet.</p>
+          <Empty
+            icon={CalendarDays}
+            title="No plans yet."
+            description="Make one and it shows up here."
+          >
             <Button asChild>
               <Link href="/plan">Plan my weekend</Link>
             </Button>
-          </div>
+          </Empty>
         )}
         {plans && plans.length > 0 && (
           <ul className="flex flex-col divide-y divide-border">

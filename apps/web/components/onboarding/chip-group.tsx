@@ -1,16 +1,20 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, type LucideIcon } from "lucide-react";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 interface Option<T extends string | number> {
   value: T;
   label: string;
+  icon?: LucideIcon;
 }
 
 const chipClass =
   "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-input bg-white/50 px-4 py-2.5 text-sm font-semibold transition-[background-color,color,border-color,scale,translate,box-shadow] duration-200 select-none hover:bg-white hover:shadow-[0_10px_20px_-14px_var(--foreground)] active:scale-95 motion-safe:hover:-translate-y-0.5 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/60";
+
+const tileClass =
+  "group/tile relative flex min-h-15 cursor-pointer items-center gap-2.5 rounded-2xl border border-input/50 bg-white/50 p-2.5 text-sm leading-tight font-semibold transition-[background-color,color,border-color,scale,translate,box-shadow] duration-200 select-none last:odd:col-span-2 hover:bg-white hover:shadow-[0_10px_20px_-14px_var(--foreground)] active:scale-[0.97] motion-safe:hover:-translate-y-0.5 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/60 sm:min-h-28 sm:flex-col sm:items-start sm:justify-between sm:p-4 sm:text-base";
 
 interface ChipCheckboxGroupProps<T extends string> {
   legend: string;
@@ -22,7 +26,7 @@ interface ChipCheckboxGroupProps<T extends string> {
   invalid?: boolean;
 }
 
-/** Multi-select chips. Real checkboxes underneath, so keyboard and screen readers just work. */
+/** Multi-select tiles with icons. Real checkboxes underneath, so keyboard and screen readers just work. */
 export function ChipCheckboxGroup<T extends string>({
   legend,
   hideLegend,
@@ -41,11 +45,12 @@ export function ChipCheckboxGroup<T extends string>({
       <legend className={cn("mb-3 text-sm font-semibold", hideLegend && "sr-only")}>
         {legend}
       </legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         {options.map((o) => {
           const checked = value.includes(o.value);
+          const Icon = o.icon;
           return (
-            <label key={o.value} className={chipClass}>
+            <label key={o.value} className={tileClass}>
               <input
                 type="checkbox"
                 name={name}
@@ -53,8 +58,21 @@ export function ChipCheckboxGroup<T extends string>({
                 checked={checked}
                 onChange={(e) => toggle(o.value, e.target.checked)}
               />
-              {checked && <Check aria-hidden className="size-4" />}
-              {o.label}
+              {Icon && (
+                <span
+                  aria-hidden
+                  className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-foreground transition-colors group-has-checked/tile:bg-white/20 group-has-checked/tile:text-primary-foreground sm:size-10"
+                >
+                  <Icon className="size-5" />
+                </span>
+              )}
+              <span className="max-sm:pr-4">{o.label}</span>
+              {checked && (
+                <Check
+                  aria-hidden
+                  className="absolute top-2 right-2 size-4 sm:top-4 sm:right-4 sm:size-5"
+                />
+              )}
             </label>
           );
         })}
@@ -69,6 +87,8 @@ interface ChipRadioGroupProps<T extends string | number> {
   options: readonly Option<T>[];
   value: T | null;
   onChange: (next: T) => void;
+  /** Stretch the chips so each row fills the width. */
+  fill?: boolean;
 }
 
 /** Single-select chips backed by native radio buttons (arrow keys move between them). */
@@ -78,6 +98,7 @@ export function ChipRadioGroup<T extends string | number>({
   options,
   value,
   onChange,
+  fill,
 }: ChipRadioGroupProps<T>) {
   const name = useId();
   return (
@@ -87,7 +108,10 @@ export function ChipRadioGroup<T extends string | number>({
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={String(o.value)} className={chipClass}>
+          <label
+            key={String(o.value)}
+            className={cn(chipClass, fill && "flex-1 justify-center whitespace-nowrap")}
+          >
             <input
               type="radio"
               name={name}

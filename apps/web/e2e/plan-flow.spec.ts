@@ -153,3 +153,11 @@ test("the plan page sends new users to onboarding", async ({ page }) => {
   await page.getByRole("link", { name: "Get started" }).click();
   await expect(page).toHaveURL(/\/onboarding\/activities$/);
 });
+
+test("a tile on the home page starts the questions with it picked", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Comedy shows" }).click();
+  await expect(page).toHaveURL(/\/onboarding\/activities$/);
+  await expect(page.getByRole("checkbox", { name: "Comedy shows" })).toBeChecked();
+  await expect(page.getByText("1 picked")).toBeVisible();
+});

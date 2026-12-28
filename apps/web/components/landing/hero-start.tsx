@@ -9,13 +9,19 @@ import { hrefForStep } from "@/lib/onboarding";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 
 /** Starts the questions. People who already answered skip ahead to the last screen. */
-export function HeroStart({ className }: { className?: string }) {
+export function HeroStart({
+  className,
+  label = "Find my weekend",
+}: {
+  className?: string;
+  label?: string;
+}) {
   const hydrated = useHydrated();
   const step = useOnboardingStore((s) => firstIncompleteStep(s.draft));
   return (
     <Button asChild size="lg" className={className}>
       <Link href={hrefForStep(hydrated ? (step ?? "group") : "activities")}>
-        Find my weekend
+        {label}
         <ArrowRight aria-hidden />
       </Link>
     </Button>

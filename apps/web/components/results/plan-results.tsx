@@ -14,10 +14,21 @@ import {
   type Plan,
   type ResultFilters,
 } from "@fortyeight/core";
-import { CalendarDays, FlaskConical, Info, Pencil, SlidersHorizontal } from "lucide-react";
+import {
+  CalendarDays,
+  FlaskConical,
+  Info,
+  Pencil,
+  SearchX,
+  SlidersHorizontal,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Empty } from "@/components/ui/empty";
 import { usePlansStore } from "@/lib/stores/plans-store";
 import { PlaceDialog } from "./place-dialog";
 import { ResultsFilters } from "./results-filters";
@@ -50,6 +61,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
       blocks.map((b) => [b.item.id, formatStop(b.entry, date, timezone)] as const),
     ),
   );
+  const activeFilters = Object.values(filters).filter((v) => v !== null).length;
   const typedLabel = preferences.location.label;
 
   return (
@@ -59,11 +71,13 @@ export function PlanResults({ plan }: { plan: Plan }) {
           <h1 className="text-4xl leading-none font-extrabold text-balance sm:text-5xl 2xl:text-6xl">
             Your weekend near {plan.location.label}
           </h1>
-          <p className="text-muted-foreground">
-            {formatDateRange(dateRange)} ·{" "}
-            {preferences.groupSize === 1 ? "Just you" : `${preferences.groupSize} people`} ·{" "}
-            {budgetLabel(preferences.budget)} per person
-          </p>
+          <ul className="mt-1 flex flex-wrap gap-2 text-sm font-semibold">
+            <Fact icon={CalendarDays}>{formatDateRange(dateRange)}</Fact>
+            <Fact icon={Users}>
+              {preferences.groupSize === 1 ? "Just you" : `${preferences.groupSize} people`}
+            </Fact>
+            <Fact icon={Wallet}>{budgetLabel(preferences.budget)} per person</Fact>
+          </ul>
         </header>
         <div className="flex flex-wrap items-center gap-2">
           {plan.timeline.length > 0 && <SharePlan plan={plan} />}
@@ -97,17 +111,17 @@ export function PlanResults({ plan }: { plan: Plan }) {
       )}
 
       {plan.items.length === 0 ? (
-        <div className="rounded-card border border-dashed border-border p-8 text-center">
-          <h2 className="text-lg font-semibold">Nothing fit this time</h2>
-          <p className="mt-1 text-muted-foreground">
-            Try a higher budget, other dates, or more kinds of things to do.
-          </p>
-          <Button asChild className="mt-4">
+        <Empty
+          icon={SearchX}
+          title={<h2>Nothing fit this time</h2>}
+          description="Try a higher budget, other dates, or more kinds of things to do."
+        >
+          <Button asChild>
             <Link href="/onboarding/activities">Change my answers</Link>
           </Button>
-        </div>
+        </Empty>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)] lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)] lg:items-start">
           <section
             id="timeline"
             ref={timelineRef}
@@ -133,6 +147,12 @@ export function PlanResults({ plan }: { plan: Plan }) {
               >
                 <SlidersHorizontal aria-hidden />
                 Filters
+                {activeFilters > 0 && (
+                  <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground">
+                    {activeFilters}
+                    <span className="sr-only"> on</span>
+                  </span>
+                )}
               </Button>
             </div>
             <div id="result-filters" hidden={!showFilters}>
@@ -145,23 +165,25 @@ export function PlanResults({ plan }: { plan: Plan }) {
               />
             </div>
 
-            <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-              {filtered
-                ? `Showing ${visible.length} of ${plan.items.length} options`
-                : `${plan.items.length} options, best first`}
-            </p>
+            <div className="flex min-h-8 items-center justify-between gap-3">
+              <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
+                {filtered
+                  ? `Showing ${visible.length} of ${plan.items.length} options`
+                  : `${plan.items.length} options, best first`}
+              </p>
+              {activeFilters > 0 && visible.length > 0 && (
+                <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_RESULT_FILTERS)}>
+                  Clear all
+                </Button>
+              )}
+            </div>
 
             {visible.length === 0 ? (
-              <div className="rounded-card border border-dashed border-border p-8 text-center">
-                <h2 className="text-lg font-semibold">Nothing matches these filters</h2>
-                <Button
-                  variant="outline"
-                  className="mt-4"
-                  onClick={() => setFilters(EMPTY_RESULT_FILTERS)}
-                >
+              <Empty icon={SearchX} title={<h3>Nothing matches these filters</h3>}>
+                <Button variant="outline" onClick={() => setFilters(EMPTY_RESULT_FILTERS)}>
                   Clear filters
                 </Button>
-              </div>
+              </Empty>
             ) : (
               <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
                 {visible.map((item) => (
@@ -210,5 +232,14 @@ export function PlanResults({ plan }: { plan: Plan }) {
         />
       )}
     </div>
+  );
+}
+
+function Fact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1.5">
+      <Icon aria-hidden className="size-4 text-primary" />
+      <span>{children}</span>
+    </li>
   );
 }

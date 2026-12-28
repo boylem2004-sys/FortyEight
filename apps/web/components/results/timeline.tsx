@@ -10,6 +10,7 @@ import {
   type TimelineBlock,
 } from "@fortyeight/core";
 import { Car, CalendarDays } from "lucide-react";
+import { Empty } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
 
 /** Pixels per hour. */
@@ -34,11 +35,12 @@ export function Timeline({ plan, onPick }: Props) {
 
   if (blocks.length === 0) {
     return (
-      <p className="flex gap-3 rounded-card border border-dashed border-border p-5 text-sm text-muted-foreground">
-        <CalendarDays aria-hidden className="size-5 shrink-0" />
-        Nothing here yet. Tap something you like, set when you&apos;ll go, and it lands on your
-        weekend.
-      </p>
+      <Empty
+        icon={CalendarDays}
+        title="Nothing here yet."
+        description="Tap something you like, set when you'll go, and it lands on your weekend."
+        className="lg:py-16"
+      />
     );
   }
 

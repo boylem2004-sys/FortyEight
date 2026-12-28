@@ -10,7 +10,7 @@ export function ResultsSkeleton({ label = "Loading your plan..." }: { label?: st
         {label}
       </p>
       <Skeleton className="h-10 w-4/5 sm:w-1/2" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)] lg:items-start">
         <Skeleton className="h-52 w-full rounded-card bg-panel lg:order-last lg:h-96" />
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
           {Array.from({ length: 6 }, (_, i) => (

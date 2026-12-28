@@ -8,7 +8,7 @@ Last updated: 2026-12-28
 
 **Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
 
-**Waiting on the `michael` branch, not live:** a second design pass that borrows shadcn/ui patterns and keeps the glass look. The home page has tap-to-start tiles, previews, questions, and a footer. The questions use icon tiles, result cards have icons, and one slider with two handles sets the times. Michael should check it on his phone first.
+A second design pass borrows shadcn/ui patterns and keeps the glass look. The home page has tap-to-start tiles, previews, questions, and a footer. The questions use icon tiles, result cards have icons, and one slider with two handles sets the times. Michael checked it on his phone and chose to keep all the home page tiles.
 
 **Next steps:**
 

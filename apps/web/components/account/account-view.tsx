@@ -40,7 +40,7 @@ export function AccountView() {
   if (!hydrated || account.status === "loading") return <StepSkeleton />;
   if (account.status === "signed-in") {
     return (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <header className="flex flex-col gap-1 lg:col-span-2">
           <h1 className="text-4xl leading-none font-extrabold">
             {account.name ? `Hi, ${account.name}` : "Your account"}

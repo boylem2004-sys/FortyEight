@@ -25,7 +25,7 @@ export function SignInNotice() {
 
   if (notice === "welcome") {
     return (
-      <p role="status" className="rounded-2xl bg-card p-4 text-sm">
+      <p role="status" className="glass rounded-2xl p-4 text-sm">
         <span className="font-semibold text-success">You&apos;re signed in.</span> Your answers are
         saved to your account.
       </p>

@@ -10,10 +10,10 @@ export default function LandingPage() {
       <section className="grid animate-rise-in items-center gap-6 pb-8 text-center sm:pt-10 lg:min-h-[calc(100svh-12rem)] lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:text-left">
         <WeekendCountdown className="lg:order-2" />
         <div className="flex flex-col items-center lg:items-start">
-          <h1 className="text-5xl leading-[1.05] font-semibold tracking-[-0.015em] text-balance sm:text-7xl lg:text-[80px]">
+          <h1 className="text-5xl leading-[0.95] font-extrabold text-balance sm:text-7xl lg:text-[clamp(5rem,7.5vw,9rem)]">
             <BubbleWords text="48 hours. Make them count." />
           </h1>
-          <p className="mt-4 max-w-xl text-[17px] leading-normal text-pretty text-muted-foreground sm:text-[21px]">
+          <p className="mt-4 max-w-xl text-[17px] leading-normal text-pretty text-muted-foreground sm:text-2xl">
             Things to do around Philadelphia that fit your group and your budget.
           </p>
           <HeroStart className="mt-6 max-sm:w-full" />

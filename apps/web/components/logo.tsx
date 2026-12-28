@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Monochrome mark: a white tile with "48" cut out in black, next to a plain
- * one-color wordmark. No brand color here; blue is saved for the main action.
+ * Monochrome mark: a black tile with "48" cut out, next to a plain one-color
+ * wordmark. No brand color here; green is saved for things people chose.
  */
 export function Logo({
   className,
@@ -16,8 +16,8 @@ export function Logo({
   return (
     <span
       className={cn(
-        "inline-flex items-center font-semibold text-foreground",
-        isHero ? "flex-col gap-4 text-2xl tracking-tight" : "gap-2 text-[17px] tracking-[-0.022em]",
+        "inline-flex items-center font-display font-bold text-foreground",
+        isHero ? "flex-col gap-4 text-2xl tracking-tight" : "gap-2 text-xl leading-none",
         className,
       )}
     >
@@ -44,7 +44,8 @@ export function Logo({
           strokeLinejoin="round"
         />
       </svg>
-      <span>FortyEight</span>
+      {/* The font sits high on its line, so nudge it to the middle. */}
+      <span className="pt-1">FortyEight</span>
     </span>
   );
 }

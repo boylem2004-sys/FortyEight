@@ -32,9 +32,9 @@ export function AccountView() {
   if (!hydrated || account.status === "loading") return <StepSkeleton />;
   if (account.status === "signed-in") {
     return (
-      <div className="mx-auto flex max-w-content flex-col gap-6">
-        <header className="flex flex-col gap-1">
-          <h1 className="text-4xl font-semibold tracking-tight">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <header className="flex flex-col gap-1 lg:col-span-2">
+          <h1 className="text-4xl leading-none font-extrabold">
             {account.name ? `Hi, ${account.name}` : "Your account"}
           </h1>
           <p className="[overflow-wrap:anywhere] text-muted-foreground">{account.email}</p>
@@ -53,7 +53,7 @@ function SignedOut() {
   return (
     <div className="mx-auto flex max-w-content flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight">
+        <h1 className="text-4xl leading-none font-extrabold">
           {mode === "sign-in" ? "Sign in" : "Create an account"}
         </h1>
         <p className="text-muted-foreground">

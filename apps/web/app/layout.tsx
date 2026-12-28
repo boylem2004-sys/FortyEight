@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Dosis, League_Spartan } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { Providers } from "./providers";
 import "./globals.css";
+
+const dosis = Dosis({ subsets: ["latin"], variable: "--font-dosis" });
+const leagueSpartan = League_Spartan({ subsets: ["latin"], variable: "--font-league-spartan" });
 
 export const metadata: Metadata = {
   title: { default: "FortyEight: plan your weekend", template: "%s | FortyEight" },
@@ -14,12 +18,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#000000",
+  themeColor: "#e7f0e4",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${dosis.variable} ${leagueSpartan.variable}`}>
       <body className="min-h-dvh font-sans antialiased">
         <a
           href="#main"
@@ -29,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <Providers>
           <SiteHeader />
-          <main id="main" className="mx-auto w-full max-w-5xl px-gutter pt-8 pb-24">
+          <main id="main" className="mx-auto w-full max-w-page px-gutter pt-8 pb-24">
             {children}
           </main>
         </Providers>

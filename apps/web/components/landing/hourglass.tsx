@@ -34,7 +34,7 @@ export function Hourglass({
           <path d={GLASS} />
         </clipPath>
         <linearGradient id="hg-sand" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f0c896" />
+          <stop offset="0" stopColor="#7fbf95" />
           <stop offset="1" stopColor="var(--sand)" />
         </linearGradient>
         <radialGradient id="hg-glow" cx="0.5" cy="0.5" r="0.5">
@@ -46,7 +46,7 @@ export function Hourglass({
       <ellipse cx="100" cy="150" rx="170" ry="170" fill="url(#hg-glow)" />
 
       <g clipPath="url(#hg-glass)">
-        <rect x="0" y="0" width="200" height="300" fill="#ffffff" fillOpacity="0.04" />
+        <rect x="0" y="0" width="200" height="300" fill="#ffffff" fillOpacity="0.45" />
         {/* Sand left in the top bulb. */}
         <rect
           x="0"
@@ -73,17 +73,17 @@ export function Hourglass({
         )}
       </g>
 
-      <path d={GLASS} stroke="#f5f5f7" strokeOpacity="0.55" strokeWidth="2" />
+      <path d={GLASS} stroke="var(--foreground)" strokeOpacity="0.8" strokeWidth="2" />
       {/* A highlight down the left edge, so it reads as glass. */}
       <path
         d="M56 46C58 92 96 114 97 150"
         stroke="#ffffff"
-        strokeOpacity="0.35"
+        strokeOpacity="0.9"
         strokeWidth="3"
         strokeLinecap="round"
       />
-      <rect x="32" y="20" width="136" height="14" rx="7" fill="#f5f5f7" />
-      <rect x="32" y="266" width="136" height="14" rx="7" fill="#f5f5f7" />
+      <rect x="32" y="20" width="136" height="14" rx="7" fill="var(--foreground)" />
+      <rect x="32" y="266" width="136" height="14" rx="7" fill="var(--foreground)" />
     </svg>
   );
 }

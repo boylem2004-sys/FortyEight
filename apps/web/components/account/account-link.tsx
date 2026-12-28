@@ -10,7 +10,7 @@ export function AccountLink() {
   return (
     <Link
       href="/account"
-      className="rounded-full text-xs text-foreground/80 transition-colors hover:text-foreground"
+      className="rounded-full text-sm text-foreground/85 transition-colors hover:text-foreground"
     >
       {status === "signed-in" ? "Account" : "Sign in"}
     </Link>

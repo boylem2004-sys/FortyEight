@@ -39,7 +39,7 @@ export function SaveAnswersDialog({ open, onClose }: Props) {
       ref={ref}
       onClose={onClose}
       aria-labelledby="save-answers-title"
-      className="m-0 mt-auto w-full max-w-none rounded-t-card bg-card p-6 pb-8 text-card-foreground backdrop:bg-background/70 backdrop:backdrop-blur-sm open:animate-rise-in sm:m-auto sm:max-w-md sm:rounded-card sm:p-8"
+      className="m-0 mt-auto w-full max-w-none rounded-t-card glass glass-blur bg-transparent p-6 pb-8 text-card-foreground backdrop:bg-foreground/8 backdrop:backdrop-blur-xs open:animate-rise-in sm:m-auto sm:max-w-md sm:rounded-card sm:p-8"
     >
       <div className="flex items-start justify-between gap-4">
         <h2 id="save-answers-title" className="text-[28px] leading-tight font-semibold">

@@ -28,7 +28,7 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
 
   return (
     <Card
-      className="relative flex h-full flex-col gap-2 p-5 text-sm transition-shadow has-[button:hover]:ring-1 has-[button:hover]:ring-input"
+      className="glass-hover group relative flex h-full flex-col gap-1.5 p-4 text-sm"
       aria-labelledby={titleId}
       role="article"
     >
@@ -41,7 +41,7 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
         )}
       </div>
 
-      <h3 id={titleId} className="text-lg leading-snug font-semibold">
+      <h3 id={titleId} className="text-lg leading-tight font-bold">
         {item.title}
       </h3>
 
@@ -76,7 +76,9 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
             </>
           ) : (
             <>
-              <Plus aria-hidden className="size-4 shrink-0 text-link" />
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-background transition-transform duration-300 motion-safe:group-hover:rotate-90">
+                <Plus aria-hidden className="size-4" />
+              </span>
               Add to weekend
             </>
           )}
@@ -86,11 +88,14 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative z-10 -m-2 inline-flex shrink-0 items-center gap-1.5 rounded-full p-2 font-semibold text-link underline-offset-4 hover:underline"
+            className="group/link relative z-10 -m-2 inline-flex shrink-0 items-center gap-1.5 rounded-full p-2 font-semibold text-link underline-offset-4 hover:underline"
           >
             Website
             <span className="sr-only"> for {item.title} (opens in a new tab)</span>
-            <ExternalLink aria-hidden className="size-4" />
+            <ExternalLink
+              aria-hidden
+              className="size-4 transition-transform duration-300 motion-safe:group-hover/link:translate-x-0.5 motion-safe:group-hover/link:-translate-y-0.5"
+            />
           </a>
         )}
       </div>

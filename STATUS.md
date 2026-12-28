@@ -18,7 +18,7 @@ Last updated: 2026-12-28
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
-**On the `michael` branch, not merged yet:** the golden retriever logo with "48" in the header and footer, the browser tab and phone icons, and a link preview picture. The art is in `brand/`, with sources in `brand/MANIFEST.md`. The wide four-dog hero is drawn (`brand/hero`) but not on any page. Next (Michael): check the preview, open a pull request, and say where the hero should go, if anywhere.
+**On the `michael` branch, not merged yet:** the golden retriever logo with "48" in the header and footer, the browser tab and phone icons, and a link preview picture. The art is in `brand/`, with sources in `brand/MANIFEST.md`. The four-dog van picture is on How it works, where the small timeline drawing was. Next (Michael): check the preview and merge pull request 21.
 
 **Known data gaps:**
 

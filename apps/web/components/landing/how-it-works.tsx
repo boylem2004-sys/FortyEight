@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+
 const STEPS = [
   { title: "Answer four questions", body: "What, who, when, and how much." },
   { title: "See what fits", body: "Real events and places, with prices when we have them." },
@@ -12,7 +14,7 @@ export function HowItWorks() {
     <section
       id="steps"
       aria-labelledby="how-it-works"
-      className="grid scroll-mt-20 gap-8 rounded-card bg-primary p-6 text-primary-foreground sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:p-14"
+      className="grid scroll-mt-20 gap-8 rounded-card bg-cream p-6 sm:p-10 lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-10 lg:p-12"
     >
       <div>
         <h1 id="how-it-works" className="text-4xl leading-none font-extrabold sm:text-6xl">
@@ -41,44 +43,15 @@ export function HowItWorks() {
           </Link>
         </Button>
       </div>
-      {/* A small drawing of the real timeline. */}
-      <div aria-hidden className="h-64 text-foreground select-none sm:h-80">
-        <TimelinePreview />
-      </div>
+      {/* The drawing lives in brand/hero. */}
+      <Image
+        src="/hero.svg"
+        alt="Four dogs crammed into the back of a green van, driving off for the weekend."
+        width={1036}
+        height={744}
+        loading="eager"
+        className="h-auto w-full"
+      />
     </section>
-  );
-}
-
-function TimelinePreview() {
-  const days = [
-    { day: "Fri", blocks: [{ label: "Dinner", top: "42%", height: "34%" }] },
-    {
-      day: "Sat",
-      blocks: [
-        { label: "Hike", top: "4%", height: "36%" },
-        { label: "Concert", top: "56%", height: "40%" },
-      ],
-    },
-    { day: "Sun", blocks: [{ label: "Brunch", top: "14%", height: "32%" }] },
-  ];
-  return (
-    <div className="flex h-full w-full gap-2 rounded-2xl bg-panel p-3">
-      {days.map(({ day, blocks }) => (
-        <div key={day} className="flex flex-1 flex-col gap-1 text-center text-xs font-bold">
-          {day}
-          <div className="relative flex-1 rounded-lg bg-foreground/5">
-            {blocks.map(({ label, top, height }) => (
-              <span
-                key={label}
-                className="absolute inset-x-0.5 rounded-md bg-primary px-1 text-left leading-snug font-semibold text-primary-foreground"
-                style={{ top, height }}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
   );
 }

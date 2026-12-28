@@ -1,6 +1,6 @@
 "use client";
 
-import { carryTimeline } from "@fortyeight/core";
+import { carryPlan } from "@fortyeight/core";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAccountStore } from "@/lib/stores/account-store";
@@ -14,7 +14,6 @@ import { usePlansStore, type PendingPlanRequest } from "@/lib/stores/plans-store
  * never fire it twice. "Regenerate" makes a new request id.
  */
 export function usePlanGeneration(pending: PendingPlanRequest | null) {
-  const savePlan = usePlansStore((s) => s.savePlan);
   return useQuery({
     queryKey: ["plan-generation", pending?.requestId],
     enabled: pending !== null,
@@ -27,11 +26,13 @@ export function usePlanGeneration(pending: PendingPlanRequest | null) {
       if (owner !== null && useAccountStore.getState().ownerId !== owner) {
         throw new Error("Signed out while the plan was being made");
       }
-      const { plans, order } = usePlansStore.getState();
-      const from = pending!.fromPlanId ?? order[0] ?? "";
-      const withPicks = carryTimeline(plans[from], plan);
-      savePlan(withPicks);
-      return withPicks;
+      const { plans, keepPlan, removePlan } = usePlansStore.getState();
+      const from = plans[pending!.fromPlanId ?? ""];
+      const next = carryPlan(from, plan);
+      // New dates make a new plan. The old one is only kept if it was saved, in the account.
+      if (from && from.id !== next.id) removePlan(from.id);
+      keepPlan(next);
+      return next;
     },
     staleTime: Infinity,
     gcTime: 5 * 60_000,

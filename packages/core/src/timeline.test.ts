@@ -4,7 +4,7 @@ import type { Plan, TimelineEntry } from "./schemas/plan";
 import type { Suggestion } from "./schemas/suggestion";
 import { makePlanRequest, makeSuggestion } from "./test/factories";
 import {
-  carryTimeline,
+  carryPlan,
   defaultPlacement,
   describeWhen,
   entryFromPlacement,
@@ -177,14 +177,15 @@ describe("changing the timeline", () => {
 
   it("carries over to a new plan for the same dates, with any missing picks", () => {
     const from = makePlan([show, bar], [stop(show, 0, 0, 120)]);
-    const next = carryTimeline(from, makePlan([bar], []));
+    const next = carryPlan(from, makePlan([bar], []));
+    expect(next.id).toBe(from.id);
     expect(next.timeline).toEqual(from.timeline);
     expect(next.items.map((i) => i.id)).toEqual([bar.id, show.id]);
 
     const otherDates = makePlan([bar], []);
     otherDates.input = makePlanRequest({ dateRange: { start: "2026-11-20", end: "2026-11-22" } });
-    expect(carryTimeline(from, otherDates)).toBe(otherDates);
-    expect(carryTimeline(undefined, otherDates)).toBe(otherDates);
+    expect(carryPlan(from, otherDates)).toBe(otherDates);
+    expect(carryPlan(undefined, otherDates)).toBe(otherDates);
   });
 });
 

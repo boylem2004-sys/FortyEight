@@ -248,18 +248,19 @@ export function takeOffTimeline(timeline: TimelineEntry[], itemId: string): Time
 }
 
 /**
- * Keeps someone's timeline when they change an answer and get a new plan for
- * the same dates. Picks missing from the new results come along too.
+ * Keeps it the same plan when someone changes an answer but not the dates: the
+ * id stays, so saving updates the saved copy, and so does the timeline. Picks
+ * missing from the new results come along too. Other dates make a new plan.
  */
-export function carryTimeline(from: Plan | undefined, to: Plan): Plan {
-  if (!from || from.timeline.length === 0) return to;
+export function carryPlan(from: Plan | undefined, to: Plan): Plan {
+  if (!from) return to;
   const a = from.input.dateRange;
   const b = to.input.dateRange;
   if (a.start !== b.start || a.end !== b.end) return to;
   const known = new Set(to.items.map((i) => i.id));
   const planned = new Set(from.timeline.map((e) => e.itemId));
   const missing = from.items.filter((i) => planned.has(i.id) && !known.has(i.id));
-  return { ...to, items: [...to.items, ...missing], timeline: from.timeline };
+  return { ...to, id: from.id, items: [...to.items, ...missing], timeline: from.timeline };
 }
 
 /* ------------------------------------------------------------------ */

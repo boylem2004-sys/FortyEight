@@ -137,7 +137,7 @@ function SavedPlans({ userId }: { userId: string }) {
           <Empty
             icon={CalendarDays}
             title="No plans yet."
-            description="Make one and it shows up here."
+            description="Save one from your timeline and it shows up here."
           >
             <Button asChild>
               <Link href="/">Plan my weekend</Link>
@@ -245,6 +245,7 @@ function Answer({ label, children }: { label: string; children: React.ReactNode 
 function LeaveButtons() {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const losesPlan = usePlansStore((s) => s.unsaved.some((id) => s.plans[id]?.timeline.length));
 
   const leave = useMutation({
     mutationFn: async () => {
@@ -276,6 +277,14 @@ function LeaveButtons() {
           </Button>
         )}
       </div>
+      {losesPlan && (
+        <p className="text-sm text-muted-foreground">
+          Your timeline has changes that aren&apos;t saved. Signing out removes them.{" "}
+          <Link href="/" className="font-semibold text-link underline-offset-4 hover:underline">
+            Go to it
+          </Link>
+        </p>
+      )}
       <FieldError
         id="sign-out-error"
         message={leave.isError ? "We couldn't sign you out. Try again." : undefined}

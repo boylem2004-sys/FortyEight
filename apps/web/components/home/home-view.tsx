@@ -27,7 +27,8 @@ import { usePlansStore } from "@/lib/stores/plans-store";
 /**
  * The home page: the questions, the options, and the timeline.
  *
- * It shows the last plan used that isn't over yet, or `?plan=<id>`. The
+ * It shows the last plan used that isn't over yet, or `?plan=<id>`. Plans stay
+ * on the device until the person saves one to their account. The
  * questions start open when there is no plan. `?edit=1` opens them and
  * `?edit=0` hides them, so links can do it too.
  */
@@ -46,9 +47,11 @@ function Planner() {
   const [retry, setRetry] = useState(false);
 
   const asked = params.get("plan");
-  const onDevice = usePlansStore(
-    (s) => s.order.find((id) => (s.plans[id]?.input.dateRange.end ?? "") >= today) ?? null,
-  );
+  // One that isn't saved comes first. It is nowhere else, so it must stay in reach.
+  const onDevice = usePlansStore((s) => {
+    const current = s.order.filter((id) => (s.plans[id]?.input.dateRange.end ?? "") >= today);
+    return current.find((id) => s.unsaved.includes(id)) ?? current[0] ?? null;
+  });
   // Nothing here, so look for one made on another device.
   const saved = useQuery({
     queryKey: ["plans", userId],
@@ -68,7 +71,7 @@ function Planner() {
   };
   const onSaved = () => {
     setBuilding(true);
-    showUrl(new URLSearchParams());
+    showUrl(planParams(asked));
     window.scrollTo({ top: 0 });
   };
 
@@ -76,14 +79,18 @@ function Planner() {
   if (building) {
     body = (
       <BuildPlan
-        onDone={() => {
+        onDone={(id) => {
+          // Opened by its address? Stay on it, also when new dates gave it a new id.
+          if (asked) showUrl(planParams(id));
           setRetry(false);
           setBuilding(false);
         }}
         onChange={() => {
           setRetry(true);
           setBuilding(false);
-          showUrl(new URLSearchParams({ edit: "1" }));
+          const next = planParams(asked);
+          next.set("edit", "1");
+          showUrl(next);
         }}
       />
     );
@@ -114,6 +121,8 @@ function Planner() {
     </>
   );
 }
+
+const planParams = (id: string | null) => new URLSearchParams(id ? { plan: id } : {});
 
 /** Changes the address without loading anything. `useSearchParams` follows along. */
 function showUrl(params: URLSearchParams) {
@@ -200,13 +209,19 @@ function NewPlan({
 }
 
 /** Makes the plan that was just asked for. */
-function BuildPlan({ onDone, onChange }: { onDone: () => void; onChange: () => void }) {
+function BuildPlan({
+  onDone,
+  onChange,
+}: {
+  onDone: (planId: string) => void;
+  onChange: () => void;
+}) {
   const pending = usePlansStore((s) => s.pending);
   const query = usePlanGeneration(pending);
-  const done = query.data !== undefined;
+  const doneId = query.data?.id;
 
   useEffect(() => {
-    if (done) onDone();
+    if (doneId) onDone(doneId);
   });
 
   if (query.isError) {
@@ -250,20 +265,26 @@ function StoredPlan({
   onSaved: () => void;
 }) {
   const onDevice = usePlansStore((s) => s.plans[planId]);
+  const hasChanges = usePlansStore((s) => s.unsaved.includes(planId));
   const account = useAccount();
   const userId = account.status === "signed-in" ? account.userId : null;
   const query = useQuery({
     queryKey: ["plans", userId, planId],
     queryFn: async ({ signal }) => {
       const before = usePlansStore.getState().plans[planId];
-      const { plan } = await api.plans.get(planId, signal);
+      const { plan } = await api.plans.get(planId, signal).catch((error: unknown) => {
+        // Deleted on another device, so the copy here is the only one left.
+        const gone = error instanceof ApiClientError && error.code === "not_found";
+        if (gone && before) usePlansStore.getState().markUnsaved(planId);
+        throw error;
+      });
       // The account's copy may be newer, from another device. But a change made
       // here that isn't saved yet, or was made while this loaded, wins.
       const { plans, unsaved, loadPlan } = usePlansStore.getState();
       if (plans[planId] === before && !unsaved.includes(planId)) loadPlan(plan);
       return plan;
     },
-    enabled: userId !== null,
+    enabled: userId !== null && !hasChanges,
     staleTime: 0,
     retry: false,
   });

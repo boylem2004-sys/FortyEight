@@ -1,6 +1,5 @@
 "use client";
 
-import { ApiClientError } from "@fortyeight/api-client";
 import { accountSyncStep, preferencesSchema, withServiceArea } from "@fortyeight/core";
 import { api } from "@/lib/api";
 import { useAccountStore } from "@/lib/stores/account-store";
@@ -39,24 +38,6 @@ async function loadAnswers(userId: string) {
   loadedFor = userId;
 }
 
-async function savePlans(userId: string) {
-  for (const id of usePlansStore.getState().unsaved) {
-    if (useAccountStore.getState().ownerId !== userId) return;
-    const { plans, markSaved } = usePlansStore.getState();
-    const plan = plans[id];
-    try {
-      if (plan) await api.plans.save(plan);
-    } catch (error) {
-      // The server will never take this one (made by an older version), so stop trying.
-      const refused = error instanceof ApiClientError && error.code === "bad_request";
-      if (!refused) throw error;
-      console.error("The account refused a plan", error);
-    }
-    // Changed again while saving? Then it is still unsaved, and the next run gets it.
-    if (usePlansStore.getState().plans[id] === plan) markSaved(id);
-  }
-}
-
 async function syncOnce() {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
@@ -84,14 +65,14 @@ async function syncOnce() {
 
   if (step === "push") await saveAnswers();
   else await loadAnswers(userId);
-  await savePlans(userId);
 }
 
 let running: Promise<void> | null = null;
 let again = false;
 
 /**
- * Makes this device and the signed-in account agree. Safe to call any time:
+ * Makes the answers here and in the signed-in account agree, and clears the
+ * device when they belong to someone else. Plans are only saved by hand. Safe to call any time:
  * calls while one is running share it, and it goes around once more for them.
  * Rejects when the server can't be reached. Nothing is lost, it stays "unsaved".
  */
@@ -111,6 +92,18 @@ export function syncAccount(): Promise<void> {
     }
   })();
   return running;
+}
+
+/** Saves one plan to the signed-in account. Only runs when the person asks for it. */
+export async function savePlanToAccount(id: string): Promise<void> {
+  // First, so a plan made by someone else can't end up in this account.
+  await syncAccount();
+  const plan = usePlansStore.getState().plans[id];
+  if (useAccountStore.getState().ownerId === null) throw new Error("Not signed in");
+  if (!plan) throw new Error("The plan is gone");
+  await api.plans.save(plan);
+  // Changed again while saving? Then it is still unsaved.
+  if (usePlansStore.getState().plans[id] === plan) usePlansStore.getState().markSaved(id);
 }
 
 /** Signs out on this device only, and clears it. Returns false if it didn't work. */

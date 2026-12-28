@@ -10,14 +10,13 @@ import { usePlansStore } from "@/lib/stores/plans-store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 /**
- * Keeps answers and plans in the signed-in person's account, and clears the
+ * Keeps answers in the signed-in person's account, and clears the
  * device when they leave. Renders nothing. The work is in `lib/account.ts`.
  */
 export function AccountSync() {
   const hydrated = useHydrated();
   const queryClient = useQueryClient();
   const draft = useOnboardingStore((s) => s.draft);
-  const unsavedPlans = usePlansStore((s) => s.unsaved);
 
   // Runs on load and after changes. The wait turns a burst of edits into one save.
   useEffect(() => {
@@ -27,7 +26,7 @@ export function AccountSync() {
       syncAccount().catch((error: unknown) => console.error("Saving to the account failed", error));
     }, 800);
     return () => window.clearTimeout(timer);
-  }, [hydrated, draft, unsavedPlans]);
+  }, [hydrated, draft]);
 
   // Runs right away when someone signs in or out, in this tab or another.
   useEffect(() => {

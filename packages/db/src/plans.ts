@@ -178,7 +178,8 @@ export async function deletePlan(db: DbClient, userId: string, planId: string): 
  * can't write plan_items themselves, so this checks who owns the plan.
  *
  * Returns false, and changes nothing, when the id is someone else's plan.
- * Saving again updates the timeline, and finishes a save that was cut short.
+ * Saving again replaces the answers, options, and timeline, and finishes a save
+ * that was cut short.
  */
 export async function savePlan(admin: DbClient, userId: string, plan: Plan): Promise<boolean> {
   const { error } = await admin.from("plans").insert(planToRow(userId, plan));
@@ -187,14 +188,28 @@ export async function savePlan(admin: DbClient, userId: string, plan: Plan): Pro
     const existing = await admin.from("plans").select("user_id").eq("id", plan.id).maybeSingle();
     if (existing.error) throw existing.error;
     if (existing.data?.user_id !== userId) return false;
+    const updated = await admin
+      .from("plans")
+      .update(planToRow(userId, plan))
+      .eq("id", plan.id)
+      .eq("user_id", userId);
+    if (updated.error) throw updated.error;
   }
-  if (plan.items.length === 0) return true;
   const planned = new Map(plan.timeline.map((entry) => [entry.itemId, entry]));
   // One statement, so a plan's options and timeline always change together.
   const rows = plan.items.map((item, i) =>
     planItemToRow(plan.id, item, i + 1, planned.get(item.id)),
   );
-  const saved = await admin.from("plan_items").upsert(rows, { onConflict: "plan_id,rank" });
-  if (saved.error) throw saved.error;
+  if (rows.length > 0) {
+    const saved = await admin.from("plan_items").upsert(rows, { onConflict: "plan_id,rank" });
+    if (saved.error) throw saved.error;
+  }
+  // The last version may have had more options than this one.
+  const extra = await admin
+    .from("plan_items")
+    .delete()
+    .eq("plan_id", plan.id)
+    .gt("rank", rows.length);
+  if (extra.error) throw extra.error;
   return true;
 }

@@ -35,7 +35,7 @@ Last updated: 2026-12-28
 - Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
 - The account browser tests all pass against a local Supabase (`pnpm db:start`) as of December 28. CI skips them.
 - Two date tests fail against `next dev` because of its "Dev Tools" button. Use a production build (`E2E_USE_BUILD=1`).
-- Old plans never update. Make a new plan to test. Signed out, a plan stays on the device. Signed in, it is saved to the account.
+- Old plans never update. Make a new plan to test. A plan stays on the device until someone presses "Save plan to my account" on the timeline.
 - Previews and the live site share one Supabase, so accounts made on a preview are real.
 - A forgotten password can only be fixed by hand in Supabase until Phase 4.
 - Nothing can cost money until `ANTHROPIC_API_KEY` is added. Set a spend limit first.
@@ -82,6 +82,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 
 ## Decisions
 
+- Plans are only saved to an account by hand. Changing answers or the timeline is temporary until then. Saving again updates the same plan. New dates make a new one, and an unsaved plan for the old dates is dropped.
 - Show every option that fits, best first. The timeline starts empty, and only the person adds to it.
 - Assumed hours and lengths live in one table in `packages/core/src/timeline.ts`, until Phase 4 brings real hours.
 - One shared event list, not a search per person. Cheaper, faster, and we can check it before people see it.

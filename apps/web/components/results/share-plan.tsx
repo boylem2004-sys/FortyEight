@@ -3,7 +3,7 @@
 import { planShareText, type Plan } from "@fortyeight/core";
 import { Check, Share } from "lucide-react";
 import { useState } from "react";
-import { SaveAnswersDialog } from "@/components/account/save-answers-dialog";
+import { SavePlanDialog } from "@/components/account/save-plan-dialog";
 import { Button } from "@/components/ui/button";
 import { useAccountStore } from "@/lib/stores/account-store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -20,7 +20,7 @@ async function shouldNudge(): Promise<boolean> {
 /**
  * Sends the plan to the group: the phone's share sheet where there is one,
  * the clipboard everywhere else. After a share goes out, offers to save the
- * person's answers in an account. That is the only place we bring it up.
+ * plan in an account. That is the only place we bring it up unasked.
  */
 export function SharePlan({ plan }: { plan: Plan }) {
   const [copied, setCopied] = useState(false);
@@ -67,7 +67,7 @@ export function SharePlan({ plan }: { plan: Plan }) {
           Sharing didn&apos;t work on this browser. You can still copy the page link.
         </p>
       )}
-      <SaveAnswersDialog open={nudgeOpen} onClose={() => setNudgeOpen(false)} />
+      {nudgeOpen && <SavePlanDialog planId={plan.id} onClose={() => setNudgeOpen(false)} />}
     </>
   );
 }

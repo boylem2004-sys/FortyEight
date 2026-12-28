@@ -32,6 +32,7 @@ import { useCanPreview } from "@/lib/hooks/use-can-preview";
 import { usePlansStore } from "@/lib/stores/plans-store";
 import { PlaceDialog } from "./place-dialog";
 import { ResultsFilters } from "./results-filters";
+import { SavePlanButton } from "./save-plan-button";
 import { SharePlan } from "./share-plan";
 import { SuggestionCard } from "./suggestion-card";
 import { Timeline } from "./timeline";
@@ -154,6 +155,7 @@ export function PlanResults({ plan, questions, editing, onEdit }: Props) {
               canPreview={canPreview}
               preview={canPreview ? plan.items.find((i) => i.id === previewId) : undefined}
             />
+            <SavePlanButton planId={plan.id} />
           </section>
 
           <section

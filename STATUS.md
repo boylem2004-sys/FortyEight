@@ -6,13 +6,12 @@ Last updated: 2026-12-28
 
 ## Pick up here
 
-**Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs.
+**Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
 
 **Next steps:**
 
 1. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
-2. (Michael) Look over the new colors, font, and wider layout on the `michael` preview. Not merged yet.
-3. (Claude) Start Phase 3, groups and voting, once Michael is happy with the timeline and look.
+2. (Claude) Start Phase 3, groups and voting, once Michael says so. He wants the timeline and look right first.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 

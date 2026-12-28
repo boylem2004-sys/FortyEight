@@ -39,6 +39,9 @@
   --muted: #d3e1d1;
   --muted-foreground: #3f4b41;
 
+  /* Cream from the logo art. The page behind the van picture. */
+  --cream: #fff1de;
+
   /* Sage for category tags. */
   --accent: #8d9b7a;
   --accent-foreground: #0b0f0c;
@@ -76,6 +79,7 @@
   --color-panel-foreground: var(--panel-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-cream: var(--cream);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

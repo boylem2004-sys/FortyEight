@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   description:
     "Tell FortyEight what your group likes and what you want to spend. Get a short list of things to do around Philadelphia this weekend.",
   applicationName: "FortyEight",
+  // The pictures come from opengraph-image.png, icon.svg, and friends in this folder.
+  openGraph: { siteName: "FortyEight", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -77,7 +77,7 @@ Weekend timeline (rules are in `PRD.md`, Phase 2):
 - [ ] **Privacy policy and terms.** (You, with Claude drafting) We collect names and emails, and have neither page.
 - [ ] **Limit repeat requests.** (Claude) Cap how many plans one person can make in a short time. Must be on before Claude calls cost money.
 - [ ] **Count what matters.** (Claude) How many people finish the questions, get a plan, share, and come back.
-- [ ] **Icon and link preview.** (Claude) There is no browser tab icon, and links in a group chat show no picture.
+- [x] **Icon and link preview.** (Claude) Done: the golden is the tab icon, and shared links show the four-dog van.
 - [ ] **Database plan.** (You) Supabase is on the free plan. Check its rules on pausing quiet projects and on backups.
 - [ ] **Test on real phones.** (You) One iPhone and one Android, start to finish, including sign-in.
 - [ ] **Photo.** (You pick, Claude adds) One of yours, people out in Philadelphia, for the How it works page. The hourglass panel holds the spot.

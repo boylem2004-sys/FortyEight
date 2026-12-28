@@ -121,3 +121,28 @@ test("each end of the time slider can be dragged", async ({ page }) => {
   await drag(box.x + box.width - 14 - 16, box.x + box.width / 2);
   await expect(start).toHaveAttribute("aria-valuetext", /^4:(15|30|45) PM$|^5:/);
 });
+
+test("pointing at an option shows its hours on the timeline", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a mouse");
+  await planWith(page, "Restaurants", "Concerts");
+  const preview = timeline(page).locator("[data-preview]");
+  await expect(preview).toHaveCount(0);
+  const height = async () => (await timeline(page).boundingBox())?.height;
+  const before = await height();
+
+  // A place is open every day, so it shows on all three.
+  await cards(page, "Restaurant").first().hover();
+  await expect(preview).toHaveText(Array(3).fill("11 AM to 10 PM"));
+  // An event shows once. Nothing moves, and nothing is added.
+  await cards(page, "Concert").first().hover();
+  await expect(preview).toHaveCount(1);
+  expect(await height()).toBe(before);
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect(preview).toHaveCount(0);
+  await expect(timeline(page).getByText("Nothing here yet.")).toBeVisible();
+
+  // Tabbing to it works too.
+  await page.getByLabel("Day", { exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(preview).not.toHaveCount(0);
+});

@@ -40,9 +40,8 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   await expect(page.getByText(`${count} options, best first`)).toBeVisible();
   await expect(cards.first().getByText("Why this fits:")).toBeVisible();
 
-  // Filters stay out of the way until asked for, then narrow the list
-  await expect(page.getByLabel("Category")).toBeHidden();
-  await page.getByRole("button", { name: "Filters" }).click();
+  // Every card says when, and the filters are always there
+  for (const card of await cards.all()) await expect(card).toContainText(/\d [AP]M to/);
   await page.getByLabel("Category").selectOption("restaurant");
   await expect(page.getByText(/^Showing \d+ of \d+ options$/)).toBeVisible();
   const restaurantCards = await cards.count();

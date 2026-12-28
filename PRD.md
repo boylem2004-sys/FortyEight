@@ -337,6 +337,7 @@ Weekend timeline:
 - The timeline starts empty. Nothing goes on it until the person adds it and sets its time.
 - Each pick's card has its own website link. The rest of the card adds the pick to the timeline.
 - The timeline is a calendar of the weekend. A pick fills a block of it.
+- Pointing at an option (computers only) previews every hour it could fill, before adding it.
 - When adding a pick, the person drags a start slider and an end slider to when they expect to be there. The sliders can't go past the event's start or end.
 - Missing times are assumed and marked "estimated". The sliders can't go past an assumed time either. Events get a typical length (such as 3 hours for a concert). Places with no hours, like restaurants and museums, get typical hours for their kind. Real times replace these before the MVP launch.
 - Picks may overlap. The overlapping part shows in orange.

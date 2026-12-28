@@ -7,10 +7,10 @@ import {
   previewOnTimeline,
   timelineDays,
   visibleHours,
-  type Plan,
   type Suggestion,
   type TimelineBlock,
   type TimelinePreview,
+  type TimelineSource,
 } from "@fortyeight/core";
 import { Car, CalendarDays } from "lucide-react";
 import type { CSSProperties } from "react";
@@ -28,7 +28,7 @@ const hourLabel = (hour: number) => {
 };
 
 interface Props {
-  plan: Plan;
+  plan: TimelineSource;
   onPick: (itemId: string) => void;
   /** Whether options can be previewed here. Then the calendar shows even when empty. */
   canPreview: boolean;
@@ -47,7 +47,11 @@ export function Timeline({ plan, onPick, canPreview, preview }: Props) {
       <Empty
         icon={CalendarDays}
         title="Nothing here yet."
-        description="Tap something you like, set when you'll go, and it lands on your weekend."
+        description={
+          plan.items.length === 0
+            ? "Answer the questions, then add what you like to your weekend."
+            : "Tap something you like, set when you'll go, and it lands on your weekend."
+        }
         className="lg:py-16"
       />
     );
@@ -140,8 +144,10 @@ export function Timeline({ plan, onPick, canPreview, preview }: Props) {
 
       {blocks.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">Nothing here yet.</span> Point at
-          something to see when it&apos;s on. Click to add it.
+          <span className="font-semibold text-foreground">Nothing here yet.</span>{" "}
+          {plan.items.length === 0
+            ? "Answer the questions, then add what you like to your weekend."
+            : "Point at something to see when it's on. Click to add it."}
         </p>
       )}
       {blocks.some((b) => b.overlaps.length > 0) && (

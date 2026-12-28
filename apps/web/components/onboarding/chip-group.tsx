@@ -14,7 +14,7 @@ const chipClass =
   "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-input bg-white/50 px-4 py-2.5 text-sm font-semibold transition-[background-color,color,border-color,scale,translate,box-shadow] duration-200 select-none hover:bg-white hover:shadow-[0_10px_20px_-14px_var(--foreground)] active:scale-95 motion-safe:hover:-translate-y-0.5 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/60";
 
 const tileClass =
-  "group/tile relative flex min-h-15 cursor-pointer items-center gap-2.5 rounded-2xl border border-input/50 bg-white/50 p-2.5 text-sm leading-tight font-semibold transition-[background-color,color,border-color,scale,translate,box-shadow] duration-200 select-none last:odd:col-span-2 hover:bg-white hover:shadow-[0_10px_20px_-14px_var(--foreground)] active:scale-[0.97] motion-safe:hover:-translate-y-0.5 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/60 sm:min-h-28 sm:flex-col sm:items-start sm:justify-between sm:p-4 sm:text-base";
+  "group/tile relative flex min-h-15 cursor-pointer items-center gap-2.5 rounded-2xl border border-input/50 bg-white/50 p-2.5 text-sm leading-tight font-semibold transition-[background-color,color,border-color,scale,translate,box-shadow] duration-200 select-none last:odd:col-span-2 hover:bg-white hover:shadow-[0_10px_20px_-14px_var(--foreground)] active:scale-[0.97] motion-safe:hover:-translate-y-0.5 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/60";
 
 interface ChipCheckboxGroupProps<T extends string> {
   legend: string;
@@ -45,7 +45,7 @@ export function ChipCheckboxGroup<T extends string>({
       <legend className={cn("mb-3 text-sm font-semibold", hideLegend && "sr-only")}>
         {legend}
       </legend>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {options.map((o) => {
           const checked = value.includes(o.value);
           const Icon = o.icon;
@@ -61,18 +61,13 @@ export function ChipCheckboxGroup<T extends string>({
               {Icon && (
                 <span
                   aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-foreground transition-colors group-has-checked/tile:bg-white/20 group-has-checked/tile:text-primary-foreground sm:size-10"
+                  className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-foreground transition-colors group-has-checked/tile:bg-white/20 group-has-checked/tile:text-primary-foreground"
                 >
                   <Icon className="size-5" />
                 </span>
               )}
-              <span className="max-sm:pr-4">{o.label}</span>
-              {checked && (
-                <Check
-                  aria-hidden
-                  className="absolute top-2 right-2 size-4 sm:top-4 sm:right-4 sm:size-5"
-                />
-              )}
+              <span className="pr-4">{o.label}</span>
+              {checked && <Check aria-hidden className="absolute top-2 right-2 size-4" />}
             </label>
           );
         })}

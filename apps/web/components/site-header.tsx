@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AccountLink } from "@/components/account/account-link";
 import { Logo } from "@/components/logo";
+import { SiteNav } from "@/components/site-nav";
 
 /**
  * On Vercel preview deploys, a thin strip says which branch you are looking at.
@@ -23,23 +23,10 @@ export function SiteHeader() {
       <PreviewStrip />
       <div className="mx-auto flex h-14 w-full max-w-page items-center justify-between px-gutter">
         <Link href="/" className="rounded-full" aria-label="FortyEight home">
-          <Logo />
+          {/* Just the mark on phones, to leave room for the tabs. */}
+          <Logo className="max-sm:[&>span]:hidden" />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-4 sm:gap-6">
-          <Link
-            href="/plan"
-            className="rounded-full text-sm font-semibold transition-colors hover:text-link"
-          >
-            Plan
-          </Link>
-          <Link
-            href="/#how"
-            className="rounded-full max-[22rem]:hidden text-sm text-foreground/85 transition-colors hover:text-foreground"
-          >
-            How it works
-          </Link>
-          <AccountLink />
-        </nav>
+        <SiteNav />
       </div>
     </header>
   );

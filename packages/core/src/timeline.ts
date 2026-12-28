@@ -11,7 +11,7 @@ import {
 } from "./dates";
 import { haversineMiles, roundMiles } from "./geo";
 import type { Category } from "./schemas/enums";
-import type { Plan, TimelineEntry } from "./schemas/plan";
+import type { Plan, PlanRequest, TimelineEntry } from "./schemas/plan";
 import type { Suggestion } from "./schemas/suggestion";
 
 const MS_PER_MINUTE = 60_000;
@@ -248,18 +248,19 @@ export function takeOffTimeline(timeline: TimelineEntry[], itemId: string): Time
 }
 
 /**
- * Keeps someone's timeline when they change an answer and get a new plan for
- * the same dates. Picks missing from the new results come along too.
+ * Keeps it the same plan when someone changes an answer but not the dates: the
+ * id stays, so saving updates the saved copy, and so does the timeline. Picks
+ * missing from the new results come along too. Other dates make a new plan.
  */
-export function carryTimeline(from: Plan | undefined, to: Plan): Plan {
-  if (!from || from.timeline.length === 0) return to;
+export function carryPlan(from: Plan | undefined, to: Plan): Plan {
+  if (!from) return to;
   const a = from.input.dateRange;
   const b = to.input.dateRange;
   if (a.start !== b.start || a.end !== b.end) return to;
   const known = new Set(to.items.map((i) => i.id));
   const planned = new Set(from.timeline.map((e) => e.itemId));
   const missing = from.items.filter((i) => planned.has(i.id) && !known.has(i.id));
-  return { ...to, items: [...to.items, ...missing], timeline: from.timeline };
+  return { ...to, id: from.id, items: [...to.items, ...missing], timeline: from.timeline };
 }
 
 /* ------------------------------------------------------------------ */
@@ -332,10 +333,15 @@ function layOut(blocks: TimelineBlock[]) {
   }
 }
 
+/** The parts of a plan the calendar needs. Also works before there is a plan. */
+export interface TimelineSource {
+  input: Pick<PlanRequest, "dateRange" | "timezone">;
+  items: Suggestion[];
+  timeline: TimelineEntry[];
+}
+
 /** The plan's timeline as blocks, one list per day of the plan. */
-export function timelineDays(
-  plan: Pick<Plan, "input" | "items" | "timeline">,
-): { date: IsoDate; blocks: TimelineBlock[] }[] {
+export function timelineDays(plan: TimelineSource): { date: IsoDate; blocks: TimelineBlock[] }[] {
   const { dateRange, timezone } = plan.input;
   const byId = new Map(plan.items.map((i) => [i.id, i]));
   const blocks = plan.timeline.flatMap((entry): TimelineBlock[] => {

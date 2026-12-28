@@ -1,5 +1,6 @@
 import { SERVICE_AREA } from "@fortyeight/core";
 import { ChevronDown } from "lucide-react";
+import { WeekendCountdown } from "./weekend-countdown";
 
 const QUESTIONS = [
   {
@@ -35,6 +36,7 @@ export function Questions() {
         >
           Good to know
         </h2>
+        <WeekendCountdown className="mt-6 h-72 rounded-card max-lg:hidden" />
       </div>
       <div className="divide-y divide-foreground/10 glass rounded-card px-5 sm:px-8">
         {QUESTIONS.map(({ q, a }) => (

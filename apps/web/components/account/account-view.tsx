@@ -16,7 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { FieldError } from "@/components/onboarding/field-error";
 import { StepSkeleton } from "@/components/onboarding/step-skeleton";
@@ -69,8 +69,14 @@ const PERKS = [
   },
 ] as const;
 
+/** The menu links to either form, so the address picks which one is open. */
 function SignedOut() {
-  const [mode, setMode] = useState<AuthMode>("sign-in");
+  const startMode = useSearchParams().get("new") === "1" ? "sign-up" : "sign-in";
+  return <AuthPage key={startMode} startMode={startMode} />;
+}
+
+function AuthPage({ startMode }: { startMode: AuthMode }) {
+  const [mode, setMode] = useState<AuthMode>(startMode);
   return (
     <div className="mx-auto flex max-w-content flex-col gap-6">
       <header className="flex flex-col gap-2">
@@ -109,7 +115,7 @@ function SavedPlans({ userId }: { userId: string }) {
   const plans = query.data?.plans;
 
   return (
-    <Card>
+    <Card id="plans" className="scroll-mt-20">
       <CardHeader>
         <CardTitle>
           <h2>Your plans</h2>
@@ -131,10 +137,10 @@ function SavedPlans({ userId }: { userId: string }) {
           <Empty
             icon={CalendarDays}
             title="No plans yet."
-            description="Make one and it shows up here."
+            description="Save one from your timeline and it shows up here."
           >
             <Button asChild>
-              <Link href="/plan">Plan my weekend</Link>
+              <Link href="/">Plan my weekend</Link>
             </Button>
           </Empty>
         )}
@@ -164,7 +170,7 @@ function PlanRow({ plan, userId }: { plan: PlanSummary; userId: string }) {
   return (
     <li className="py-3 first:pt-0 last:pb-0">
       <div className="flex items-center gap-2">
-        <Link href={`/results/${plan.id}`} className="group min-w-0 flex-1 rounded-2xl">
+        <Link href={`/?plan=${plan.id}`} className="group min-w-0 flex-1 rounded-2xl">
           <span className="flex items-center gap-1 font-semibold group-hover:underline">
             {dates}
             <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
@@ -196,7 +202,7 @@ function Answers() {
   const draft = useOnboardingStore((s) => s.draft);
   const answered = firstIncompleteStep(draft) === null;
   return (
-    <Card>
+    <Card id="answers" className="scroll-mt-20">
       <CardHeader>
         <CardTitle>
           <h2>Your answers</h2>
@@ -220,7 +226,7 @@ function Answers() {
           <p className="text-muted-foreground">You haven&apos;t answered the questions yet.</p>
         )}
         <Button asChild variant="secondary">
-          <Link href="/plan">{answered ? "Change my answers" : "Answer the questions"}</Link>
+          <Link href="/?edit=1">{answered ? "Change my answers" : "Answer the questions"}</Link>
         </Button>
       </CardContent>
     </Card>
@@ -239,6 +245,7 @@ function Answer({ label, children }: { label: string; children: React.ReactNode 
 function LeaveButtons() {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const losesPlan = usePlansStore((s) => s.unsaved.some((id) => s.plans[id]?.timeline.length));
 
   const leave = useMutation({
     mutationFn: async () => {
@@ -259,7 +266,7 @@ function LeaveButtons() {
   const busy = leave.isPending || deleteAccount.isPending;
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div id="settings" className="flex scroll-mt-20 flex-col items-start gap-3">
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" disabled={busy} onClick={() => leave.mutate()}>
           {leave.isPending ? "Signing out..." : "Sign out"}
@@ -270,6 +277,14 @@ function LeaveButtons() {
           </Button>
         )}
       </div>
+      {losesPlan && (
+        <p className="text-sm text-muted-foreground">
+          Your timeline has changes that aren&apos;t saved. Signing out removes them.{" "}
+          <Link href="/" className="font-semibold text-link underline-offset-4 hover:underline">
+            Go to it
+          </Link>
+        </p>
+      )}
       <FieldError
         id="sign-out-error"
         message={leave.isError ? "We couldn't sign you out. Try again." : undefined}

@@ -119,6 +119,25 @@ test.describe("one account can't reach another's", () => {
     await expect(ann.api.plans.get(plan.id)).rejects.toMatchObject({ status: 404 });
   });
 
+  test("saving again replaces the options and answers", async ({ baseURL }) => {
+    const ann = await newPerson("ann", baseURL!);
+    const plan = makePlan();
+    const second = { ...plan.items[0]!, id: "public_calendar:show-2", sourceId: "show-2" };
+    await ann.api.plans.save({ ...plan, items: [plan.items[0]!, second] });
+
+    const changed = makePlan("Another show");
+    changed.id = plan.id;
+    changed.input = { ...changed.input, preferences: { ...prefs, groupSize: 8 } };
+    await ann.api.plans.save(changed);
+    const { plan: back } = await ann.api.plans.get(plan.id);
+    expect(back.items.map((i) => i.title)).toEqual(["Another show"]);
+    expect(back.input.preferences.groupSize).toBe(8);
+    expect((await ann.api.plans.list()).plans).toHaveLength(1);
+
+    await ann.api.plans.save({ ...changed, items: [], timeline: [] });
+    expect((await ann.api.plans.get(plan.id)).plan.items).toEqual([]);
+  });
+
   test("answers stay with their owner", async ({ baseURL }) => {
     const ann = await newPerson("ann", baseURL!);
     const bob = await newPerson("bob", baseURL!);
@@ -170,11 +189,19 @@ test.describe("one account can't reach another's", () => {
 });
 
 async function answerAndPlan(page: Page, people: number) {
-  await page.goto("/plan");
+  await page.goto("/");
   await page.getByText("Restaurants", { exact: true }).click();
   await page.getByLabel("People going, with you").fill(String(people));
   await page.getByRole("button", { name: "Show my options" }).click();
-  await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
+}
+
+const saveButton = (page: Page) => page.getByRole("button", { name: "Save plan to my account" });
+
+async function savePlan(page: Page) {
+  await page.goto("/");
+  await saveButton(page).click();
+  await expect(page.getByText("Saved to your account")).toBeVisible();
 }
 
 async function signUp(page: Page, name: string, email: string) {
@@ -205,16 +232,21 @@ test("two people sharing a browser never get each other's data", async ({ page }
   const ann = newEmail("ann");
   const bob = newEmail("bob");
 
-  // Ann plans signed out, then signs up. Both the answers and the plan move in.
+  // Ann plans signed out, then signs up. The answers move in, and the plan once it is saved.
   await answerAndPlan(page, 7);
-  const annsPlan = page.url();
   await signUp(page, "Ann", ann);
   await expect(page.getByText("7 people")).toBeVisible();
-  await expect(page.locator(`a[href="${new URL(annsPlan).pathname}"]`)).toBeVisible();
+  await expect(page.getByText("No plans yet.")).toBeVisible();
+  await savePlan(page);
+  await page.goto("/account");
+  const link = page.locator('a[href^="/?plan="]');
+  await expect(link).toHaveCount(1);
+  const annsPlan = (await link.getAttribute("href"))!;
 
   // Signing out clears the browser.
   await signOut(page);
-  await page.goto("/plan");
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Show my options" })).toBeVisible();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await page.goto(annsPlan);
   await expect(page.getByRole("heading", { name: "Plan not found" })).toBeVisible();
@@ -241,39 +273,30 @@ test("plans and answers follow you to another device", async ({ page, browser })
   const email = newEmail("cat");
   await signUp(page, "Cat", email);
   await answerAndPlan(page, 5);
-  const planUrl = page.url();
-  // The save happens on its own, moments after the plan appears.
-  await page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes("/plans/"));
-
-  const saved = () =>
-    page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes("/plans/"));
-  const firstSave = saved();
   await page.getByRole("button", { name: "Add to weekend" }).first().click();
   await page.getByRole("button", { name: "Add to my weekend" }).click();
-  expect((await firstSave).status()).toBe(200);
+  await savePlan(page);
 
   const other = await browser.newContext();
   const phone = await other.newPage();
   await signIn(phone, email);
   await expect(phone.getByText("5 people")).toBeVisible();
-  await phone.goto(planUrl);
+  // The latest plan opens on its own.
+  await phone.goto("/");
   await expect(phone.getByRole("button", { name: /Change or remove/ })).toHaveCount(1);
 
-  // Taking the pick off there takes it off here too.
-  const removed = phone.waitForResponse(
-    (r) => r.request().method() === "PUT" && r.url().includes("/plans/"),
-  );
+  // Taking the pick off there, and saving, takes it off here too.
   await phone.getByRole("button", { name: /Change or remove/ }).click();
   await phone.getByRole("button", { name: "Remove from my weekend" }).click();
-  await removed;
+  await savePlan(phone);
   await page.reload();
   await expect(page.getByText("Nothing here yet.")).toBeVisible();
 
   // An answer changed there is here after a reload.
-  await phone.goto("/plan");
+  await phone.getByRole("button", { name: "Change answers" }).click();
   await expect(phone.getByLabel("People going, with you")).toHaveValue("5");
   await phone.getByLabel("People going, with you").fill("6");
-  await phone.getByRole("button", { name: "Show my options" }).click();
+  await phone.getByRole("button", { name: "Save changes" }).click();
   await phone.waitForResponse(
     (r) => r.request().method() === "PUT" && r.url().endsWith("/preferences"),
   );
@@ -305,17 +328,79 @@ test("deleting a plan, then the account", async ({ page }) => {
   const email = newEmail("eve");
   await answerAndPlan(page, 4);
   await signUp(page, "Eve", email);
+  await savePlan(page);
+  await page.goto("/account");
   await page.getByRole("button", { name: /^Delete the plan for/ }).click();
   await expect(page.getByText("No plans yet.")).toBeVisible();
 
   await page.getByRole("button", { name: "Delete account" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show my options" })).toBeVisible();
 
   await page.goto("/account");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("That email and password don't match. Try again.")).toBeVisible();
+});
+
+test("a plan is only saved when asked, and changes update it", async ({ page }) => {
+  const saves: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "PUT" && r.url().includes("/plans/")) saves.push(r.url());
+  });
+  await signUp(page, "Fay", newEmail("fay"));
+  await answerAndPlan(page, 4);
+  const change = async () => {
+    await page.getByRole("button", { name: "Change answers" }).click();
+    await page.getByRole("button", { name: "One more person" }).click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(saveButton(page)).toBeVisible();
+  };
+  await change();
+  await change();
+  // Long enough for a save on its own to have happened.
+  await page.waitForTimeout(1500);
+  expect(saves).toEqual([]);
+  await page.goto("/account");
+  await expect(page.getByText("No plans yet.")).toBeVisible();
+
+  // Saved, changed, and saved again is still one plan.
+  await savePlan(page);
+  await change();
+  await savePlan(page);
+  await page.goto("/account");
+  await expect(page.locator('a[href^="/?plan="]')).toHaveCount(1);
+  await page.locator('a[href^="/?plan="]').click();
+  await expect(page.getByText("7 people")).toBeVisible();
+  await expect(page.getByText("Saved to your account")).toBeVisible();
+
+  // New dates make another plan. The saved one stays, and nothing is saved yet.
+  await page.getByRole("button", { name: "Change answers" }).click();
+  await page.getByText("Pick dates", { exact: true }).click();
+  const today = (await page.getByLabel("From").getAttribute("min"))!;
+  await page.getByLabel("From").fill(today);
+  await page.getByLabel("To", { exact: true }).fill(today);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await savePlan(page);
+  await page.goto("/account");
+  await expect(page.locator('a[href^="/?plan="]')).toHaveCount(2);
+});
+
+test("saving while signed out makes the account, then saves the plan", async ({ page }) => {
+  await answerAndPlan(page, 4);
+  await page.getByRole("button", { name: "Add to weekend" }).first().click();
+  await page.getByRole("button", { name: "Add to my weekend" }).click();
+  await saveButton(page).click();
+  const dialog = page.getByRole("dialog", { name: "Keep this plan" });
+  await dialog.getByLabel("Name").fill("Gil");
+  await dialog.getByLabel("Email").fill(newEmail("gil"));
+  await dialog.getByLabel("Password").fill(PASSWORD);
+  await dialog.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Plan saved" })).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText("Saved to your account")).toBeVisible();
+  await page.goto("/account");
+  await expect(page.locator('a[href^="/?plan="]')).toHaveCount(1);
 });

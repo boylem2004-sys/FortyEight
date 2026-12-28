@@ -35,7 +35,7 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ## 4. User flow
 
-> Now built as one page, `/plan`: activities, group, dates, and budget together. Old `/onboarding` links redirect there. Location is fixed to Philadelphia (25 miles) until we cover more places.
+> Now built as a panel at the top of the home page: activities, group, dates, and budget together. It hides once answered, and "Change answers" reopens it. Old `/plan`, `/onboarding`, and `/results` links redirect there. Location is fixed to Philadelphia (25 miles) until we cover more places.
 
 1. Landing page -> "Plan my weekend".
 2. Onboarding wizard (5 short steps, one question per screen, progress bar):
@@ -484,7 +484,7 @@ Decisions made while building Phase 0 that differ from or add to the sections ab
   - Check constraints (radius options, budget order, plan owner present, period format) and a sign-up trigger that creates `profiles` and a free `entitlements` row.
   - `plan_items`, `entitlements`, and `usage_counters` are read-only for users. The server writes them with the service role so nobody can edit their own rank, tier, or plan count.
 - **Routes not built yet**: `saved`, `geocode`, `billing/*`, `webhooks/stripe`, and `saved/page` come in later phases.
-- **Plans are kept on the device** (localStorage) and, when signed in, saved to the account with `PUT /plans/:id`. The device remembers which account its data belongs to, so two people on one browser never mix (`accountSyncStep` in core, `apps/web/lib/account.ts`).
+- **Plans are kept on the device** (localStorage), and saved to the account with `PUT /plans/:id` only when the person presses "Save plan to my account". The device remembers which account its data belongs to, so two people on one browser never mix (`accountSyncStep` in core, `apps/web/lib/account.ts`).
 - **Phase 0 geocoding** uses a small fixture table (a dozen cities and ZIPs). Unknown places fall back to Philadelphia and the results page says so.
 - **Default dates**: Mon to Thu picks the coming Fri to Sun. Friday and Saturday pick the rest of the current weekend. Sunday rolls to next weekend.
 - **Web research trigger**: "movies/indie events" is read as the Movies or Festivals event type, or the Markets interest.

@@ -10,23 +10,27 @@ export interface PendingPlanRequest {
   /** New id per click, so "Regenerate" never reuses a cached result. */
   requestId: string;
   request: PlanRequest;
+  /** The plan being changed. */
+  fromPlanId?: string;
 }
 
 interface PlansState {
-  /** What /results/new should generate. */
+  /** The plan being made, or the last one asked for. */
   pending: PendingPlanRequest | null;
   /** Recent plans on this device, by id. */
   plans: Record<string, Plan>;
   /** Plan ids, newest first. */
   order: string[];
-  /** Plans made here that are not in an account yet. */
+  /** Plans made or changed here since they were last saved to an account. */
   unsaved: string[];
-  requestPlan: (request: PlanRequest) => void;
-  savePlan: (plan: Plan) => void;
+  requestPlan: (request: PlanRequest, fromPlanId?: string) => void;
+  /** Puts in a new or changed plan. It stays on this device until the person saves it. */
+  keepPlan: (plan: Plan) => void;
   /** Puts in a plan that came from the account, so it is already saved. */
   loadPlan: (plan: Plan) => void;
   setTimeline: (plan: Plan, timeline: TimelineEntry[]) => void;
   markSaved: (id: string) => void;
+  markUnsaved: (id: string) => void;
   removePlan: (id: string) => void;
   reset: () => void;
 }
@@ -54,11 +58,13 @@ export const usePlansStore = create<PlansState>()(
       plans: {},
       order: [],
       unsaved: [],
-      requestPlan: (request) => set({ pending: { requestId: crypto.randomUUID(), request } }),
-      savePlan: (plan) => set((s) => withPlan(s, plan, true)),
+      requestPlan: (request, fromPlanId) =>
+        set({ pending: { requestId: crypto.randomUUID(), request, fromPlanId } }),
+      keepPlan: (plan) => set((s) => withPlan(s, plan, true)),
       loadPlan: (plan) => set((s) => withPlan(s, plan, false)),
       setTimeline: (plan, timeline) => set((s) => withPlan(s, { ...plan, timeline }, true)),
       markSaved: (id) => set((s) => ({ unsaved: s.unsaved.filter((x) => x !== id) })),
+      markUnsaved: (id) => set((s) => ({ unsaved: [id, ...s.unsaved.filter((x) => x !== id)] })),
       removePlan: (id) =>
         set((s) => {
           const plans = { ...s.plans };

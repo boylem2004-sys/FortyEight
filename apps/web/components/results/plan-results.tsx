@@ -16,6 +16,7 @@ import {
 } from "@fortyeight/core";
 import {
   CalendarDays,
+  ChevronUp,
   FlaskConical,
   Info,
   Pencil,
@@ -24,7 +25,6 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
@@ -32,11 +32,20 @@ import { useCanPreview } from "@/lib/hooks/use-can-preview";
 import { usePlansStore } from "@/lib/stores/plans-store";
 import { PlaceDialog } from "./place-dialog";
 import { ResultsFilters } from "./results-filters";
+import { SavePlanButton } from "./save-plan-button";
 import { SharePlan } from "./share-plan";
 import { SuggestionCard } from "./suggestion-card";
 import { Timeline } from "./timeline";
 
-export function PlanResults({ plan }: { plan: Plan }) {
+interface Props {
+  plan: Plan;
+  /** The questions, open above the plan or hidden. */
+  questions: ReactNode;
+  editing: boolean;
+  onEdit: (open: boolean) => void;
+}
+
+export function PlanResults({ plan, questions, editing, onEdit }: Props) {
   const [filters, setFilters] = useState<ResultFilters>(EMPTY_RESULT_FILTERS);
   const setTimeline = usePlansStore((s) => s.setTimeline);
   const timelineRef = useRef<HTMLElement>(null);
@@ -87,14 +96,19 @@ export function PlanResults({ plan }: { plan: Plan }) {
         </header>
         <div className="flex flex-wrap items-center gap-2">
           {plan.timeline.length > 0 && <SharePlan plan={plan} />}
-          <Button asChild variant="secondary">
-            <Link href="/plan">
-              <Pencil aria-hidden />
-              Change answers
-            </Link>
+          <Button
+            variant="secondary"
+            aria-expanded={editing}
+            aria-controls="questions"
+            onClick={() => onEdit(!editing)}
+          >
+            {editing ? <ChevronUp aria-hidden /> : <Pencil aria-hidden />}
+            {editing ? "Hide answers" : "Change answers"}
           </Button>
         </div>
       </div>
+
+      {questions}
 
       {plan.meta.fixtureData && (
         <p className="flex gap-2 glass rounded-2xl p-4 text-sm">
@@ -122,9 +136,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
           title={<h2>Nothing fit this time</h2>}
           description="Try a higher budget, other dates, or more kinds of things to do."
         >
-          <Button asChild>
-            <Link href="/plan">Change my answers</Link>
-          </Button>
+          {!editing && <Button onClick={() => onEdit(true)}>Change my answers</Button>}
         </Empty>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)] lg:items-start">
@@ -143,9 +155,14 @@ export function PlanResults({ plan }: { plan: Plan }) {
               canPreview={canPreview}
               preview={canPreview ? plan.items.find((i) => i.id === previewId) : undefined}
             />
+            <SavePlanButton planId={plan.id} />
           </section>
 
-          <section aria-labelledby="options-title" className="flex min-w-0 flex-col gap-4">
+          <section
+            id="options"
+            aria-labelledby="options-title"
+            className="scroll-mt-20 flex min-w-0 flex-col gap-4"
+          >
             <h2 id="options-title" className="text-2xl leading-none font-extrabold">
               Things to do
             </h2>

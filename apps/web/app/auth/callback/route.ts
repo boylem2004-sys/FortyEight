@@ -13,8 +13,8 @@ export async function GET(request: Request) {
 
   if (db && code) {
     const { error } = await db.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL("/plan?welcome=1", url.origin));
+    if (!error) return NextResponse.redirect(new URL("/?welcome=1", url.origin));
   }
   // Expired or reused link, or accounts are not set up. Planning still works signed out.
-  return NextResponse.redirect(new URL("/plan?signin=failed", url.origin));
+  return NextResponse.redirect(new URL("/?signin=failed", url.origin));
 }

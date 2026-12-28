@@ -5,13 +5,10 @@ import {
   firstIncompleteStep,
   groupBudgetStepSchema,
   interestsStepSchema,
-  isOnboardingStep,
-  LEGACY_ONBOARDING_STEPS,
   locationSchema,
-  nextStep,
   ONBOARDING_STEPS,
+  planFormSchema,
   preferencesSchema,
-  previousStep,
 } from "./preferences";
 
 describe("preferencesSchema", () => {
@@ -94,24 +91,12 @@ describe("onboarding steps", () => {
     expect(groupBudgetStepSchema.safeParse({ groupSize: 0, budget }).success).toBe(false);
   });
 
-  it("walks the steps in order", () => {
-    expect(nextStep("activities")).toBe("group");
-    expect(nextStep("group")).toBeNull();
-    expect(previousStep("activities")).toBeNull();
-    expect(previousStep("group")).toBe("activities");
-  });
-
-  it("recognizes step slugs", () => {
-    expect(isOnboardingStep("group")).toBe(true);
-    expect(isOnboardingStep("budget")).toBe(false);
-    expect(isOnboardingStep("location")).toBe(false);
-    expect(isOnboardingStep("dates")).toBe(false);
-  });
-
-  it("maps old step slugs to current ones", () => {
-    for (const step of Object.values(LEGACY_ONBOARDING_STEPS)) {
-      expect(isOnboardingStep(step)).toBe(true);
-    }
+  it("checks the whole planning page at once", () => {
+    const { eventTypes, interestsFreeform, groupSize, budget } = makePreferences();
+    const answers = { eventTypes, interestsFreeform, groupSize, budget };
+    expect(planFormSchema.safeParse(answers).success).toBe(true);
+    expect(planFormSchema.safeParse({ ...answers, eventTypes: [] }).success).toBe(false);
+    expect(planFormSchema.safeParse({ ...answers, groupSize: 0 }).success).toBe(false);
   });
 
   it("finds the first incomplete step", () => {

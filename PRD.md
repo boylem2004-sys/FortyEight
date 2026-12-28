@@ -35,7 +35,7 @@ Platform plan: web app first (Next.js on Vercel). iOS later (Expo / React Native
 
 ## 4. User flow
 
-> Now built as two screens: activities, then group, dates, and budget together. Location is fixed to Philadelphia (25 miles) until we cover more places.
+> Now built as one page, `/plan`: activities, group, dates, and budget together. Old `/onboarding` links redirect there. Location is fixed to Philadelphia (25 miles) until we cover more places.
 
 1. Landing page -> "Plan my weekend".
 2. Onboarding wizard (5 short steps, one question per screen, progress bar):
@@ -156,7 +156,7 @@ fortyeight/
 │  ├─ web/                    # Next.js 16 app (UI + /api/v1 route handlers)
 │  │  ├─ app/
 │  │  │  ├─ (marketing)/page.tsx
-│  │  │  ├─ onboarding/[step]/page.tsx
+│  │  │  ├─ plan/page.tsx
 │  │  │  ├─ results/[planId]/page.tsx
 │  │  │  ├─ saved/page.tsx
 │  │  │  ├─ account/page.tsx
@@ -307,7 +307,7 @@ Goal: a deployed, empty-but-real skeleton where every layer is wired.
 4. `packages/api-client`: typed client for `/api/v1/health`, `/api/v1/preferences`, `/api/v1/plans`. Takes base URL + token getter so mobile can reuse it.
 5. `apps/web`: Next.js 16 App Router, Tailwind, shadcn/ui init, TanStack Query provider, Zustand store for onboarding.
    - Landing page.
-   - Onboarding wizard (2 screens covering the answers from section 4; the place is fixed to Philadelphia, see `SERVICE_AREA`) with validation from `packages/core`. Saves to local state.
+   - Planning page (one page covering the answers from section 4; the place is fixed to Philadelphia, see `SERVICE_AREA`) with validation from `packages/core`. Saves to local state.
    - Results page that calls `POST /api/v1/plans` and renders fixture suggestions as cards.
 6. `/api/v1/health` returns `{ ok: true, version }`. `/api/v1/plans` validates input with zod and returns fixture results from stub providers.
 7. Supabase: init CLI, write migration for section 11 tables + RLS policies, generate types into `packages/db`. Add server and browser Supabase helpers. Auth middleware that accepts cookie OR bearer token.

@@ -84,7 +84,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
           <Button asChild variant="secondary">
             <Link href="/plan">
               <Pencil aria-hidden />
-              Edit
+              Change answers
             </Link>
           </Button>
         </div>
@@ -117,7 +117,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
           description="Try a higher budget, other dates, or more kinds of things to do."
         >
           <Button asChild>
-            <Link href="/onboarding/activities">Change my answers</Link>
+            <Link href="/plan">Change my answers</Link>
           </Button>
         </Empty>
       ) : (
@@ -126,7 +126,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
             id="timeline"
             ref={timelineRef}
             aria-labelledby="timeline-title"
-            className="flex scroll-mt-20 flex-col gap-3 glass glass-cream rounded-card p-4 text-panel-foreground lg:sticky lg:top-18 lg:order-last lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-5"
+            className="flex scroll-mt-20 flex-col gap-3 glass glass-panel rounded-card p-4 text-panel-foreground lg:sticky lg:top-18 lg:order-last lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-5"
           >
             <h2 id="timeline-title" className="text-2xl leading-none font-extrabold">
               Your timeline

@@ -37,13 +37,7 @@ export function Hourglass({
           <stop offset="0" stopColor="#7fbf95" />
           <stop offset="1" stopColor="var(--sand)" />
         </linearGradient>
-        <radialGradient id="hg-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="var(--sand)" stopOpacity="0.35" />
-          <stop offset="1" stopColor="var(--sand)" stopOpacity="0" />
-        </radialGradient>
       </defs>
-
-      <ellipse cx="100" cy="150" rx="170" ry="170" fill="url(#hg-glow)" />
 
       <g clipPath="url(#hg-glass)">
         <rect x="0" y="0" width="200" height="300" fill="#ffffff" fillOpacity="0.45" />

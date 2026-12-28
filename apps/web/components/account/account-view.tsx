@@ -220,9 +220,7 @@ function Answers() {
           <p className="text-muted-foreground">You haven&apos;t answered the questions yet.</p>
         )}
         <Button asChild variant="secondary">
-          <Link href="/onboarding/activities">
-            {answered ? "Change my answers" : "Answer the questions"}
-          </Link>
+          <Link href="/plan">{answered ? "Change my answers" : "Answer the questions"}</Link>
         </Button>
       </CardContent>
     </Card>

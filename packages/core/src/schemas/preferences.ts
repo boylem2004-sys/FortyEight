@@ -89,6 +89,9 @@ export const groupBudgetStepSchema = z.object({
   budget: budgetSchema,
 });
 
+/** Every question, as the one planning page asks them. */
+export const planFormSchema = activitiesStepSchema.extend(groupBudgetStepSchema.shape);
+
 export type InterestsStep = z.infer<typeof interestsStepSchema>;
 export type EventTypesStep = z.infer<typeof eventTypesStepSchema>;
 export type GroupStep = z.infer<typeof groupStepSchema>;
@@ -130,31 +133,6 @@ export const ONBOARDING_STEP_SCHEMAS = {
     .refine(hasSomeInterest, someInterestIssue),
   group: groupBudgetStepSchema,
 } as const satisfies Record<OnboardingStep, z.ZodType>;
-
-/** Old step URLs (the flow used to have more screens) and where they live now. */
-export const LEGACY_ONBOARDING_STEPS = {
-  location: "activities",
-  interests: "activities",
-  "event-types": "activities",
-  budget: "group",
-} as const satisfies Record<string, OnboardingStep>;
-
-export function isOnboardingStep(value: string): value is OnboardingStep {
-  return (ONBOARDING_STEPS as readonly string[]).includes(value);
-}
-
-export function stepIndex(step: OnboardingStep): number {
-  return ONBOARDING_STEPS.indexOf(step);
-}
-
-export function nextStep(step: OnboardingStep): OnboardingStep | null {
-  return ONBOARDING_STEPS[stepIndex(step) + 1] ?? null;
-}
-
-export function previousStep(step: OnboardingStep): OnboardingStep | null {
-  const i = stepIndex(step);
-  return i <= 0 ? null : (ONBOARDING_STEPS[i - 1] ?? null);
-}
 
 /** First step whose data is missing or invalid, or null when everything is filled in. */
 export function firstIncompleteStep(draft: unknown): OnboardingStep | null {

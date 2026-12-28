@@ -3,24 +3,20 @@ import { ChevronDown } from "lucide-react";
 
 const QUESTIONS = [
   {
-    q: "Do I need an account?",
-    a: "No. Without one, your plan stays on this device. An account lets you open it on your other devices.",
+    q: "What does it cost?",
+    a: "FortyEight is free. You pay the places themselves for tickets, food, and entry.",
   },
   {
-    q: "Is it free?",
-    a: "Yes, planning is free. Tickets, food, and entry are paid to the places themselves.",
+    q: "Do I need an account?",
+    a: "No. An account just lets you open your plans on other devices.",
   },
   {
     q: "What area does it cover?",
-    a: `Philadelphia and everything within ${SERVICE_AREA.radiusMiles} miles of it.`,
+    a: `Philadelphia and everything within ${SERVICE_AREA.radiusMiles} miles.`,
   },
   {
     q: "Where do the ideas come from?",
-    a: "Local event calendars, sports schedules, and our own list of places. Times and prices can change, so check the website link before you go.",
-  },
-  {
-    q: "How do I share a plan?",
-    a: "Add something to your timeline, then tap Share plan. Your group gets the list with days and times.",
+    a: "Local event calendars, sports schedules, and our own list of places. Check the website link before you go, since times and prices change.",
   },
 ] as const;
 
@@ -39,7 +35,6 @@ export function Questions() {
         >
           Good to know
         </h2>
-        <p className="mt-2 text-muted-foreground sm:text-lg">Quick answers before you start.</p>
       </div>
       <div className="divide-y divide-foreground/10 glass rounded-card px-5 sm:px-8">
         {QUESTIONS.map(({ q, a }) => (

@@ -1,10 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function planWith(page: Page, ...types: string[]) {
-  await page.goto("/onboarding/activities");
+  await page.goto("/plan");
   for (const type of types) await page.getByText(type, { exact: true }).click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Plan my weekend" }).click();
+  await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
 }
 
@@ -87,9 +86,9 @@ test("changing an answer keeps the timeline", async ({ page }) => {
   await page.getByRole("button", { name: "Add to weekend" }).first().click();
   await page.getByRole("button", { name: "Add to my weekend" }).click();
   const first = page.url();
-  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByRole("link", { name: "Change answers" }).click();
   await page.getByRole("button", { name: "One more person" }).click();
-  await page.getByRole("button", { name: "Plan my weekend" }).click();
+  await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
   expect(page.url()).not.toBe(first);
   await expect(timeline(page).getByRole("button", { name: /Change or remove/ })).toHaveCount(1);

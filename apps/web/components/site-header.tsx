@@ -25,10 +25,16 @@ export function SiteHeader() {
         <Link href="/" className="rounded-full" aria-label="FortyEight home">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-5">
+        <nav aria-label="Main" className="flex items-center gap-4 sm:gap-6">
+          <Link
+            href="/plan"
+            className="rounded-full text-sm font-semibold transition-colors hover:text-link"
+          >
+            Plan
+          </Link>
           <Link
             href="/#how"
-            className="rounded-full text-sm text-foreground/85 transition-colors hover:text-foreground"
+            className="rounded-full max-[22rem]:hidden text-sm text-foreground/85 transition-colors hover:text-foreground"
           >
             How it works
           </Link>

@@ -80,6 +80,8 @@ Weekend timeline (rules are in `PRD.md`, Phase 2):
 - [ ] **Icon and link preview.** (Claude) There is no browser tab icon, and links in a group chat show no picture.
 - [ ] **Database plan.** (You) Supabase is on the free plan. Check its rules on pausing quiet projects and on backups.
 - [ ] **Test on real phones.** (You) One iPhone and one Android, start to finish, including sign-in.
+- [ ] **Hero photo.** (You pick, Claude adds) One big photo of yours, people out in Philadelphia. The hourglass panel holds the spot.
+- [ ] **Add real reviews.** (You collect, Claude adds) Ask the friends who test it. Never make one up.
 - [ ] **Watch 5 friends use it.** (You) Don't help them. Write down where they stop.
 
 ## After launch

@@ -54,16 +54,27 @@ export function PlanResults({ plan }: { plan: Plan }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl text-balance">
-          Your weekend near {plan.location.label}
-        </h1>
-        <p className="text-muted-foreground">
-          {formatDateRange(dateRange)} ·{" "}
-          {preferences.groupSize === 1 ? "Just you" : `${preferences.groupSize} people`} ·{" "}
-          {budgetLabel(preferences.budget)} per person
-        </p>
-      </header>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-4xl leading-none font-extrabold text-balance sm:text-5xl 2xl:text-6xl">
+            Your weekend near {plan.location.label}
+          </h1>
+          <p className="text-muted-foreground">
+            {formatDateRange(dateRange)} ·{" "}
+            {preferences.groupSize === 1 ? "Just you" : `${preferences.groupSize} people`} ·{" "}
+            {budgetLabel(preferences.budget)} per person
+          </p>
+        </header>
+        <div className="flex flex-wrap items-center gap-2">
+          {plan.timeline.length > 0 && <SharePlan plan={plan} />}
+          <Button asChild variant="secondary">
+            <Link href="/plan">
+              <Pencil aria-hidden />
+              Edit
+            </Link>
+          </Button>
+        </div>
+      </div>
 
       {plan.meta.fixtureData && (
         <p className="flex gap-2 rounded-2xl bg-card p-4 text-sm">
@@ -85,16 +96,6 @@ export function PlanResults({ plan }: { plan: Plan }) {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {plan.timeline.length > 0 && <SharePlan plan={plan} />}
-        <Button asChild variant="secondary">
-          <Link href="/plan">
-            <Pencil aria-hidden />
-            Edit
-          </Link>
-        </Button>
-      </div>
-
       {plan.items.length === 0 ? (
         <div className="rounded-card border border-dashed border-border p-8 text-center">
           <h2 className="text-lg font-semibold">Nothing fit this time</h2>
@@ -106,14 +107,14 @@ export function PlanResults({ plan }: { plan: Plan }) {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)] lg:items-start">
           <section
             id="timeline"
             ref={timelineRef}
             aria-labelledby="timeline-title"
-            className="flex scroll-mt-20 flex-col gap-3 lg:sticky lg:top-16 lg:order-last lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
+            className="flex scroll-mt-20 flex-col gap-3 rounded-card bg-panel p-4 text-panel-foreground lg:sticky lg:top-18 lg:order-last lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:p-5"
           >
-            <h2 id="timeline-title" className="text-2xl font-semibold">
+            <h2 id="timeline-title" className="text-2xl leading-none font-extrabold">
               Your timeline
             </h2>
             <Timeline plan={plan} onPick={setPlacingId} />
@@ -121,7 +122,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
 
           <section aria-labelledby="options-title" className="flex min-w-0 flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="options-title" className="text-2xl font-semibold">
+              <h2 id="options-title" className="text-2xl leading-none font-extrabold">
                 Things to do
               </h2>
               <Button
@@ -162,7 +163,7 @@ export function PlanResults({ plan }: { plan: Plan }) {
                 </Button>
               </div>
             ) : (
-              <ol className="grid gap-3 md:grid-cols-2">
+              <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
                 {visible.map((item) => (
                   <li key={item.id}>
                     <SuggestionCard

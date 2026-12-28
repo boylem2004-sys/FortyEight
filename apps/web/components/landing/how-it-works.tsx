@@ -13,7 +13,7 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section id="how" aria-labelledby="how-it-works" className="scroll-mt-20 py-12 sm:py-section">
-      <h2 id="how-it-works" className="text-3xl font-semibold tracking-tight sm:text-5xl">
+      <h2 id="how-it-works" className="text-3xl font-extrabold sm:text-5xl">
         How it works
       </h2>
       <ol className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">

@@ -70,7 +70,7 @@ export function PlanSetup() {
   if (!hydrated) return <StepSkeleton />;
   return (
     <>
-      <div className="mx-auto max-w-content not-empty:mb-6">
+      <div className="not-empty:mb-6">
         <SignInNotice />
       </div>
       {activitiesMissing ? <StartFirst /> : <PlanSetupForm />}
@@ -177,7 +177,7 @@ function PlanSetupForm() {
                     onBlur={field.onBlur}
                     aria-invalid={sizeError ? true : undefined}
                     aria-describedby={sizeError ? "group-size-error" : undefined}
-                    className="h-11 w-14 [appearance:textfield] rounded-2xl bg-card text-center text-2xl font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/60 [&::-webkit-inner-spin-button]:appearance-none"
+                    className="h-11 w-14 [appearance:textfield] rounded-2xl bg-background text-center text-2xl font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/60 [&::-webkit-inner-spin-button]:appearance-none"
                   />
                   <Button
                     type="button"

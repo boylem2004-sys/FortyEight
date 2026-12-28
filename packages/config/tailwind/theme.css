@@ -5,56 +5,59 @@
  * can import the same file through NativeWind v5 (Tailwind v4 based), so both
  * clients share one set of colors, radii, and spacing.
  *
- * One dark theme, based on the Apple Watch style reference: a black stage,
- * charcoal cards with 28px corners, pill controls, and a single blue for the
- * main action. Text pairs (x / x-foreground) are picked to pass WCAG AA.
+ * One dark theme from five colors: slate #2f4454, maroon #2e151b, pink #da7b93,
+ * teal #376e6f, and deep green #1c3334. Each part of a screen has its own
+ * surface, so it is easy to tell apart. The other values are tints of these.
+ * Text pairs (x / x-foreground) are picked to pass WCAG AA.
  */
 
 :root {
   --radius: 0.875rem;
 
-  /* Surfaces step from black to charcoal. No shadows anywhere. */
-  --background: #000000;
-  --foreground: #f5f5f7;
+  /* Slate page, deep green cards, maroon panels (the header and the timeline). */
+  --background: #2f4454;
+  --foreground: #ffffff;
 
-  --card: #111111;
-  --card-foreground: #f5f5f7;
-  --popover: #111111;
-  --popover-foreground: #f5f5f7;
+  --card: #1c3334;
+  --card-foreground: #ffffff;
+  --popover: #1c3334;
+  --popover-foreground: #ffffff;
+  --panel: #2e151b;
+  --panel-foreground: #ffffff;
 
-  /* The one vivid color. Only for the main action on a screen. */
-  --primary: #0071e3;
-  --primary-foreground: #ffffff;
-  /* Text links on dark surfaces. Lighter than --primary so it passes AA on black. */
-  --link: #2997ff;
+  /* Pink is for the main action on a screen. */
+  --primary: #da7b93;
+  --primary-foreground: #2e151b;
+  /* Text links. Lighter than --primary so it passes AA on slate. */
+  --link: #f3afc0;
 
-  --secondary: #333336;
-  --secondary-foreground: #f5f5f7;
+  --secondary: #376e6f;
+  --secondary-foreground: #ffffff;
 
-  --muted: #1d1d1f;
-  --muted-foreground: #86868b;
+  --muted: #263a48;
+  --muted-foreground: #c3d0d4;
 
-  /* Quiet charcoal capsule for icon tiles and hover bubbles. */
-  --accent: #333336;
-  --accent-foreground: #f5f5f7;
+  /* Teal for badges and for picks on the timeline. */
+  --accent: #376e6f;
+  --accent-foreground: #ffffff;
 
-  /* Orange status color, paired with its dark wash for badges. */
-  --highlight: #ff791b;
-  --highlight-wash: #311400;
+  /* Orange means an overlap or a warning. Paired with its dark wash. */
+  --highlight: #ff9d57;
+  --highlight-wash: #2e151b;
 
-  --destructive: #ff3037;
-  --destructive-foreground: #000000;
+  --destructive: #ffa3a3;
+  --destructive-foreground: #2e151b;
 
   /* Green and red are for numbers that mean something, not decoration. */
-  --success: #00d959;
-  --warning: #ff791b;
+  --success: #7fe0b4;
+  --warning: #ff9d57;
 
-  /* Warm bronze for the hourglass sand, the one "object" color on the stage. */
-  --sand: #d9a066;
+  /* The hourglass sand. */
+  --sand: #da7b93;
 
-  --border: #333336;
-  --input: #6e6e73;
-  --ring: #2997ff;
+  --border: #55707f;
+  --input: #93a9b3;
+  --ring: #f3afc0;
 }
 
 @theme inline {
@@ -64,6 +67,8 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -93,12 +98,18 @@
   --radius-badge: 5px;
 
   /* Spacing tokens on top of Tailwind's default 0.25rem scale. */
-  --spacing-gutter: 1rem;
+  --spacing-gutter: clamp(1rem, 2.5vw, 3rem);
   --spacing-section: 2.5rem;
   --container-content: 40rem;
+  /* The widest a page gets, so very wide monitors stay readable. */
+  --container-page: 160rem;
 
-  /* SF Pro on Apple devices, the system UI font everywhere else. */
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* The app loads both fonts and sets these variables. */
+  --font-sans: var(--font-dosis), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-league-spartan), "Century Gothic", system-ui, Arial, sans-serif;
+
+  /* Dosis is narrow, so small text runs a bit larger than Tailwind's sizes. */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
 }

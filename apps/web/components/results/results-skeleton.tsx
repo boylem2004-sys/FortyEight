@@ -7,8 +7,8 @@ export function ResultsSkeleton({ label = "Loading your plan..." }: { label?: st
         {label}
       </p>
       <Skeleton className="h-9 w-2/3" />
-      <div className="grid gap-4 md:grid-cols-2">
-        {Array.from({ length: 4 }, (_, i) => (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
+        {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-44 w-full rounded-card" />
         ))}
       </div>

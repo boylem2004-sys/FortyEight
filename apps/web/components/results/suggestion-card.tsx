@@ -28,7 +28,7 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
 
   return (
     <Card
-      className="relative flex h-full flex-col gap-2 p-5 text-sm transition-shadow has-[button:hover]:ring-1 has-[button:hover]:ring-input"
+      className="relative flex h-full flex-col gap-1.5 p-4 text-sm transition-shadow has-[button:hover]:ring-1 has-[button:hover]:ring-input"
       aria-labelledby={titleId}
       role="article"
     >
@@ -41,7 +41,7 @@ export function SuggestionCard({ item, groupSize, timezone, planned, onPick }: P
         )}
       </div>
 
-      <h3 id={titleId} className="text-lg leading-snug font-semibold">
+      <h3 id={titleId} className="text-lg leading-tight font-bold">
         {item.title}
       </h3>
 

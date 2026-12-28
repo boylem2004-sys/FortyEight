@@ -37,11 +37,7 @@ export function StepShell({
   }, [step]);
 
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      className="mx-auto flex max-w-content animate-rise-in flex-col gap-8 sm:pt-8"
-    >
+    <form onSubmit={onSubmit} noValidate className="flex animate-rise-in flex-col gap-8 sm:pt-4">
       <div
         role="progressbar"
         aria-label={`Step ${index + 1} of ${total}`}
@@ -53,7 +49,7 @@ export function StepShell({
         {ONBOARDING_STEPS.map((s, i) => (
           <span
             key={s}
-            className={cn("h-1 flex-1 rounded-full", i <= index ? "bg-foreground" : "bg-secondary")}
+            className={cn("h-1 flex-1 rounded-full", i <= index ? "bg-primary" : "bg-muted")}
           />
         ))}
         <span aria-hidden className="ml-2 text-xs text-muted-foreground tabular-nums">
@@ -61,18 +57,21 @@ export function StepShell({
         </span>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-4xl font-semibold tracking-tight text-balance outline-none sm:text-5xl"
-        >
-          {title}
-        </h1>
-        {description && <p className="text-[17px] text-muted-foreground">{description}</p>}
-      </div>
+      {/* On wide screens the question sits beside its answers. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+        <div className="flex flex-col gap-2">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-4xl leading-none font-extrabold text-balance outline-none sm:text-5xl xl:text-7xl"
+          >
+            {title}
+          </h1>
+          {description && <p className="text-lg text-muted-foreground">{description}</p>}
+        </div>
 
-      <div className="flex flex-col gap-8">{children}</div>
+        <div className="flex flex-col gap-8 rounded-card bg-card p-5 sm:p-8">{children}</div>
+      </div>
 
       <div className="sticky bottom-0 -mx-gutter mt-2 flex items-center justify-between gap-3 bg-background/90 px-gutter py-4 backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:px-0">
         {prev ? (

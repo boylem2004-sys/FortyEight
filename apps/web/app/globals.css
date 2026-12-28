@@ -14,13 +14,18 @@
     @apply bg-background text-foreground;
     /* Nothing should ever cause sideways scroll. */
     overflow-x: clip;
-    letter-spacing: -0.01em;
+    font-weight: 500;
   }
 
-  /* Display type: weight 600 with tight tracking, never heavier. */
+  /* Display type: heavy, wide, and all caps for page and section titles. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
   h1,
   h2 {
-    letter-spacing: -0.02em;
+    text-transform: uppercase;
   }
 
   /* Visible focus for keyboard users everywhere. */

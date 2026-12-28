@@ -92,7 +92,7 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
         }}
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="place-title" className="text-2xl leading-tight font-semibold">
+          <h2 id="place-title" className="text-2xl leading-tight font-bold normal-case">
             {item.title}
           </h2>
           <Button
@@ -165,7 +165,7 @@ export function PlaceDialog({ plan, item, onSave, onRemove, onClose }: Props) {
             </p>
           )}
           {far.map((f) => (
-            <p key={`${f.from}-${f.to}`} className="rounded-2xl bg-secondary p-3">
+            <p key={`${f.from}-${f.to}`} className="rounded-2xl bg-background p-3">
               {f.miles} miles from {f.from === item.title ? f.to : f.from}, with{" "}
               {f.gap === 0 ? "no time" : `${f.gap} minutes`} to get there.
             </p>

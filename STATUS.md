@@ -11,7 +11,8 @@ Last updated: 2026-12-28
 **Next steps:**
 
 1. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
-2. (Claude) Start Phase 3, groups and voting.
+2. (Michael) Look over the new colors, font, and wider layout on the `michael` preview. Not merged yet.
+3. (Claude) Start Phase 3, groups and voting, once Michael is happy with the timeline and look.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
@@ -83,6 +84,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 - One shared event list, not a search per person. Cheaper, faster, and we can check it before people see it.
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
+- Colors and fonts, for now: slate page, deep green cards, maroon header and timeline, pink main buttons, teal picks, orange overlaps. League Spartan for titles, Dosis for the rest. All of it is in `packages/config/tailwind/theme.css`.
 - Simple UI over the long scroll landing page. The old one is in git history before pull request 8.
 - The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).
 - Email and password accounts, with no Google sign-in for now. Confirmation emails and "forgot password" wait for the domain in Phase 4.

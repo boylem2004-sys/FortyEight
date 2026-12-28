@@ -13,7 +13,7 @@ import { Car, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Pixels per hour. */
-const HOUR = 30;
+const HOUR = 36;
 const HEADER = 32;
 
 const hourLabel = (hour: number) => {
@@ -50,7 +50,7 @@ export function Timeline({ plan, onPick }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="overflow-x-auto rounded-card bg-card p-3"
+        className="overflow-x-auto"
         // Lets keyboard users scroll it sideways when there are many days.
         tabIndex={days.length > 3 ? 0 : undefined}
         role={days.length > 3 ? "region" : undefined}
@@ -59,7 +59,7 @@ export function Timeline({ plan, onPick }: Props) {
         <div className="flex">
           <div
             aria-hidden
-            className="sticky left-0 z-20 w-11 shrink-0 bg-card text-[11px] text-muted-foreground"
+            className="sticky left-0 z-20 w-13 shrink-0 bg-panel text-xs text-muted-foreground"
             style={{ height: height + HEADER + 8 }}
           >
             {hours
@@ -80,10 +80,7 @@ export function Timeline({ plan, onPick }: Props) {
                 key={day.date}
                 className={cn("min-w-0 flex-1 px-0.5", days.length > 3 && "min-w-24")}
               >
-                <h3
-                  className="truncate text-center text-xs font-semibold"
-                  style={{ height: HEADER }}
-                >
+                <h3 className="truncate text-center text-sm font-bold" style={{ height: HEADER }}>
                   {formatDayLabel(day.date)}
                 </h3>
                 <div className="relative" style={{ height }}>
@@ -91,7 +88,7 @@ export function Timeline({ plan, onPick }: Props) {
                     <div
                       key={h}
                       aria-hidden
-                      className="absolute inset-x-0 border-t border-border/60"
+                      className="absolute inset-x-0 border-t border-foreground/15"
                       style={{ top: (h - from) * HOUR }}
                     />
                   ))}
@@ -121,7 +118,7 @@ export function Timeline({ plan, onPick }: Props) {
         </p>
       )}
       {warnings.map((w) => (
-        <p key={`${w.from}-${w.to}`} className="flex gap-2 rounded-2xl bg-card p-3 text-sm">
+        <p key={`${w.from}-${w.to}`} className="flex gap-2 rounded-2xl bg-background p-3 text-sm">
           <Car aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
             <span className="font-semibold">Far apart.</span> {w.from} and {w.to} are {w.miles}{" "}
@@ -160,7 +157,7 @@ function Block({
       onClick={onPick}
       aria-label={`${label}. Change or remove.`}
       title={`${block.item.title}\n${when}`}
-      className="absolute overflow-hidden rounded-lg border border-card bg-primary px-1.5 py-0.5 text-left text-[11px] leading-tight text-primary-foreground hover:brightness-110 focus-visible:z-10"
+      className="absolute flex items-start overflow-hidden rounded-lg border border-panel bg-accent px-1.5 py-0.5 text-left text-[13px] leading-tight text-accent-foreground hover:brightness-110 focus-visible:z-10"
       style={{
         top: px(block.start - from * 60),
         height: Math.max(px(block.end - block.start), 15),
@@ -179,22 +176,13 @@ function Block({
       ))}
       <span
         className={cn(
-          "relative line-clamp-3 font-semibold [overflow-wrap:anywhere]",
-          block.overlaps[0]?.start === block.start && "text-background",
+          "relative line-clamp-4 font-semibold [overflow-wrap:anywhere]",
+          block.overlaps[0]?.start === block.start && "text-highlight-wash",
         )}
       >
         {block.item.title}
+        {block.estimated && <span className="font-medium"> (est.)</span>}
       </span>
-      {block.estimated && block.end - block.start >= 90 && (
-        <span
-          className={cn(
-            "relative block",
-            block.overlaps[0]?.start === block.start && "text-background",
-          )}
-        >
-          est.
-        </span>
-      )}
     </button>
   );
 }

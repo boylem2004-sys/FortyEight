@@ -34,7 +34,7 @@ export function Hourglass({
           <path d={GLASS} />
         </clipPath>
         <linearGradient id="hg-sand" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f0c896" />
+          <stop offset="0" stopColor="#f3b9c7" />
           <stop offset="1" stopColor="var(--sand)" />
         </linearGradient>
         <radialGradient id="hg-glow" cx="0.5" cy="0.5" r="0.5">

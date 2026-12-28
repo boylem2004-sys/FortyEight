@@ -66,7 +66,7 @@ test("overlapping picks are allowed, and the shared part is orange", async ({ pa
   await expect(page.locator("[data-overlap]")).toHaveCount(2);
   await expect(page.locator("[data-overlap]").first()).toHaveCSS(
     "background-color",
-    "rgb(255, 121, 27)",
+    "rgb(255, 157, 87)",
   );
   await expect(page.getByText("Orange means two picks overlap.")).toBeVisible();
 });

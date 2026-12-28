@@ -31,6 +31,7 @@ Last updated: 2026-12-28
 
 **Good to know:**
 
+- The `illustrate` skill (logos, icons, social cards) is in `.claude/skills/illustrate`, copied from `code-katz/claude-illustrate-skill` at commit `7189cde` (MIT). It does not update by itself. Generated pictures need an image tool, and none is connected.
 - After a merge, wait about 2 minutes before running a pull. One run used the old code. `/api/v1/health` shows the live commit.
 - Tixr, Etix, TicketWeb, and AXS turn automated readers away, so leave them out. A price of 0 on a ticket page is ignored, because some venues put 0 for paid shows.
 - The account browser tests all pass against a local Supabase (`pnpm db:start`) as of December 28. CI skips them.

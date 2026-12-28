@@ -18,6 +18,8 @@ Last updated: 2026-12-28
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
+**On the `michael` branch, not merged yet:** the golden retriever logo, in `brand/logo` (main, header, app icon, tab icon, one color). Sources are in `brand/MANIFEST.md`. The site does not use it yet. Next (Michael): approve it, then Claude adds it to the header and browser tab, and draws the four-dog hero picture.
+
 **Known data gaps:**
 
 - 51 of 97 concerts have no start time, and 81 have no price. Concerts and sports have no end times, so the timeline assumes them. Grid events do, and we keep them from the first refresh after December 28.

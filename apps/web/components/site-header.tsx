@@ -23,8 +23,7 @@ export function SiteHeader() {
       <PreviewStrip />
       <div className="mx-auto flex h-14 w-full max-w-page items-center justify-between px-gutter">
         <Link href="/" className="rounded-full" aria-label="FortyEight home">
-          {/* Just the mark on phones, to leave room for the tabs. */}
-          <Logo className="max-sm:[&>span]:hidden" />
+          <Logo />
         </Link>
         <SiteNav />
       </div>

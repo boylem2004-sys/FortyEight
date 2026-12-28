@@ -18,7 +18,7 @@ Last updated: 2026-12-28
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
-**On the `michael` branch, not merged yet:** the golden retriever logo in `brand/logo` (approved by Michael) and the four-dog van picture in `brand/hero` (waiting on his OK). Sources are in `brand/MANIFEST.md`. The site does not use any of it yet. Next (Michael): approve the hero, and pick "48" or "FortyEight" as the name shown. Then Claude adds them to the site.
+**On the `michael` branch, not merged yet:** the golden retriever logo with "48" in the header and footer, the browser tab and phone icons, and a link preview picture. The art is in `brand/`, with sources in `brand/MANIFEST.md`. The wide four-dog hero is drawn (`brand/hero`) but not on any page. Next (Michael): check the preview, open a pull request, and say where the hero should go, if anywhere.
 
 **Known data gaps:**
 
@@ -85,6 +85,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 
 ## Decisions
 
+- The logo says "48". The official name is FortyEight, used in titles, text, and for screen readers.
 - Plans are only saved to an account by hand. Changing answers or the timeline is temporary until then. Saving again updates the same plan. New dates make a new one, and an unsaved plan for the old dates is dropped.
 - Show every option that fits, best first. The timeline starts empty, and only the person adds to it.
 - Assumed hours and lengths live in one table in `packages/core/src/timeline.ts`, until Phase 4 brings real hours.

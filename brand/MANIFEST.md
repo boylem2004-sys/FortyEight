@@ -17,4 +17,6 @@ Where each asset came from. Everything is hand-written SVG, or PNGs made from it
 
 In the hero files each dog and prop is its own named layer. Ears are one layer per dog, all with the class `ears`.
 
+The site uses copies: `apps/web/public/logo.svg`, and `icon.svg`, `favicon.ico`, `apple-icon.png`, and `opengraph-image.png` in `apps/web/app`. If the art changes, update those too.
+
 No trademark search has been done. Do one before registering the logo.

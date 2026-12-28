@@ -18,7 +18,7 @@ Last updated: 2026-12-28
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
-**On the `michael` branch, not merged yet:** the golden retriever logo, in `brand/logo` (main, header, app icon, tab icon, one color). Sources are in `brand/MANIFEST.md`. The site does not use it yet. Next (Michael): approve it, then Claude adds it to the header and browser tab, and draws the four-dog hero picture.
+**On the `michael` branch, not merged yet:** the golden retriever logo in `brand/logo` (approved by Michael) and the four-dog van picture in `brand/hero` (waiting on his OK). Sources are in `brand/MANIFEST.md`. The site does not use any of it yet. Next (Michael): approve the hero, and pick "48" or "FortyEight" as the name shown. Then Claude adds them to the site.
 
 **Known data gaps:**
 

@@ -8,7 +8,6 @@ import {
   interestsForEventTypes,
   withServiceArea,
   SERVICE_AREA,
-  todayInTimeZone,
   upcomingWeekend,
   type DateRange,
 } from "@fortyeight/core";
@@ -31,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { getBrowserTimeZone } from "@/lib/browser";
 import { useAccount } from "@/lib/hooks/use-account";
+import { useCurrentPlan } from "@/lib/hooks/use-current-plan";
 import { useCanPreview } from "@/lib/hooks/use-can-preview";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { usePlanGeneration } from "@/lib/hooks/use-plan-generation";
@@ -38,23 +38,27 @@ import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { usePlansStore } from "@/lib/stores/plans-store";
 
 /**
- * The home page: the questions, the options, and the timeline.
+ * The home page. Someone with a plan that isn't over yet sees that plan: the
+ * questions, the options, and the timeline. Everyone else sees the photo page,
+ * and `?planner=1` opens the questions for them. `?plan=<id>` opens a certain
+ * plan, and `?discover=1` opens Discover.
  *
- * It shows the last plan used that isn't over yet, or `?plan=<id>`. Plans stay
- * on the device until the person saves one to their account. The
+ * Plans stay on the device until the person saves one to their account. The
  * questions start open when there is no plan. `?edit=1` opens them and
  * `?edit=0` hides them, so links can do it too.
  */
 export function HomeView() {
   // Plans live in device storage, so the server can only send the outline.
-  return useHydrated() ? <Planner /> : <div className="min-h-[70svh]" aria-busy="true" />;
+  return useHydrated() ? <Planner /> : <HomeOutline />;
+}
+
+/** Holds the space until we know whether to show the photo page or a plan. */
+function HomeOutline() {
+  return <div className="min-h-[70svh]" aria-busy="true" />;
 }
 
 function Planner() {
   const params = useSearchParams();
-  const account = useAccount();
-  const userId = account.status === "signed-in" ? account.userId : null;
-  const [today] = useState(() => todayInTimeZone(new Date(), getBrowserTimeZone()));
   const [building, setBuilding] = useState(false);
   /** Making the plan failed and they went back to the answers. */
   const [retry, setRetry] = useState(false);
@@ -62,19 +66,10 @@ function Planner() {
   const room = params.get("round");
   const discover = !!room || params.has("discover");
   const asked = params.get("plan");
-  // One that isn't saved comes first. It is nowhere else, so it must stay in reach.
-  const onDevice = usePlansStore((s) => {
-    const current = s.order.filter((id) => (s.plans[id]?.input.dateRange.end ?? "") >= today);
-    return current.find((id) => s.unsaved.includes(id)) ?? current[0] ?? null;
-  });
-  // Nothing here, so look for one made on another device.
-  const saved = useQuery({
-    queryKey: ["plans", userId],
-    queryFn: ({ signal }) => api.plans.list(signal),
-    enabled: userId !== null && !asked && !onDevice,
-  });
-  const planId =
-    asked ?? onDevice ?? saved.data?.plans.find((p) => p.dateRange.end >= today)?.id ?? null;
+  const current = useCurrentPlan({ enabled: !asked });
+  const { userId, today } = current;
+  const planId = asked ?? current.planId;
+  const loading = !asked && current.loading;
 
   const edit = params.get("edit");
   const editing = edit === null ? planId === null : edit === "1";
@@ -99,12 +94,16 @@ function Planner() {
     !params.has("planner") &&
     !["#options", "#timeline", "#questions"].includes(window.location.hash)
   ) {
-    return (
-      <>
-        <SignInNotice />
-        <Weekend />
-      </>
-    );
+    // The photo page is for people without a plan. Everyone else gets their plan.
+    if (loading) return <HomeOutline />;
+    if (!planId) {
+      return (
+        <>
+          <SignInNotice />
+          <Weekend />
+        </>
+      );
+    }
   }
 
   let body: ReactNode;
@@ -128,11 +127,7 @@ function Planner() {
     );
   } else if (room) {
     body = <Discover key={room} room={room} />;
-  } else if (
-    discover &&
-    edit !== "1" &&
-    (planId || (account.status !== "loading" && !saved.isLoading))
-  ) {
+  } else if (discover && edit !== "1" && !loading) {
     body = (
       <DiscoverySession
         key={JSON.stringify([asked, userId, params.get("after")])}
@@ -155,7 +150,7 @@ function Planner() {
         onSaved={onSaved}
       />
     );
-  } else if (account.status === "loading" || saved.isLoading) {
+  } else if (loading) {
     body = discover ? <DiscoverLoading /> : <HomeSkeleton />;
   } else {
     body = <NewPlan today={today} editing={editing} onEdit={setEditing} onSaved={onSaved} />;

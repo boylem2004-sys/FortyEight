@@ -4,12 +4,17 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { CircleUserRound } from "lucide-react";
+import { useCurrentPlan } from "@/lib/hooks/use-current-plan";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 
 export function SiteNav() {
   const path = usePathname();
   const params = useSearchParams();
   const bar = useRef<HTMLElement>(null);
   const plan = params.get("plan");
+  // The home page shows your plan when you have one, so the Plan tab is on.
+  const current = useCurrentPlan({ enabled: path === "/" && !plan });
+  const showsPlan = useHydrated() && current.planId !== null;
   const suffix = plan ? "&plan=" + encodeURIComponent(plan) : "";
   const links = [
     ["Plan", "/?planner=1" + suffix],
@@ -26,7 +31,7 @@ export function SiteNav() {
           ? -1
           : params.has("discover") || params.has("round")
             ? 1
-            : plan || params.has("planner") || params.has("edit")
+            : plan || params.has("planner") || params.has("edit") || showsPlan
               ? 0
               : -1;
 

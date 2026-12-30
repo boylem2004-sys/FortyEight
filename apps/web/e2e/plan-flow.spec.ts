@@ -187,7 +187,6 @@ test("the answers open and close on the page, without losing the plan", async ({
   // Coming back lands on the plan.
   await page.goto("/how-it-works");
   await page.getByRole("link", { name: "FortyEight home" }).click();
-  await page.getByRole("link", { name: "Plan My Weekend", exact: true }).click();
   await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
 });
 
@@ -226,4 +225,25 @@ test("a failed save keeps the new answers and the old plan", async ({ page }) =>
   await page.getByRole("button", { name: "Change my answers" }).click();
   await expect(page.getByLabel("People going, with you")).toHaveValue("5");
   await expect(page.getByText("4 people")).toBeVisible();
+});
+
+test("the home page is the photo page until there is a plan, then it is the plan", async ({
+  page,
+}) => {
+  const photoPage = page.getByRole("heading", { level: 1, name: /this weekend/i });
+  await page.goto("/");
+  await expect(photoPage).toBeVisible();
+  await page.getByRole("link", { name: "Plan My Weekend", exact: true }).click();
+  await page.getByText("Restaurants", { exact: true }).click();
+  await page.getByRole("button", { name: "Show my options" }).click();
+  await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
+  await expect(photoPage).toHaveCount(0);
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await expect(menu.getByRole("link", { name: "Plan", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });

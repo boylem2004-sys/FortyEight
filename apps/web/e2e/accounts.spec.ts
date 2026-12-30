@@ -282,7 +282,7 @@ test("plans and answers follow you to another device", async ({ page, browser })
   await signIn(phone, email);
   await expect(phone.getByText("5 people")).toBeVisible();
   // The latest plan opens on its own.
-  await phone.goto("/?planner=1");
+  await phone.goto("/");
   await expect(phone.getByRole("button", { name: /Change or remove/ })).toHaveCount(1);
 
   // Taking the pick off there, and saving, takes it off here too.

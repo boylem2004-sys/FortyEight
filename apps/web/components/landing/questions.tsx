@@ -4,6 +4,14 @@ import { WeekendCountdown } from "./weekend-countdown";
 
 const QUESTIONS = [
   {
+    q: "How does Discover work?",
+    a: "Swipe right on categories you like, then flip an activity for details. Pass or save your favorites and pick a time for anything you want to add to your weekend.",
+  },
+  {
+    q: "Can my friends vote without an account?",
+    a: "Yes. Choose Discover With Friends and share your invite. Everyone sees the same cards. Votes stay private until the round closes, when everyone with the link can see names and likes.",
+  },
+  {
     q: "What does it cost?",
     a: "FortyEight is free. You pay the places themselves for tickets, food, and entry.",
   },

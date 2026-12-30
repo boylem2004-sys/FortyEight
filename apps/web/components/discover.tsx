@@ -201,7 +201,7 @@ export function Discover({ plan, room, existing, restart }: {
   const { dateRange, timezone } = source.input;
   const original = room && localStorage.getItem("discover:source:" + room);
   const nextPlan = original && plans[original] ? original : null;
-  const target = existing ?? (plan && (plans[plan.id] ?? plan)) ?? (nextPlan ? plans[nextPlan] : undefined) ?? order.map(id => plans[id]).find(p => p && p.input.timezone === timezone &&
+  const target = existing ?? (plan && plans[plan.id]) ?? (nextPlan ? plans[nextPlan] : undefined) ?? order.map(id => plans[id]).find(p => p && p.input.timezone === timezone &&
     p.input.dateRange.start === dateRange.start && p.input.dateRange.end === dateRange.end) ?? source;
   const timeline = placing && !target.items.some(i => i.id === placing.id)
     ? { ...target, items: [...target.items, placing] } : target;
@@ -266,7 +266,7 @@ export function Discover({ plan, room, existing, restart }: {
       </>}
     </div>}
     {plan && cards.length > 0 && !hosting &&
-      <Button className="w-full" variant="outline" onClick={() => host(true)}><Users />Discover With Friends</Button>}
+      <Button className="w-full" variant="outline" onClick={() => { host(true); report(""); }}><Users />Discover With Friends</Button>}
     {state?.host && !closed && <input readOnly aria-label="Invitation link" value={invite}
       className="w-full rounded-xl bg-white p-3 text-sm" onFocus={e => e.target.select()} />}
     {showName ? <form className={panel} onSubmit={e => {
@@ -288,7 +288,7 @@ export function Discover({ plan, room, existing, restart }: {
           value={name} onChange={e => rename(e.target.value)} autoComplete="nickname" />
       </label>
       <Button type="submit" disabled={busy || !name.trim()}>{room ? "Join round" : "Create invite"}</Button>
-      {hosting && <Button type="button" variant="outline" onClick={() => host(false)}>Cancel</Button>}
+      {hosting && <Button type="button" variant="outline" onClick={() => { host(false); report(""); }}>Cancel</Button>}
     </form> : !cards.length ? <p>No matches yet. Try different dates or a wider budget.</p> :
       !closed && state?.submitted ? <p className={panel}>Your votes are in. Return with this link to check results.</p> :
       !closed && current ? <>
@@ -331,7 +331,14 @@ export function Discover({ plan, room, existing, restart }: {
             </p>}
             <details>
               <summary className="cursor-pointer text-xl font-bold">{item.title}</summary>
-              {room && <p className="my-2 font-semibold">{names.join(", ") || "No likes"}</p>}
+              {room && <div className="my-3 flex flex-wrap gap-2">
+                {!names.length && <p>No likes</p>}
+                {names.map((person, i) => <span className="inline-flex items-center gap-2 rounded-full bg-white pr-3 font-semibold" key={person}>
+                  <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary text-white"
+                    style={{ animation: "pop-in .35s " + i * 45 + "ms backwards" }}>{person.slice(0, 1).toUpperCase()}</span>
+                  {person}
+                </span>)}
+              </div>}
               <Details plan={source} item={item} />
             </details>
             <div className="flex flex-wrap gap-2">

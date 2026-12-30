@@ -27,6 +27,7 @@ export function VenueVisual({ item }: { item: Suggestion }) {
             key={photo.url}
             src={photo.url}
             alt=""
+            loading="lazy"
             referrerPolicy="no-referrer"
             draggable={false}
             className={"absolute inset-0 size-full object-cover object-center motion-safe:transition-opacity " +

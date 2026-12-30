@@ -107,6 +107,9 @@ function Planner() {
     );
   } else if (room) {
     body = <Discover key={room} room={room} />;
+  } else if (discover && edit !== "1" && (planId || (account.status !== "loading" && !saved.isLoading))) {
+    body = <DiscoverySession key={JSON.stringify([asked, userId, params.get("after")])}
+      initialPlan={planId} today={today} userId={userId} onSaved={onSaved} />;
   } else if (planId) {
     body = (
       <StoredPlan
@@ -122,8 +125,6 @@ function Planner() {
     );
   } else if (account.status === "loading" || saved.isLoading) {
     body = discover ? <DiscoverLoading /> : <HomeSkeleton />;
-  } else if (discover && edit !== "1") {
-    body = <QuickDiscover today={today} userId={userId} />;
   } else {
     body = <NewPlan today={today} editing={editing} onEdit={setEditing} onSaved={onSaved} />;
   }
@@ -140,6 +141,19 @@ function Planner() {
       <div className="mode-page" key={discover ? "discover" : "plan"}>{body}</div>
     </>
   );
+}
+
+// Keep the starting context stable when the first timeline pick creates a device plan.
+function DiscoverySession({ initialPlan, userId, today, onSaved }: {
+  initialPlan: string | null;
+  userId: string | null;
+  today: string;
+  onSaved: () => void;
+}) {
+  const [id] = useState(initialPlan);
+  return id
+    ? <StoredPlan planId={id} discover retry={false} editing={false} onEdit={() => {}} onSaved={onSaved} />
+    : <QuickDiscover today={today} userId={userId} />;
 }
 
 function DiscoverLoading() {

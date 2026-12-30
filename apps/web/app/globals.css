@@ -404,3 +404,32 @@ details[open]>:not(summary){animation:arrive .26s ease-out}
  .story-fan .print-paper{transform:none}
  .unanimous:after{display:none}
 }
+
+body:has(.discovery) main#main{padding-top:16px}
+.discovery header>h1{font-size:clamp(32px,4.8svh,48px)}
+.discovery header{line-height:1.18}
+.discovery header .mix-details{display:inline-block;margin:4px 9px}
+.discovery .mix-details[open]{display:block}
+.discovery header button,.discovery header a{font-size:14px}
+.discovery>.swipe-stack{margin-top:21px;margin-bottom:22px}
+.discovery .vote-actions button{min-height:48px}
+.discovery .live-card article>div.grid{min-height:clamp(262px,calc(100svh - 450px),426px)}
+.discovery .live-card article>div.grid>div:first-child>div.relative{gap:48px}
+.discovery:has(.swipe-stack)>*{margin-bottom:10px}
+.discovery:has(.swipe-stack)>.swipe-stack{margin-bottom:24px}
+.discovery .live-card article[aria-live]{min-height:clamp(278px,calc(100svh - 392px),426px)}
+body:has(.discovery){background:#e8f3db;transition:background-color .45s}
+body:has(.discovery [data-direction=no]){background-color:#ffe5d7}
+body:has(.discovery [data-direction=yes]){background-color:#ccf5d0}
+@media(max-width:460px){
+ .discovery header .mix-details{display:block}
+ .discovery header>p{font-size:14px}
+ .discovery .live-card h2{font-size:1.5rem}
+ .weekend-bar img{max-width:18vw}
+}
+@media(max-width:355px){.weekend-nav a{padding-inline:5px;font-size:12px}.weekend-bar{padding-left:8px}}
+#steps img{transition:rotate .45s,scale .45s}
+#steps img:hover{rotate:-3deg;scale:1.025}
+#steps li{animation:arrive .5s backwards}
+#steps li:nth-child(2){animation-delay:.1s}
+#steps li:nth-child(3){animation-delay:.2s}

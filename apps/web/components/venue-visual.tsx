@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Suggestion } from "@fortyeight/core";
 import { CategoryImage } from "./category-image";
+import { activityImage } from "@/lib/activity-image";
 import { venuePhotos } from "@/lib/venue-photos";
 
 export function VenueVisual({ item }: { item: Suggestion }) {
@@ -12,10 +13,10 @@ export function VenueVisual({ item }: { item: Suggestion }) {
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-teal-700 via-emerald-900 to-slate-950">
-      <CategoryImage type={item.category} />
+      <CategoryImage type={activityImage(item)} />
       {!loaded && (
         <span className="absolute top-5 right-4 z-20 rounded-full bg-black/65 px-3 py-1 text-xs font-semibold text-white">
-          Category image
+          Illustration
         </span>
       )}
       {photo && (

@@ -1,5 +1,7 @@
 import type { Category, EventType } from "@fortyeight/core";
 import Image from "next/image";
+import { activityTiles } from "@/lib/activity-image";
+import activities from "./activity-grid.png";
 import grid from "./category-grid.png";
 
 // The bundled illustration grid is four columns wide, in reading order.
@@ -21,8 +23,11 @@ const tiles: Record<EventType | Category, number> = {
   nightlife: 13,
 };
 
-export function CategoryImage({ type }: { type: EventType | Category }) {
-  const tile = tiles[type] ?? tiles.other;
+export function CategoryImage({ type }: { type: EventType | Category | keyof typeof activityTiles }) {
+  const specific = Object.hasOwn(activityTiles, type);
+  const sheet = specific ? activities : grid;
+  const tile = specific ? activityTiles[type as keyof typeof activityTiles] :
+    tiles[type as EventType | Category] ?? tiles.other;
   const col = tile % 4;
   const row = Math.floor(tile / 4);
   return (
@@ -32,7 +37,7 @@ export function CategoryImage({ type }: { type: EventType | Category }) {
       <div className="absolute top-1/2 left-1/2 aspect-square -translate-x-1/2 -translate-y-1/2"
         style={{ width: "max(103cqw, 103cqh)" }}>
         <Image
-          src={grid}
+          src={sheet}
           alt=""
           loading="eager"
           draggable={false}
@@ -40,9 +45,9 @@ export function CategoryImage({ type }: { type: EventType | Category }) {
           style={{ width: "400%", left: -100 * col + "%", top: -100 * row + "%" }}
           onError={event => {
             const image = event.currentTarget;
-            if (image.getAttribute("src") === grid.src) return;
+            if (image.getAttribute("src") === sheet.src) return;
             image.removeAttribute("srcset");
-            image.src = grid.src;
+            image.src = sheet.src;
           }}
         />
       </div>

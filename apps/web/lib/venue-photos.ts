@@ -546,6 +546,12 @@ export function venuePhotos(item: Suggestion) {
     : byName.get(normalize(item.venueName ?? "")) ?? byName.get(normalize(item.title));
   const candidates: { url: string; source: string | null }[] = [];
   if (match) candidates.push({ url: match.url, source: match.source });
+  if (match?.slug === "movement-callowhill") {
+    candidates.push({
+      url: "https://movementgyms.com/app/uploads/sites/56/2023/10/CAL_Facility_People2.jpg",
+      source: "https://movementgyms.com/callowhill/",
+    });
+  }
   if (match?.slug === "mcgillins") {
     candidates.push({
       url: "https://www.irishcentral.com/uploads/article-v2/2025/12/168928/MI_McGillin_s_Old_Ale_House_via_their_FB.jpg?t=1765453704",

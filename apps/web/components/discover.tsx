@@ -108,7 +108,7 @@ function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes:
   </div>;
 }
 
-export function Discover({ plan, room }: { plan?: Plan; room?: string }) {
+export function Discover({ plan, room, quick }: { plan?: Plan; room?: string; quick?: boolean }) {
   const after = useSearchParams().get("after");
   const [state, update] = useState<Snapshot>();
   const [error, report] = useState("");
@@ -196,7 +196,7 @@ export function Discover({ plan, room }: { plan?: Plan; room?: string }) {
     <header className="space-y-1 text-center">
       <h1 className="text-4xl font-extrabold">{closed ? "Group matches" : room ? "Discover with friends" : "Discover"}</h1>
       <p>{source.location.label} · {formatDateRange(dateRange)} {source.meta.fixtureData && "· Sample data"}</p>
-      {plan && <Link className={link} href={"/?discover=1&edit=1&plan=" + plan.id}>Change my answers</Link>}
+      {plan && <Link className={link} href={quick ? "/?discover=1&edit=1" : "/?discover=1&edit=1&plan=" + plan.id}>Customize my cards</Link>}
     </header>
     {error && <p role="status" className={panel}>{error}</p>}
     {state && <div className={panel}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { ApiClientError } from "@fortyeight/api-client";
-import { SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
+import { EVENT_TYPES, interestsForEventTypes, withServiceArea, SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
@@ -113,7 +113,9 @@ function Planner() {
       />
     );
   } else if (account.status === "loading" || saved.isLoading) {
-    body = <HomeSkeleton />;
+    body = discover ? <DiscoverLoading /> : <HomeSkeleton />;
+  } else if (discover && edit !== "1") {
+    body = <QuickDiscover today={today} userId={userId} />;
   } else {
     body = <NewPlan today={today} editing={editing} onEdit={setEditing} onSaved={onSaved} />;
   }
@@ -134,11 +136,56 @@ function Planner() {
           </Link>;
         })}
       </nav>
-      {discover && !room && !planId && !building && (
+      {discover && !room && !planId && !building && edit === "1" && (
         <p className="mb-4 text-center font-semibold">Choose your dates, interests and budget to start swiping.</p>
       )}
       {body}
     </>
+  );
+}
+
+function DiscoverLoading() {
+  return (
+    <section className="mx-auto max-w-lg space-y-4 text-center" role="status">
+      <h1 className="text-4xl font-extrabold">Discover</h1>
+      <p>Shuffling things to do around Philly this weekend…</p>
+      <Skeleton className="h-96 rounded-card" />
+    </section>
+  );
+}
+
+// Browse without creating a saved weekend or changing the planner's answers.
+function QuickDiscover({ today, userId }: { today: string; userId: string | null }) {
+  const draft = useOnboardingStore((s) => s.draft);
+  const eventTypes = draft.eventTypes.length ? draft.eventTypes : [...EVENT_TYPES];
+  const input = {
+    timezone: getBrowserTimeZone(),
+    dateRange: upcomingWeekend(today),
+    preferences: withServiceArea({
+      ...draft,
+      eventTypes,
+      interests: draft.interests.length ? draft.interests : interestsForEventTypes(eventTypes),
+    }),
+  };
+  const query = useQuery({
+    queryKey: ["discover", userId, input],
+    queryFn: async () => (await api.plans.create(input)).plan,
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+  });
+  if (query.data) return <Discover key={query.data.id} plan={query.data} quick />;
+  if (!query.isError) return <DiscoverLoading />;
+  return (
+    <section className="mx-auto max-w-lg space-y-4 text-center">
+      <h1 className="text-4xl font-extrabold">Discover</h1>
+      <p role="alert">
+        {query.error instanceof ApiClientError ? query.error.message : "Couldn’t load activities."}
+      </p>
+      <Button onClick={() => query.refetch()}>Try again</Button>
+      <Button asChild variant="outline">
+        <Link href="/?discover=1&edit=1">Choose dates and interests</Link>
+      </Button>
+    </section>
   );
 }
 

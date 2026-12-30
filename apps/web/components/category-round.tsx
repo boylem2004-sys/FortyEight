@@ -3,7 +3,7 @@
 import { EVENT_TYPES, EVENT_TYPE_LABELS, type EventType } from "@fortyeight/core";
 import { Heart, RotateCcw, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { EVENT_TYPE_ICONS } from "@/lib/activity-icons";
+import { CategoryImage } from "./category-image";
 import { Button } from "./ui/button";
 
 const examples: Record<EventType, string> = {
@@ -53,7 +53,6 @@ export function CategoryRound({ onFinish }: { onFinish: (types: EventType[]) => 
     );
   }
 
-  const Icon = EVENT_TYPE_ICONS[type];
   return (
     <section className="mx-auto max-w-lg space-y-4 overflow-hidden px-1 pb-8">
       <header className="space-y-1 text-center">
@@ -72,7 +71,7 @@ export function CategoryRound({ onFinish }: { onFinish: (types: EventType[]) => 
         ))}
       </div>
       <article key={type} aria-live="polite"
-        className="glass relative flex min-h-72 touch-pan-y cursor-grab flex-col items-center justify-center gap-4 rounded-card p-6 text-center select-none"
+        className="relative flex min-h-[clamp(20rem,48svh,26rem)] touch-pan-y cursor-grab flex-col justify-end overflow-hidden rounded-card bg-emerald-950 p-6 text-white shadow-lg select-none"
         style={{ transform: "translateX(" + offset + "px) rotate(" + offset / 24 + "deg)" }}
         onPointerDown={e => {
           if (!e.isPrimary || e.button !== 0) return;
@@ -90,12 +89,18 @@ export function CategoryRound({ onFinish }: { onFinish: (types: EventType[]) => 
           drag(0);
           if (Math.abs(dx) >= 65) vote(dx > 0);
         }}>
-        <span className="grid size-24 place-items-center rounded-full bg-primary text-primary-foreground">
-          <Icon className="size-12" aria-hidden />
-        </span>
-        <h2 className="text-3xl font-extrabold">{EVENT_TYPE_LABELS[type]}</h2>
-        <p>{examples[type]}</p>
-        {Math.abs(offset) >= 30 && <strong className="absolute top-4 right-4">{offset > 0 ? "Explore" : "Skip"}</strong>}
+        <CategoryImage type={type} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent" />
+        <div className="relative space-y-1">
+          <h2 className="text-3xl leading-tight font-extrabold sm:text-4xl">{EVENT_TYPE_LABELS[type]}</h2>
+          <p className="text-base font-semibold">{examples[type]}</p>
+        </div>
+        {Math.abs(offset) >= 30 && (
+          <strong className={"absolute top-5 right-5 rounded-full px-4 py-2 " +
+            (offset > 0 ? "bg-emerald-800" : "bg-rose-800")}>
+            {offset > 0 ? "Explore" : "Skip"}
+          </strong>
+        )}
       </article>
       <div className="grid grid-cols-2 gap-3">
         <Button variant="outline" onClick={() => vote(false)}><X aria-hidden /> Skip</Button>

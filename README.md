@@ -8,7 +8,7 @@ Weekend planner. Tell it where you are, what your group likes, how many of you t
 
 ## Run it locally
 
-Requirements: Node 22.12+ and pnpm 10 (`corepack enable` sets up pnpm from `package.json`).
+Requirements: Node 22.18+ and pnpm 10 (`corepack enable` sets up pnpm from `package.json`).
 
 ```bash
 pnpm install
@@ -25,10 +25,11 @@ Open http://localhost:3000. No env vars needed to run with sample data. To add t
 | Command                                  | What it does                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------ |
 | `pnpm dev`                               | Web app with hot reload                                            |
+| `pnpm check`                             | Everything GitHub checks. Run it before you push.                  |
 | `pnpm build`                             | Production build of everything                                     |
 | `pnpm typecheck`                         | TypeScript across all packages                                     |
 | `pnpm lint`                              | ESLint across all packages                                         |
-| `pnpm test`                              | Vitest unit tests (`packages/*`)                                   |
+| `pnpm test`                              | Unit tests (`packages/*` and `apps/web/lib`)                       |
 | `pnpm test:e2e`                          | Playwright smoke tests for the web app                             |
 | `pnpm format` / `pnpm format:check`      | Prettier                                                           |
 | `pnpm db:start` / `db:stop` / `db:reset` | Local Supabase (needs Docker)                                      |
@@ -54,7 +55,7 @@ packages/config     Shared tsconfig, ESLint, Prettier, Tailwind theme
 supabase/           Supabase CLI config + SQL migrations
 ```
 
-Rules for where code goes are in [`CLAUDE.md`](./CLAUDE.md).
+Rules for working in the code are in [`AGENTS.md`](./AGENTS.md). Claude and ChatGPT both follow it.
 
 ## API (v1)
 
@@ -169,6 +170,17 @@ The draft PR is also where you see the CI checks (green check or red X) and wher
 ### When you both changed the same thing (conflicts)
 
 If you both edited the same lines, GitHub says the PR "has conflicts" and won't let you merge. Tell Claude: "Update `liam` with the latest `main` and resolve the conflicts." Then check the preview again. Updating your branch from `main` often keeps conflicts small.
+
+### Two AI tools, one set of rules
+
+Michael uses Claude and Liam uses ChatGPT. [`AGENTS.md`](./AGENTS.md) holds the rules for both, so their code matches.
+
+- **Codex** (ChatGPT's coding tool) reads `AGENTS.md` by itself. **Claude Code** reads `CLAUDE.md`, which loads `AGENTS.md`.
+- **In a plain ChatGPT chat**, nothing loads by itself. Start with: "Read `AGENTS.md` and `STATUS.md` first and follow them."
+- **Run `pnpm install` after pulling.** It turns on checks that run on your computer: each commit gets formatted, and a push with type, lint, or test errors is stopped.
+- **To change a rule**, tell either tool: "Add this to `AGENTS.md`."
+
+Where this file says "tell Claude", Liam can tell ChatGPT the same thing.
 
 ### Working with Claude Code
 

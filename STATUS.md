@@ -1,6 +1,6 @@
 # Status
 
-Where the project stands. What is left is in `TODO.md`. Claude keeps this current (see `CLAUDE.md`), so a new session can start from here. Never put secret values in this file.
+Where the project stands. What is left is in `TODO.md`. Claude and ChatGPT keep this current (see `AGENTS.md`), so a new session can start from here. Never put secret values in this file.
 
 Last updated: 2026-12-30
 
@@ -18,11 +18,13 @@ Last updated: 2026-12-30
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
-**On the `liam` branch, not merged yet (pull request 23):** Liam's redesign. `/` is now a photo landing page and the planner moved to `/?planner=1`. New Discover page (`/?discover=1`) to swipe on activities, alone or with friends. The header has plain links instead of dropdowns. The browser tests were updated to match, and the "Pick at least one" message shows on phones again.
+**On the `liam` branch, not merged yet (pull request 23):** Liam's redesign. `/` shows your plan if you have one that isn't over, and a photo page if you don't. `/?planner=1` opens the questions. New Discover page (`/?discover=1`) to swipe on activities, alone or with friends. The header has plain links instead of dropdowns. The browser tests were updated to match, and the "Pick at least one" message shows on phones again.
 
 **Before Discover With Friends works:** run `supabase/migrations/20261230010000_discovery.sql` on the live database. As of December 30 the `discovery_rounds` table is not there, so shared rounds say they are unavailable. Swiping alone does not need it.
 
-**To clean up later:** `/plan` and `/onboarding` links land on the landing page, not the planner. The two tests in `apps/web/lib/*.test.mjs` pass but `pnpm test` does not run them. Discover has no browser tests, and its API skips the shared schema and `jsonOk` rules in `CLAUDE.md`.
+**To clean up later:** `/plan` and `/onboarding` links land on the photo page for people without a plan, not on the questions. Discover has no browser tests, and its API skips the shared schema and `jsonOk` rules in `AGENTS.md`.
+
+**Shared rules for both AI tools (December 30):** Michael uses Claude and Liam uses ChatGPT, and both follow `AGENTS.md`. Git hooks format each commit and check each push, and `pnpm check` runs everything GitHub does. Next (Liam): pull, then run `pnpm install` once to turn the hooks on.
 
 **Known data gaps:**
 
@@ -97,7 +99,7 @@ Set each for Production and Preview (`CRON_SECRET` only needs Production), then 
 - The city's calendar API blocks our requests, so it is left out.
 - Philadelphia only, 25 miles: `SERVICE_AREA` in `packages/core/src/service-area.ts`. More cities means bringing back a location question.
 - Colors and fonts, for now: a light theme in mint, greens, and sage with black accents, on clear glass panels. Black is the main button, green is anything chosen, orange is an overlap. League Spartan for titles, Dosis for the rest. Colors are in `packages/config/tailwind/theme.css`, glass and hover effects in `apps/web/app/globals.css`.
-- The home page is the planner. As few pages as possible. The questions open and close on it.
+- The home page is your plan if you have one, and the photo page if you don't. As few pages as possible. The questions open and close on it.
 - No reviews or user numbers on the site until they are real.
 - No landing page. Older ones are in git history (the long scroll one before pull request 8, the short one in pull request 18).
 - The MVP is Phases 0 to 5, open to friends and strangers. The iPhone app, maps, paid tier, and tickets come after (Phases 6 to 9).

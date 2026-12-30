@@ -2,7 +2,7 @@
 
 What is left, by phase. `STATUS.md` says how things are now, and `PRD.md` section 12 says what each phase is for. Check a box when it is done, and delete the item once nobody needs to see it. Never put secret values here.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-30
 
 **Who:** (You) means Michael or Liam. (Claude) means ask Claude to do it.
 
@@ -18,7 +18,7 @@ The phase is done. These are upkeep.
 - [ ] **Check the place list.** (You) Visitors see it now. Read `packages/core/src/providers/curated.ts`, or look through plans on the site. Claude wrote it from general knowledge, so check that each place is still open, and that its price, link, and spot are right. Add your own favorites.
 - [ ] **Keep the big-event list going.** (You pick, Claude adds) `packages/core/src/feeds/big-events.ts` has 6 events through March. Details came from web search results, so click each link once. Add these when their dates are official: Lunar New Year parade (February), St. Patrick's Day Parade (March), Penn Relays (April), Broad Street Run (May).
 - [ ] **Know when it breaks.** (Claude) Get an alert when a pull fails, when it saves far fewer events than usual, or when the site has errors. Today someone has to go look in Vercel.
-- [ ] **Protect `main`.** (You) No rules are on, so anyone with access can push straight to the live site. Steps are in `README.md` under "One-time GitHub setup". Turn off squash and rebase merging there too.
+- [x] **Protect `main`.** (You) On since December 30. Changes need a pull request, both checks have to pass, and only merge commits are allowed.
 
 ## Phase 2: Accounts and the weekend timeline (now)
 

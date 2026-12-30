@@ -6,27 +6,21 @@ Last updated: 2026-12-30
 
 ## Pick up here
 
-**Just finished:** Phase 2, accounts and the weekend timeline, merged to `main` on December 28. Plans show everything that fits instead of 10 picks. People add options to a timeline and set the times with sliders. The live database has both updates it needs. The new light glass design and full-width layout went live the same day.
+**Just finished:** Liam's redesign and Discover, merged to `main` and live on December 30 (pull request 23). `/` shows your plan if you have one that isn't over, and a photo page if you don't. `/?planner=1` opens the questions, and `/?plan=<id>` opens a certain plan. Discover (`/?discover=1`) lets people swipe on activities, alone or with friends. The header has plain links: Plan, Discover, How It Works, and Account.
 
-**Also merged to `main` on December 28 (pull request 19):** the home page is now the planner. The questions sit in a panel at the top that opens and closes on the page, over the options and the timeline. New people see it open. Saving hides it. "Change answers" opens it again. The home page shows your latest plan that isn't over yet, and `/?plan=<id>` opens a certain one. `/plan`, `/onboarding`, and `/results` links redirect. The site is down to three pages: home, `/how-it-works`, and `/account`. The header has Plan, How it works, and Account tabs with dropdowns.
+**Before that:** Phase 2, accounts and the weekend timeline, on December 28. Plans show everything that fits. People add options to a timeline and set the times with sliders.
+
+**How we work now:** Michael uses Claude and Liam uses ChatGPT (Codex), and both follow `AGENTS.md`. Git hooks format each commit and check each push, once `pnpm install` has run on that computer. `pnpm check` runs everything GitHub does. `main` is protected: changes need a pull request, and both checks have to pass.
 
 **Next steps:**
 
-1. (Michael) Check the new home page on the live site. Ask Liam if the footer may show his name.
+1. (Michael and Liam) Try Discover With Friends on two phones. Its table, `discovery_rounds`, went into the live database on December 30, and no real round has been tried yet. Ask Liam if the footer may show his name.
 2. (Michael) Try the timeline on the live site, signed in, on a phone and a computer. Do the assumed hours feel right? Is the full list too much scrolling?
 3. (Claude) Start Phase 3, groups and voting, once Michael says so. He wants the timeline and look right first.
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
-**On the `liam` branch, not merged yet (pull request 23):** Liam's redesign. `/` shows your plan if you have one that isn't over, and a photo page if you don't. `/?planner=1` opens the questions. New Discover page (`/?discover=1`) to swipe on activities, alone or with friends. The header has plain links instead of dropdowns. The browser tests were updated to match, and the "Pick at least one" message shows on phones again.
-
-**Discover With Friends:** its table, `discovery_rounds`, was added to the live database on December 30. Try a round on two phones.
-
-**Next (Michael):** turn on protection for `main` by uploading `.github/rulesets/protect-main.json`. Steps are in `README.md` under "One-time GitHub setup".
-
 **To clean up later:** `/plan` and `/onboarding` links land on the photo page for people without a plan, not on the questions. Discover has no browser tests, and its API skips the shared schema and `jsonOk` rules in `AGENTS.md`.
-
-**Shared rules for both AI tools (December 30):** Michael uses Claude and Liam uses ChatGPT, and both follow `AGENTS.md`. Git hooks format each commit and check each push, and `pnpm check` runs everything GitHub does. Next (Liam): pull, then run `pnpm install` once to turn the hooks on.
 
 **Known data gaps:**
 

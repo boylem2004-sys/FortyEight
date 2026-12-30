@@ -7,6 +7,7 @@ import { AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { Discover } from "@/components/discover";
 import { SignInNotice } from "@/components/account/sign-in-notice";
 import { PlanQuestions } from "@/components/plan/plan-questions";
 import { PlanResults } from "@/components/results/plan-results";
@@ -46,6 +47,8 @@ function Planner() {
   /** Making the plan failed and they went back to the answers. */
   const [retry, setRetry] = useState(false);
 
+  const room = params.get("round");
+  const discover = !!room || params.has("discover");
   const asked = params.get("plan");
   // One that isn't saved comes first. It is nowhere else, so it must stay in reach.
   const onDevice = usePlansStore((s) => {
@@ -71,7 +74,7 @@ function Planner() {
   };
   const onSaved = () => {
     setBuilding(true);
-    showUrl(planParams(asked));
+    showUrl(planParams(asked, discover));
     window.scrollTo({ top: 0 });
   };
 
@@ -81,25 +84,28 @@ function Planner() {
       <BuildPlan
         onDone={(id) => {
           // Opened by its address? Stay on it, also when new dates gave it a new id.
-          if (asked) showUrl(planParams(id));
+          if (asked || discover) showUrl(planParams(id, discover));
           setRetry(false);
           setBuilding(false);
         }}
         onChange={() => {
           setRetry(true);
           setBuilding(false);
-          const next = planParams(asked);
+          const next = planParams(asked, discover);
           next.set("edit", "1");
           showUrl(next);
         }}
       />
     );
+  } else if (room) {
+    body = <Discover key={room} room={room} />;
   } else if (planId) {
     body = (
       <StoredPlan
         // A different plan is a fresh view, never leftover state from the last one.
         key={planId}
         planId={planId}
+        discover={discover}
         retry={retry}
         editing={editing}
         onEdit={setEditing}
@@ -117,12 +123,31 @@ function Planner() {
       <div className="not-empty:mb-6">
         <SignInNotice />
       </div>
+      <nav aria-label="Weekend mode" className="mx-auto mb-6 flex w-fit rounded-full glass p-1">
+        {["Plan", "Discover"].map((label, index) => {
+          const active = discover === Boolean(index);
+          const target = planParams(asked, Boolean(index)).toString();
+          return <Link key={label} aria-current={active ? "page" : undefined}
+            href={active ? "?" + params.toString() : target ? "/?" + target : "/"}
+            className={"rounded-full px-7 py-2 font-bold " + (active ? "bg-primary text-primary-foreground" : "")}>
+            {label}
+          </Link>;
+        })}
+      </nav>
+      {discover && !room && !planId && !building && (
+        <p className="mb-4 text-center font-semibold">Choose your dates, interests and budget to start swiping.</p>
+      )}
       {body}
     </>
   );
 }
 
-const planParams = (id: string | null) => new URLSearchParams(id ? { plan: id } : {});
+function planParams(id: string | null, discover = false) {
+  const params = new URLSearchParams();
+  if (id) params.set("plan", id);
+  if (discover) params.set("discover", "1");
+  return params;
+}
 
 /** Changes the address without loading anything. `useSearchParams` follows along. */
 function showUrl(params: URLSearchParams) {
@@ -252,12 +277,14 @@ function BuildPlan({
 
 /** A plan from this device, or else from the signed-in account. */
 function StoredPlan({
+  discover,
   planId,
   retry,
   editing,
   onEdit,
   onSaved,
 }: {
+  discover: boolean;
   planId: string;
   retry: boolean;
   editing: boolean;
@@ -290,6 +317,7 @@ function StoredPlan({
   });
 
   const plan = onDevice ?? query.data;
+  if (plan && discover && !editing) return <Discover plan={plan} />;
   if (plan) {
     return (
       <PlanResults

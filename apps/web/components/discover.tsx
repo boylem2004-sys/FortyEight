@@ -1,16 +1,17 @@
 "use client";
 
 import {
-  EVENT_TYPE_LABELS, EVENT_TYPE_CATEGORIES, CATEGORY_LABELS, describePrice, describeWhen, firstSentence, formatDistance,
+  EVENT_TYPE_LABELS, EVENT_TYPE_CATEGORIES, CATEGORY_LABELS, describePrice, describeWhen, formatDistance,
   formatDateRange, putOnTimeline, takeOffTimeline, type Plan, type Suggestion,
 } from "@fortyeight/core";
-import { Heart, RotateCcw, X, Users } from "lucide-react";
+import { FlipHorizontal2, Heart, RotateCcw, X, Users } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LOOKS } from "@/lib/activity-icons";
 import { draw, type Snapshot } from "@/lib/discovery";
 import { usePlansStore } from "@/lib/stores/plans-store";
+import { VenueVisual } from "./venue-visual";
 import { PlaceDialog } from "./results/place-dialog";
 import { Button } from "./ui/button";
 
@@ -57,19 +58,23 @@ function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes:
   const start = useRef<number | null>(null);
   const moved = useRef(false);
   const [offset, drag] = useState(0);
-  const [open, expand] = useState(false);
-  const [broken, fail] = useState(false);
+  const [open, flip] = useState(false);
   const Icon = CATEGORY_LOOKS[item.category].icon;
-  const when = describeWhen(item, plan.input.dateRange, plan.input.timezone);
-  return <div className="overflow-hidden rounded-card glass">
-    <button type="button" aria-expanded={open}
-      className="block w-full touch-pan-y cursor-grab text-left select-none active:cursor-grabbing"
-      style={{ transform: "translateX(" + offset + "px) rotate(" + offset / 24 + "deg)" }}
+  const category = CATEGORY_LABELS[item.category];
+  const face = "col-start-1 row-start-1 relative overflow-hidden rounded-card [backface-visibility:hidden] [-webkit-backface-visibility:hidden]";
+  const locationLabel = [item.venueName || plan.location.label, formatDistance(item.distanceMiles)]
+    .filter(Boolean).join(" · ");
+
+  return (
+    <article
+      aria-label={item.title}
+      className="relative touch-pan-y cursor-grab select-none active:cursor-grabbing [perspective:1200px]"
+      style={{ transform: "translateX(" + offset + "px) rotate(" + offset / 26 + "deg)" }}
       onPointerDown={e => {
-        if (!e.isPrimary || e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
+        if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest("a")) return;
         moved.current = false;
         start.current = e.clientX;
+        e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={e => {
         if (start.current === null || !e.isPrimary) return;
@@ -77,35 +82,66 @@ function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes:
         if (Math.abs(dx) > 8) moved.current = true;
         drag(dx);
       }}
-      onPointerCancel={() => { start.current = null; drag(0); }}
+      onPointerCancel={() => { start.current = null; moved.current = true; drag(0); }}
       onPointerUp={e => {
         if (start.current === null || !e.isPrimary) return;
         const dx = e.clientX - start.current;
         start.current = null;
         drag(0);
-        if (Math.abs(dx) >= 70) { moved.current = true; vote(dx > 0); }
+        if (Math.abs(dx) >= 70) {
+          moved.current = true;
+          vote(dx > 0);
+        }
       }}
-      onClick={e => { if (!moved.current || !e.detail) expand(!open); }}>
-      <span className="relative grid h-44 place-items-center overflow-hidden bg-gradient-to-br from-primary to-teal-700 text-primary-foreground sm:h-56">
-        {item.imageUrl?.startsWith("https://") && !broken ?
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="absolute inset-0 size-full object-cover" alt="" draggable={false}
-            referrerPolicy="no-referrer" src={item.imageUrl} onError={() => fail(true)} /> :
-          <Icon className="size-20" aria-hidden />}
-        <span className="absolute bottom-4 left-4 rounded-full bg-black/75 px-4 py-1 text-sm font-bold text-white">
-          {Math.abs(offset) > 20 ? offset > 0 ? "Interested" : "Pass" : CATEGORY_LABELS[item.category]}
+      onClick={e => {
+        if ((e.target as Element).closest("a")) return;
+        if (!moved.current || e.detail === 0) flip(value => !value);
+      }}
+    >
+      <div className="grid min-h-[clamp(20rem,48svh,26rem)] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-500"
+        style={{ transform: open ? "rotateY(180deg)" : "rotateY(0deg)" }}>
+        <div aria-hidden={open} inert={open} className={face + " bg-emerald-950 text-white shadow-lg"}>
+          <VenueVisual item={item} />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.18),transparent_32%,rgba(0,0,0,0.15)_45%,rgba(0,0,0,0.94)_100%)]" />
+          <div className="relative flex h-full flex-col items-start justify-between gap-24 p-5">
+            <span className="inline-flex max-w-[55%] items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-xs font-bold">
+              <Icon aria-hidden className="size-4" /> {category}
+            </span>
+            <div className="space-y-2">
+              <h2 className="text-3xl leading-tight font-extrabold text-white drop-shadow-md sm:text-4xl">{item.title}</h2>
+              <p className="font-semibold">{locationLabel}</p>
+              <span className="inline-flex items-center gap-2 text-sm font-bold">
+                <FlipHorizontal2 aria-hidden className="size-4" /> Tap to flip
+              </span>
+            </div>
+          </div>
+        </div>
+        <div aria-hidden={!open} inert={!open}
+          className={face + " flex flex-col justify-between gap-4 bg-white p-6 shadow-lg [transform:rotateY(180deg)]"}>
+          <div className="space-y-3">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-primary">
+              <Icon aria-hidden className="size-5" /> {category}
+            </span>
+            <h2 className="text-2xl leading-tight font-extrabold">{item.title}</h2>
+            <Details item={item} plan={plan} />
+          </div>
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-primary">
+            <FlipHorizontal2 aria-hidden className="size-4" /> Tap to flip back
+          </span>
+        </div>
+      </div>
+      <button type="button" aria-expanded={open}
+        className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:rounded-full focus-visible:bg-white focus-visible:px-4 focus-visible:py-2">
+        {open ? "Show activity visual" : "Show activity details"}
+      </button>
+      {Math.abs(offset) > 20 && (
+        <span className={"pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 rounded-full px-5 py-2 font-bold text-white shadow-lg " +
+          (offset > 0 ? "bg-emerald-800" : "bg-rose-800")}>
+          {offset > 0 ? "Interested" : "Pass"}
         </span>
-      </span>
-      <span className="block space-y-2 p-5">
-        <span className="block text-3xl leading-tight font-extrabold">{item.title}</span>
-        <span className="block">{[item.venueName || plan.location.label, formatDistance(item.distanceMiles)].filter(Boolean).join(" · ")}</span>
-        <span className="block font-semibold">{when.days} {when.hours} · {describePrice(item, 1).perPerson}</span>
-        {item.fitReason && !open && <span className="block">{firstSentence(item.fitReason)}</span>}
-        <span className={link}>{open ? "Less info" : "View details"}</span>
-      </span>
-    </button>
-    {open && <div className="px-5 pb-5"><Details item={item} plan={plan} /></div>}
-  </div>;
+      )}
+    </article>
+  );
 }
 
 export function Discover({ plan, room, existing, restart }: {
@@ -258,7 +294,7 @@ export function Discover({ plan, room, existing, restart }: {
           <Button variant="outline" onClick={() => choose([...votes, false])}><X />Pass</Button>
           <Button onClick={() => choose([...votes, true])}><Heart />Interested</Button>
         </div>
-        <p className="text-center text-sm">Swipe left to pass or right to like. Tap for details.</p>
+        <p className="text-center text-sm">Swipe left to pass or right to like. Tap to flip.</p>
       </> : room && !closed ? <div className={panel}>
         <p>All cards reviewed. Submit to lock in your choices.</p>
         <Button disabled={busy} onClick={() => run(async () => accept(await request(room, "submit", { votes })))}>Submit votes</Button>

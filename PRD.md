@@ -182,7 +182,8 @@ fortyeight/
 │  ├─ migrations/
 │  └─ seed.sql
 ├─ .github/workflows/ci.yml
-├─ CLAUDE.md                  # coding rules for Claude Code (see section 13)
+├─ AGENTS.md                  # coding rules for every AI tool (see section 13)
+├─ CLAUDE.md                  # loads AGENTS.md for Claude Code
 ├─ PRD.md                     # this file
 ├─ .env.example
 ├─ turbo.json
@@ -314,7 +315,7 @@ Goal: a deployed, empty-but-real skeleton where every layer is wired.
 8. `.env.example` with every key from section 14 (empty values).
 9. GitHub Actions CI: install, typecheck, lint, test.
 10. `apps/mobile/README.md` explaining the Expo plan and which packages it will reuse. No Expo code yet.
-11. `CLAUDE.md` with the rules in section 13.
+11. `AGENTS.md` with the coding rules (see section 13).
 12. Root `README.md`: how to run locally, how to deploy to Vercel (root dir `apps/web`), how to run Supabase migrations.
 
 **Phase 0 done when:** `pnpm dev` runs the web app, the onboarding flow works end to end with fixture results, CI is green, and the Vercel preview deploy loads.
@@ -399,18 +400,9 @@ Weekend timeline:
 
 - Ticket purchasing, as a second source of revenue.
 
-## 13. CLAUDE.md rules (create this file)
+## 13. Coding rules
 
-- Business logic goes in `packages/core`. Components only render and call hooks.
-- Every API input and output is a zod schema in `packages/core`. Route handlers parse input with it.
-- Never import server-only code (Supabase service role, provider keys, Anthropic, Stripe secret) into client components. Use `server-only` package.
-- All API routes live under `/api/v1`. Do not break existing contracts; add `v2` instead.
-- Auth works by cookie (web) or `Authorization: Bearer <supabase_jwt>` (mobile).
-- Every new table gets RLS policies in the same migration.
-- Keep provider calls behind the `Provider` interface. Always go through the cache.
-- AI ranking may only return IDs from the candidate list it was given.
-- Write a Vitest test for any new function in `packages/core`.
-- Prefer small PRs, one feature per branch.
+The rules are in `AGENTS.md`, for Claude, ChatGPT, and people. `CLAUDE.md` loads that file.
 
 ## 14. Environment variables
 

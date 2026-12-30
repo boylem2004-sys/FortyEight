@@ -1,0 +1,10 @@
+#!/bin/sh
+# Quick checks before anything reaches GitHub. `pnpm check` also builds and runs the browser tests.
+if ! command -v pnpm >/dev/null 2>&1 || [ ! -d node_modules ]; then
+  echo "Not checked: pnpm or node_modules is missing. Run 'pnpm install', then 'pnpm check'." >&2
+  exit 0
+fi
+pnpm format:check && pnpm typecheck && pnpm lint && pnpm test || {
+  echo "Push stopped: fix the errors above, then push again." >&2
+  exit 1
+}

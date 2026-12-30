@@ -133,8 +133,9 @@ export function PlanQuestions({ plan, retry = false, onSaved }: Props) {
       onSaved();
     },
     (errors) => {
-      // On phones the button floats, so the tiles can be off screen.
-      if (errors.eventTypes) document.getElementById("activities")?.scrollIntoView();
+      // On phones the tiles fill the screen, so scroll to the message under them.
+      if (errors.eventTypes)
+        document.getElementById("activities")?.scrollIntoView({ block: "end" });
     },
   );
 
@@ -148,7 +149,7 @@ export function PlanQuestions({ plan, retry = false, onSaved }: Props) {
       aria-label="Your answers"
       className="flex flex-col gap-6 glass rounded-card p-4 sm:p-6"
     >
-      <div id="activities" className="flex scroll-mt-20 flex-col gap-3">
+      <div id="activities" className="flex scroll-mt-20 scroll-mb-32 flex-col gap-3">
         <Controller
           control={control}
           name="eventTypes"

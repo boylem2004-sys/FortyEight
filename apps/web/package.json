@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test": "node --test \"lib/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test:e2e:build": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

@@ -2,7 +2,7 @@
 
 Where the project stands. What is left is in `TODO.md`. Claude keeps this current (see `CLAUDE.md`), so a new session can start from here. Never put secret values in this file.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-30
 
 ## Pick up here
 
@@ -18,7 +18,11 @@ Last updated: 2026-12-28
 
 **Also (Claude):** check the first event refresh that starts by itself, Tuesday, December 29 at noon Eastern. The "Event refresh" line stays in the Vercel logs for about an hour. The one Michael ran by hand on December 27 was fine (150 events).
 
-**On the `michael` branch, not merged yet:** the golden retriever logo with "48" in the header and footer, the browser tab and phone icons, and a link preview picture. The art is in `brand/`, with sources in `brand/MANIFEST.md`. The four-dog van picture is on How it works, where the small timeline drawing was. Next (Michael): check the preview and merge pull request 21.
+**On the `liam` branch, not merged yet (pull request 23):** Liam's redesign. `/` is now a photo landing page and the planner moved to `/?planner=1`. New Discover page (`/?discover=1`) to swipe on activities, alone or with friends. The header has plain links instead of dropdowns. The browser tests were updated to match, and the "Pick at least one" message shows on phones again.
+
+**Before Discover With Friends works:** run `supabase/migrations/20261230010000_discovery.sql` on the live database. As of December 30 the `discovery_rounds` table is not there, so shared rounds say they are unavailable. Swiping alone does not need it.
+
+**To clean up later:** `/plan` and `/onboarding` links land on the landing page, not the planner. The two tests in `apps/web/lib/*.test.mjs` pass but `pnpm test` does not run them. Discover has no browser tests, and its API skips the shared schema and `jsonOk` rules in `CLAUDE.md`.
 
 **Known data gaps:**
 

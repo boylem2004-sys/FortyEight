@@ -5,7 +5,7 @@ test("plans a weekend end to end with sample data", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: async () => {}, configurable: true });
   });
-  await page.goto("/");
+  await page.goto("/?planner=1");
 
   // What sounds good
   await expect(page.getByRole("group", { name: "What sounds good?" })).toBeVisible();
@@ -58,7 +58,7 @@ test("sharing a plan offers an account, once", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { value: async () => {}, configurable: true });
   });
-  await page.goto("/");
+  await page.goto("/?planner=1");
   await page.getByText("Concerts", { exact: true }).click();
   await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
@@ -91,14 +91,14 @@ test("sharing a plan offers an account, once", async ({ page }) => {
 });
 
 test("dates outside the allowed window are caught before planning", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?planner=1");
   await page.getByText("Concerts", { exact: true }).click();
   await page.getByText("Pick dates", { exact: true }).click();
   await page.getByLabel("From").fill("2020-01-03");
   await page.getByLabel("To", { exact: true }).fill("2020-01-05");
   await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page.getByText("Pick a start date of today or later.")).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/\?planner=1$/);
 });
 
 test("a city saved by an older version is replaced with Philadelphia", async ({ page }) => {
@@ -114,7 +114,7 @@ test("a city saved by an older version is replaced with Philadelphia", async ({ 
     };
     localStorage.setItem("fortyeight:onboarding", JSON.stringify({ state: { draft }, version: 1 }));
   });
-  await page.goto("/");
+  await page.goto("/?planner=1");
   // Every answer is already there, so nothing needs filling in
   await expect(page.getByLabel("People going, with you")).toHaveValue("3");
   await page.getByRole("button", { name: "Show my options" }).click();
@@ -124,10 +124,10 @@ test("a city saved by an older version is replaced with Philadelphia", async ({ 
 });
 
 test("the page will not continue until something is picked", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?planner=1");
   await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page.getByText("Pick at least one")).toBeInViewport();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/\?planner=1$/);
 });
 
 test("links to the old pages still work", async ({ page }) => {
@@ -141,7 +141,7 @@ test("links to the old pages still work", async ({ page }) => {
 });
 
 test("changing a finished plan starts from its answers and dates", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?planner=1");
   await page.getByText("Restaurants", { exact: true }).click();
   await page.getByText("Pick dates", { exact: true }).click();
   const start = await page.getByLabel("From").getAttribute("min");
@@ -157,7 +157,7 @@ test("changing a finished plan starts from its answers and dates", async ({ page
 
 test("the answers open and close on the page, without losing the plan", async ({ page }) => {
   const form = page.getByRole("form", { name: "Your answers" });
-  await page.goto("/");
+  await page.goto("/?planner=1");
   // New here: the questions are open, over an empty timeline, and can be hidden.
   await expect(form).toBeVisible();
   await expect(page.getByRole("region", { name: "Your timeline" })).toBeVisible();
@@ -182,43 +182,41 @@ test("the answers open and close on the page, without losing the plan", async ({
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(form).toBeHidden();
   await expect(page.getByText(/options, best first/)).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/\?planner=1$/);
 
   // Coming back lands on the plan.
   await page.goto("/how-it-works");
   await page.getByRole("link", { name: "FortyEight home" }).click();
+  await page.getByRole("link", { name: "Plan My Weekend", exact: true }).click();
   await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
 });
 
-test("the menu opens each section", async ({ page }) => {
-  await page.goto("/");
+test("the menu opens each page", async ({ page }) => {
+  await page.goto("/?planner=1");
   await page.getByText("Restaurants", { exact: true }).click();
   await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
 
   const menu = page.getByRole("navigation", { name: "Main" });
-  const open = async (tab: string, section: RegExp) => {
-    await menu.getByRole("button", { name: tab }).focus();
-    await page.keyboard.press("Enter");
-    const link = menu.getByRole("link", { name: section });
+  const open = async (tab: string) => {
+    const link = menu.getByRole("link", { name: tab, exact: true });
     await expect(link).toBeInViewport({ ratio: 1 });
     await link.click();
-    await expect(link).toBeHidden();
+    await expect(link).toHaveAttribute("aria-current", "page");
   };
-  await open("How it works", /^Common questions/);
-  await expect(page.getByRole("heading", { name: "Good to know" })).toBeInViewport();
-  await open("Plan", /^Your answers/);
-  await expect(page.getByRole("form", { name: "Your answers" })).toBeInViewport();
-  await open("Plan", /^Your timeline/);
-  await expect(page.getByRole("heading", { name: "Your timeline" })).toBeInViewport();
-  await open("Account", /^Create an account/);
-  await expect(page.getByRole("heading", { name: "Create an account", level: 1 })).toBeVisible();
-  await open("Account", /^Sign in/);
+  await open("How It Works");
+  await expect(page.getByRole("heading", { name: "Good to know" })).toBeVisible();
+  await open("Discover");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await open("Account");
   await expect(page.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
+  // Going back to the planner keeps the plan.
+  await open("Plan");
+  await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();
 });
 
 test("a failed save keeps the new answers and the old plan", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?planner=1");
   await page.getByText("Restaurants", { exact: true }).click();
   await page.getByRole("button", { name: "Show my options" }).click();
   await page.getByRole("button", { name: "Change answers" }).click();

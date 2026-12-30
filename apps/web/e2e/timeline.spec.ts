@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function planWith(page: Page, ...types: string[]) {
-  await page.goto("/");
+  await page.goto("/?planner=1");
   for (const type of types) await page.getByText(type, { exact: true }).click();
   await page.getByRole("button", { name: "Show my options" }).click();
   await expect(page.getByRole("button", { name: "Change answers" })).toBeVisible();

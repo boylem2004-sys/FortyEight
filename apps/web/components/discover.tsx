@@ -103,12 +103,12 @@ function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes:
         <div aria-hidden={open} inert={open} className={face + " bg-emerald-950 text-white shadow-lg"}>
           <VenueVisual item={item} />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.18),transparent_32%,rgba(0,0,0,0.15)_45%,rgba(0,0,0,0.94)_100%)]" />
-          <div className="relative flex h-full flex-col items-start justify-between gap-24 p-5">
+          <div className="relative flex h-full flex-col items-start justify-between gap-28 p-5">
             <span className="inline-flex max-w-[55%] items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-xs font-bold">
               <Icon aria-hidden className="size-4" /> {category}
             </span>
             <div className="space-y-2">
-              <h2 className="text-3xl leading-tight font-extrabold text-white drop-shadow-md sm:text-4xl">{item.title}</h2>
+              <h2 className="text-2xl leading-tight font-extrabold text-white drop-shadow-md sm:text-3xl">{item.title}</h2>
               <p className="font-semibold">{locationLabel}</p>
               <span className="inline-flex items-center gap-2 text-sm font-bold">
                 <FlipHorizontal2 aria-hidden className="size-4" /> Tap to flip

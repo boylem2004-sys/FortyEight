@@ -36,9 +36,9 @@ export function VenueVisual({ item }: { item: Suggestion }) {
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-teal-700 via-emerald-900 to-slate-950">
-      <div aria-hidden className="absolute inset-x-0 top-[38%] grid -translate-y-1/2 place-items-center">
-        <div className="grid size-32 place-items-center rounded-full border border-white/30 bg-white/10 text-white shadow-[0_0_0_32px_#ffffff0a,0_0_0_68px_#ffffff08]">
-          <Icon className="size-16" strokeWidth={1.5} />
+      <div aria-hidden className="absolute inset-x-0 top-[5.75rem] grid -translate-y-1/2 place-items-center">
+        <div className="grid size-20 place-items-center rounded-full border border-white/30 bg-white/10 text-white shadow-[0_0_0_32px_#ffffff0a,0_0_0_68px_#ffffff08]">
+          <Icon className="size-11" strokeWidth={1.5} />
         </div>
       </div>
       {photo ? (
@@ -54,17 +54,17 @@ export function VenueVisual({ item }: { item: Suggestion }) {
       ) : mapped ? (
         <>
           <div role="img" aria-label={"Map of " + (item.venueName || item.title)}
-            className="absolute inset-0 max-h-[426px] overflow-hidden bg-stone-200">
+            className="absolute inset-0 max-h-[386px] overflow-hidden bg-stone-200">
             {venueTiles(lat, lng).map(tile => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={tile.url} alt="" src={tile.url} draggable={false}
                 className="absolute max-w-none"
-                style={{ left: "calc(50% + " + tile.left + "px)", top: "calc(40% + " + tile.top + "px)",
+                style={{ left: "calc(50% + " + tile.left + "px)", top: "calc(34% + " + tile.top + "px)",
                   width: 256, height: 256 }}
                 onError={() => setMapFailed(true)} />
             ))}
             <MapPin aria-hidden fill="#065f46" strokeWidth={1.5}
-              className="absolute top-[40%] left-1/2 size-14 -translate-x-1/2 -translate-y-full text-white drop-shadow-lg" />
+              className="absolute top-[34%] left-1/2 size-11 -translate-x-1/2 -translate-y-full text-white drop-shadow-lg" />
           </div>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
             className="absolute top-5 right-2 z-20 rounded bg-white/95 px-1.5 py-1 text-[11px] font-semibold text-black underline">

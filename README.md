@@ -211,7 +211,7 @@ git push
 
 ### One-time GitHub setup (Michael)
 
-- **Protect `main`:** repo **Settings → Rules → Rulesets → New branch ruleset**. Target the default branch. Turn on: restrict deletions, block force pushes, require a pull request before merging (0 approvals is fine for two people), and require status checks to pass (add "Typecheck, lint, test, build" and "Playwright smoke"). Nobody can then break the live site by accident.
+- **Protect `main`:** repo **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Pick `.github/rulesets/protect-main.json` from this repo, then click **Create**. It blocks deleting `main`, force pushes, and pushing straight to it, and a pull request can't merge until "Typecheck, lint, test, build" and "Playwright smoke" pass. No approval is needed. Nobody can then break the live site by accident.
 - **Only allow merge commits:** **Settings → General → Pull Requests**. Keep "Allow merge commits" on, and turn off squash and rebase merging. Leave "Automatically delete head branches" off.
 
 ### If something looks wrong

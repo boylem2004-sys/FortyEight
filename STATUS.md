@@ -20,7 +20,9 @@ Last updated: 2026-12-30
 
 **On the `liam` branch, not merged yet (pull request 23):** Liam's redesign. `/` shows your plan if you have one that isn't over, and a photo page if you don't. `/?planner=1` opens the questions. New Discover page (`/?discover=1`) to swipe on activities, alone or with friends. The header has plain links instead of dropdowns. The browser tests were updated to match, and the "Pick at least one" message shows on phones again.
 
-**Before Discover With Friends works:** run `supabase/migrations/20261230010000_discovery.sql` on the live database. As of December 30 the `discovery_rounds` table is not there, so shared rounds say they are unavailable. Swiping alone does not need it.
+**Discover With Friends:** its table, `discovery_rounds`, was added to the live database on December 30. Try a round on two phones.
+
+**Next (Michael):** turn on protection for `main` by uploading `.github/rulesets/protect-main.json`. Steps are in `README.md` under "One-time GitHub setup".
 
 **To clean up later:** `/plan` and `/onboarding` links land on the photo page for people without a plan, not on the questions. Discover has no browser tests, and its API skips the shared schema and `jsonOk` rules in `AGENTS.md`.
 

@@ -219,7 +219,7 @@ function Intro() {
   return (
     <header className="flex flex-col gap-3">
       <h1 className="text-5xl leading-[0.92] font-extrabold tracking-tight text-balance sm:text-7xl">
-        Find your Philly weekend
+        Plan your Philly weekend
       </h1>
       <p className="text-lg leading-snug text-pretty">
         Real events and places within {SERVICE_AREA.radiusMiles} miles, matched to your group and
@@ -267,9 +267,9 @@ function NewPlan({
           {editing ? "Hide questions" : "Show questions"}
         </Button>
       </div>
-      <div id="questions" hidden={!editing} className="scroll-mt-20">
+      <div id="questions" inert={!editing} aria-hidden={!editing} className="answer-fold scroll-mt-20"><div>
         {/* The key starts it over when answers arrive from the account. */}
-        <PlanQuestions key={JSON.stringify(draft)} onSaved={onSaved} />
+        <PlanQuestions key={JSON.stringify(draft)} onSaved={onSaved} /></div>
       </div>
       <section
         id="timeline"
@@ -387,8 +387,8 @@ function StoredPlan({
         editing={editing}
         onEdit={onEdit}
         questions={
-          <div id="questions" hidden={!editing} className="scroll-mt-20">
-            <PlanQuestions plan={plan} retry={retry} onSaved={onSaved} />
+          <div id="questions" inert={!editing} aria-hidden={!editing} className="answer-fold scroll-mt-20"><div>
+            <PlanQuestions plan={plan} retry={retry} onSaved={onSaved} /></div>
           </div>
         }
       />

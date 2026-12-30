@@ -214,6 +214,7 @@ function Block({
   return (
     <button
       type="button"
+      data-stop={block.item.id}
       onClick={onPick}
       aria-label={`${label}. Change or remove.`}
       title={`${block.item.title}\n${when}`}

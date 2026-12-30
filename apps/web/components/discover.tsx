@@ -4,13 +4,16 @@ import {
   EVENT_TYPE_LABELS, EVENT_TYPE_CATEGORIES, CATEGORY_LABELS, describePrice, describeWhen, formatDistance,
   formatDateRange, putOnTimeline, takeOffTimeline, type Plan, type Suggestion,
 } from "@fortyeight/core";
-import { FlipHorizontal2, Heart, RotateCcw, X, Users } from "lucide-react";
+import { UserRound, FlipHorizontal2, RotateCcw, Users } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LOOKS } from "@/lib/activity-icons";
 import { draw, type Snapshot } from "@/lib/discovery";
 import { usePlansStore } from "@/lib/stores/plans-store";
+import { SwipeStack } from "./swipe-stack";
+import { CategoryImage } from "./category-image";
+import { activityImage } from "@/lib/activity-image";
 import { VenueVisual } from "./venue-visual";
 import { PlaceDialog } from "./results/place-dialog";
 import { Button } from "./ui/button";
@@ -34,6 +37,28 @@ async function request(id: string, action: string, fields: object = {}): Promise
   return data;
 }
 
+function Meter({ value }: { value: number }) {
+  return <div className="completion" aria-hidden><span style={{ width: value + "%" }} /></div>;
+}
+
+function Percentage({ value }: { value: number }) {
+  const label = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const element = label.current;
+    if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now();
+    let frame = 0;
+    function count(time: number) {
+      const progress = Math.min(1, Math.max(0, (time - start) / 650));
+      if (element) element.textContent = Math.round(value * (1 - (1 - progress) ** 3)) + "%";
+      if (progress < 1) frame = requestAnimationFrame(count);
+    }
+    frame = requestAnimationFrame(count);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <span ref={label}>{value}%</span>;
+}
+
 function Details({ item, plan }: { item: Suggestion; plan: Plan }) {
   const when = describeWhen(item, plan.input.dateRange, plan.input.timezone);
   const destination = item.lat != null && item.lng != null
@@ -54,10 +79,7 @@ function Details({ item, plan }: { item: Suggestion; plan: Plan }) {
   </div>;
 }
 
-function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes: boolean) => void }) {
-  const start = useRef<number | null>(null);
-  const moved = useRef(false);
-  const [offset, drag] = useState(0);
+function Swipe({ item, plan }: { item: Suggestion; plan: Plan }) {
   const [open, flip] = useState(false);
   const Icon = CATEGORY_LOOKS[item.category].icon;
   const category = CATEGORY_LABELS[item.category];
@@ -69,33 +91,9 @@ function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes:
     <article
       aria-label={item.title}
       className="relative touch-pan-y cursor-grab select-none active:cursor-grabbing [perspective:1200px]"
-      style={{ transform: "translateX(" + offset + "px) rotate(" + offset / 26 + "deg)" }}
-      onPointerDown={e => {
-        if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest("a")) return;
-        moved.current = false;
-        start.current = e.clientX;
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={e => {
-        if (start.current === null || !e.isPrimary) return;
-        const dx = e.clientX - start.current;
-        if (Math.abs(dx) > 8) moved.current = true;
-        drag(dx);
-      }}
-      onPointerCancel={() => { start.current = null; moved.current = true; drag(0); }}
-      onPointerUp={e => {
-        if (start.current === null || !e.isPrimary) return;
-        const dx = e.clientX - start.current;
-        start.current = null;
-        drag(0);
-        if (Math.abs(dx) >= 70) {
-          moved.current = true;
-          vote(dx > 0);
-        }
-      }}
       onClick={e => {
         if ((e.target as Element).closest("a")) return;
-        if (!moved.current || e.detail === 0) flip(value => !value);
+        flip(value => !value);
       }}
     >
       <div className="grid min-h-[clamp(20rem,48svh,26rem)] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-500"
@@ -134,12 +132,6 @@ function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes:
         className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:rounded-full focus-visible:bg-white focus-visible:px-4 focus-visible:py-2">
         {open ? "Show activity visual" : "Show activity details"}
       </button>
-      {Math.abs(offset) > 20 && (
-        <span className={"pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 rounded-full px-5 py-2 font-bold text-white shadow-lg " +
-          (offset > 0 ? "bg-emerald-800" : "bg-rose-800")}>
-          {offset > 0 ? "Interested" : "Pass"}
-        </span>
-      )}
     </article>
   );
 }
@@ -237,21 +229,36 @@ export function Discover({ plan, room, existing, restart }: {
     report("");
   }
   const archive = source.items.filter(i => saved.includes(i.id));
-  return <section className="mx-auto max-w-lg space-y-4 pb-10">
+  return <section className="mx-auto max-w-lg space-y-4 pb-10 discovery">
     <header className="space-y-1 text-center">
       <h1 className="text-4xl font-extrabold">{closed ? "Group matches" : room ? "Discover with friends" : "Discover"}</h1>
       <p>{source.location.label} · {formatDateRange(dateRange)} {source.meta.fixtureData && "· Sample data"}</p>
-      {plan && <p className="text-sm">{plan.input.preferences.eventTypes.map(t => EVENT_TYPE_LABELS[t]).join(" · ")}</p>}
+      {plan && <details className="mix-details"><summary>Your mix · {plan.input.preferences.eventTypes.length} selected</summary>
+        <p>{plan.input.preferences.eventTypes.map(t => EVENT_TYPE_LABELS[t]).join(" · ")}</p>
+      </details>}
       {restart && <button className={link + " mr-4"} onClick={restart}>Change categories</button>}
       {plan && <Link className={link} href={existing ? "/?discover=1&edit=1&plan=" + existing.id : "/?discover=1&edit=1"}>Customize my cards</Link>}
     </header>
     {error && <p role="status" className={panel}>{error}</p>}
     {state && <div className={panel}>
+      <div className="avatar-row" aria-hidden>
+        {Array.from({ length: Math.min(8, state.total) }, (_, i) => (
+          <span key={i} className={i < state.done ? "complete" : ""} style={{ animationDelay: i * 60 + "ms" }}>
+            {i < state.done ? "✓" : <UserRound size={16} />}
+          </span>
+        ))}
+        {state.total > 8 && <span>+{state.total - 8}</span>}
+      </div>
+      <Meter value={100 * state.done / state.total} />
       <p aria-live="polite" className="font-bold">{state.done} of {state.total} finished {closed && "· Round closed"}</p>
       {!closed && state.joined && <>
         <p className="text-sm">Votes stay private until everyone finishes or the host ends the round. Anyone with the link can then see names and likes.</p>
         <div className="flex flex-wrap gap-2">
           <Button disabled={busy} onClick={() => share(invite)}>Share invite</Button>
+          <Button variant="outline" disabled={busy} onClick={() => run(async () => {
+            await navigator.clipboard.writeText(invite);
+            report("Invite copied.");
+          })}>Copy link</Button>
           {state.host && <Button variant="outline" disabled={busy} onClick={() => {
             if (confirm("Close voting now? Only submitted ballots will count.")) void run(async () => accept(await request(room!, "end")));
           }}>End round</Button>}
@@ -289,11 +296,11 @@ export function Discover({ plan, room, existing, restart }: {
           <span aria-live="polite">{votes.length + 1} / {cards.length}</span>
           <Button variant="outline" disabled={!votes.length} onClick={() => choose(votes.slice(0, -1))}><RotateCcw />Undo</Button>
         </div>
-        <Swipe key={current.id} plan={source} item={current} vote={yes => choose([...votes, yes])} />
-        <div className="grid grid-cols-2 gap-3 [&_button]:px-2">
-          <Button variant="outline" onClick={() => choose([...votes, false])}><X />Pass</Button>
-          <Button onClick={() => choose([...votes, true])}><Heart />Interested</Button>
-        </div>
+        <SwipeStack key={current.id} vote={yes => choose([...votes, yes])}
+          behind={cards.slice(votes.length + 1, votes.length + 3).map(next =>
+            <CategoryImage key={next.id} type={activityImage(next)} />)}>
+          <Swipe plan={source} item={current} />
+        </SwipeStack>
         <p className="text-center text-sm">Swipe left to pass or right to like. Tap to flip.</p>
       </> : room && !closed ? <div className={panel}>
         <p>All cards reviewed. Submit to lock in your choices.</p>
@@ -310,14 +317,17 @@ export function Discover({ plan, room, existing, restart }: {
             <Button asChild variant="outline"><Link href={"/?discover=1&after=" + room + (nextPlan ? "&plan=" + nextPlan : "")}>Start another round</Link></Button>}
           {plans[target.id] && <Link className={link} href={"/?plan=" + target.id + "#timeline"}>View timeline</Link>}
         </div>
-        {results.map(({ item, names }) => {
+        {results.map(({ item, names }, rank) => {
           const count = state?.done ?? 0;
           const score = count ? Math.round(names.length * 100 / count) : 0;
           const perfect = count > 0 && names.length === count;
           const liked = saved.includes(item.id);
-          return <article key={item.id} className={panel + (perfect ? " ring-2 ring-green-700" : "")}>
+          return <article key={item.id} style={{ animationDelay: Math.min(rank * 65, 420) + "ms" }}
+            className={panel + " match-row" + (perfect ? " unanimous" : "")}>
+            <div className="match-photo"><VenueVisual item={item} /></div>
+            {count > 0 && <Meter value={score} />}
             {count > 0 && <p className={"font-bold " + (score >= 80 ? "text-green-800" : score >= 50 ? "text-amber-800" : "text-red-800")}>
-              {perfect && "Perfect Match · "}{names.length}/{count} interested · {score}%
+              {perfect && "Perfect Match · "}{names.length}/{count} interested · <Percentage value={score} />
             </p>}
             <details>
               <summary className="cursor-pointer text-xl font-bold">{item.title}</summary>

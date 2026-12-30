@@ -59,32 +59,54 @@ export function CategoryRound({ onFinish }: { onFinish: (types: EventType[]) => 
         <p>Swipe right to explore a category or left to skip it.</p>
       </header>
       <div className="flex items-center justify-between">
-        <span className="font-semibold">Category {votes.length + 1} of {EVENT_TYPES.length}</span>
+        <span className="font-semibold">
+          Category {votes.length + 1} of {EVENT_TYPES.length}
+        </span>
         {undo}
       </div>
       <div className="flex gap-1" aria-hidden>
         {EVENT_TYPES.map((key, i) => (
-          <span key={key} className={"h-1.5 flex-1 rounded-full " +
-            (votes[i] ? "bg-primary" : i < votes.length ? "bg-foreground/30" :
-              i === votes.length ? "bg-highlight" : "bg-foreground/10")} />
+          <span
+            key={key}
+            className={
+              "h-1.5 flex-1 rounded-full " +
+              (votes[i]
+                ? "bg-primary"
+                : i < votes.length
+                  ? "bg-foreground/30"
+                  : i === votes.length
+                    ? "bg-highlight"
+                    : "bg-foreground/10")
+            }
+          />
         ))}
       </div>
-      <SwipeStack key={type} vote={vote} category behind={EVENT_TYPES.slice(votes.length + 1, votes.length + 3)
-          .map(t => <CategoryImage key={t} type={t} />)}>
-      <article aria-live="polite"
-        className="relative flex min-h-[clamp(20rem,48svh,26rem)] touch-pan-y cursor-grab flex-col justify-end overflow-hidden rounded-card bg-emerald-950 p-6 text-white shadow-lg select-none"
+      <SwipeStack
+        key={type}
+        vote={vote}
+        category
+        behind={EVENT_TYPES.slice(votes.length + 1, votes.length + 3).map((t) => (
+          <CategoryImage key={t} type={t} />
+        ))}
       >
-        <CategoryImage type={type} />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent" />
-        <div className="relative space-y-1">
-          <h2 className="text-3xl leading-tight font-extrabold sm:text-4xl">{EVENT_TYPE_LABELS[type]}</h2>
-          <p className="text-base font-semibold">{examples[type]}</p>
-        </div>
-      </article>
+        <article
+          aria-live="polite"
+          className="relative flex min-h-[clamp(20rem,48svh,26rem)] touch-pan-y cursor-grab flex-col justify-end overflow-hidden rounded-card bg-emerald-950 p-6 text-white shadow-lg select-none"
+        >
+          <CategoryImage type={type} />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent" />
+          <div className="relative space-y-1">
+            <h2 className="text-3xl leading-tight font-extrabold sm:text-4xl">
+              {EVENT_TYPE_LABELS[type]}
+            </h2>
+            <p className="text-base font-semibold">{examples[type]}</p>
+          </div>
+        </article>
       </SwipeStack>
       <p className="text-center text-sm">
-        {likes.length ? "Your mix · " + likes.map(t => EVENT_TYPE_LABELS[t]).join(" · ") :
-          "Your activity cards come next."}
+        {likes.length
+          ? "Your mix · " + likes.map((t) => EVENT_TYPE_LABELS[t]).join(" · ")
+          : "Your activity cards come next."}
       </p>
     </section>
   );

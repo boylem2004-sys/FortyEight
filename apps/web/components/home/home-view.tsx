@@ -1,7 +1,17 @@
 "use client";
 
 import { ApiClientError } from "@fortyeight/api-client";
-import { targetCategories, type Plan, type EventType, interestsForEventTypes, withServiceArea, SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
+import {
+  targetCategories,
+  type Plan,
+  type EventType,
+  interestsForEventTypes,
+  withServiceArea,
+  SERVICE_AREA,
+  todayInTimeZone,
+  upcomingWeekend,
+  type DateRange,
+} from "@fortyeight/core";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
@@ -81,9 +91,20 @@ function Planner() {
     window.scrollTo({ top: 0 });
   };
 
-  if (!building && !discover && !asked && edit === null && !params.has("planner") &&
-      !["#options", "#timeline", "#questions"].includes(window.location.hash)) {
-    return <><SignInNotice /><Weekend /></>;
+  if (
+    !building &&
+    !discover &&
+    !asked &&
+    edit === null &&
+    !params.has("planner") &&
+    !["#options", "#timeline", "#questions"].includes(window.location.hash)
+  ) {
+    return (
+      <>
+        <SignInNotice />
+        <Weekend />
+      </>
+    );
   }
 
   let body: ReactNode;
@@ -107,9 +128,20 @@ function Planner() {
     );
   } else if (room) {
     body = <Discover key={room} room={room} />;
-  } else if (discover && edit !== "1" && (planId || (account.status !== "loading" && !saved.isLoading))) {
-    body = <DiscoverySession key={JSON.stringify([asked, userId, params.get("after")])}
-      initialPlan={planId} today={today} userId={userId} onSaved={onSaved} />;
+  } else if (
+    discover &&
+    edit !== "1" &&
+    (planId || (account.status !== "loading" && !saved.isLoading))
+  ) {
+    body = (
+      <DiscoverySession
+        key={JSON.stringify([asked, userId, params.get("after")])}
+        initialPlan={planId}
+        today={today}
+        userId={userId}
+        onSaved={onSaved}
+      />
+    );
   } else if (planId) {
     body = (
       <StoredPlan
@@ -136,24 +168,42 @@ function Planner() {
       </div>
 
       {discover && !room && !planId && !building && edit === "1" && (
-        <p className="mb-4 text-center font-semibold">Choose your dates, interests and budget to start swiping.</p>
+        <p className="mb-4 text-center font-semibold">
+          Choose your dates, interests and budget to start swiping.
+        </p>
       )}
-      <div className="mode-page" key={discover ? "discover" : "plan"}>{body}</div>
+      <div className="mode-page" key={discover ? "discover" : "plan"}>
+        {body}
+      </div>
     </>
   );
 }
 
 // Keep the starting context stable when the first timeline pick creates a device plan.
-function DiscoverySession({ initialPlan, userId, today, onSaved }: {
+function DiscoverySession({
+  initialPlan,
+  userId,
+  today,
+  onSaved,
+}: {
   initialPlan: string | null;
   userId: string | null;
   today: string;
   onSaved: () => void;
 }) {
   const [id] = useState(initialPlan);
-  return id
-    ? <StoredPlan planId={id} discover retry={false} editing={false} onEdit={() => {}} onSaved={onSaved} />
-    : <QuickDiscover today={today} userId={userId} />;
+  return id ? (
+    <StoredPlan
+      planId={id}
+      discover
+      retry={false}
+      editing={false}
+      onEdit={() => {}}
+      onSaved={onSaved}
+    />
+  ) : (
+    <QuickDiscover today={today} userId={userId} />
+  );
 }
 
 function DiscoverLoading() {
@@ -167,7 +217,11 @@ function DiscoverLoading() {
 }
 
 // Browse without creating a saved weekend or changing the planner's answers.
-function QuickDiscover({ today, userId, existing }: {
+function QuickDiscover({
+  today,
+  userId,
+  existing,
+}: {
   today: string;
   userId: string | null;
   existing?: Plan;
@@ -193,10 +247,14 @@ function QuickDiscover({ today, userId, existing }: {
   });
   if (!eventTypes.length) return <CategoryRound onFinish={select} />;
   if (query.data) {
-    const items = query.data.items.filter(item => allowed.has(item.category));
+    const items = query.data.items.filter((item) => allowed.has(item.category));
     return (
-      <Discover key={query.data.id} plan={{ ...query.data, items }} existing={existing}
-        restart={() => select([])} />
+      <Discover
+        key={query.data.id}
+        plan={{ ...query.data, items }}
+        existing={existing}
+        restart={() => select([])}
+      />
     );
   }
   if (!query.isError) return <DiscoverLoading />;
@@ -206,7 +264,9 @@ function QuickDiscover({ today, userId, existing }: {
       <p role="alert">
         {query.error instanceof ApiClientError ? query.error.message : "Couldn’t load activities."}
       </p>
-      <Button variant="outline" onClick={() => select([])}>Change categories</Button>
+      <Button variant="outline" onClick={() => select([])}>
+        Change categories
+      </Button>
       <Button onClick={() => query.refetch()}>Try again</Button>
       <Button asChild variant="outline">
         <Link href="/?discover=1&edit=1">Choose dates and interests</Link>
@@ -281,9 +341,16 @@ function NewPlan({
           {editing ? "Hide questions" : "Show questions"}
         </Button>
       </div>
-      <div id="questions" inert={!editing} aria-hidden={!editing} className="answer-fold scroll-mt-20"><div>
-        {/* The key starts it over when answers arrive from the account. */}
-        <PlanQuestions key={JSON.stringify(draft)} onSaved={onSaved} /></div>
+      <div
+        id="questions"
+        inert={!editing}
+        aria-hidden={!editing}
+        className="answer-fold scroll-mt-20"
+      >
+        <div>
+          {/* The key starts it over when answers arrive from the account. */}
+          <PlanQuestions key={JSON.stringify(draft)} onSaved={onSaved} />
+        </div>
       </div>
       <section
         id="timeline"
@@ -401,8 +468,15 @@ function StoredPlan({
         editing={editing}
         onEdit={onEdit}
         questions={
-          <div id="questions" inert={!editing} aria-hidden={!editing} className="answer-fold scroll-mt-20"><div>
-            <PlanQuestions plan={plan} retry={retry} onSaved={onSaved} /></div>
+          <div
+            id="questions"
+            inert={!editing}
+            aria-hidden={!editing}
+            className="answer-fold scroll-mt-20"
+          >
+            <div>
+              <PlanQuestions plan={plan} retry={retry} onSaved={onSaved} />
+            </div>
           </div>
         }
       />

@@ -51,7 +51,7 @@ export function ChipCheckboxGroup<T extends string>({
         {options.map((o) => {
           const checked = value.includes(o.value);
           const Icon = o.icon;
-          const scene = EVENT_TYPES.find(type => type === String(o.value));
+          const scene = EVENT_TYPES.find((type) => type === String(o.value));
           return (
             <label key={o.value} className={cn(tileClass, scene && "photo-option")}>
               <input
@@ -61,13 +61,17 @@ export function ChipCheckboxGroup<T extends string>({
                 checked={checked}
                 onChange={(e) => toggle(o.value, e.target.checked)}
               />
-              {scene ? <CategoryImage type={scene} /> : Icon && (
-                <span
-                  aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-foreground transition-colors group-has-checked/tile:bg-white/20 group-has-checked/tile:text-primary-foreground"
-                >
-                  <Icon className="size-5" />
-                </span>
+              {scene ? (
+                <CategoryImage type={scene} />
+              ) : (
+                Icon && (
+                  <span
+                    aria-hidden
+                    className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-foreground transition-colors group-has-checked/tile:bg-white/20 group-has-checked/tile:text-primary-foreground"
+                  >
+                    <Icon className="size-5" />
+                  </span>
+                )
               )}
               <span className="pr-4">{o.label}</span>
               {checked && <Check aria-hidden className="absolute top-2 right-2 size-4" />}

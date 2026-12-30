@@ -26,7 +26,9 @@ export function SiteHeader() {
         <Link href="/" className="rounded-full" aria-label="FortyEight home">
           <Logo />
         </Link>
-        <Suspense fallback={null}><SiteNav /></Suspense>
+        <Suspense fallback={null}>
+          <SiteNav />
+        </Suspense>
       </div>
     </header>
   );

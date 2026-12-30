@@ -22,7 +22,8 @@ export async function POST(request: Request) {
   const token = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const unavailable = () => error("Shared rounds are unavailable. Try again later.", 503);
   if (!url || !token) return unavailable();
-  if (!request.headers.get("content-type")?.startsWith("application/json")) return error("Expected JSON.");
+  if (!request.headers.get("content-type")?.startsWith("application/json"))
+    return error("Expected JSON.");
   const body = await request.text();
   if (body.length > 64000) return error("Round too large.", 413);
   const parsed = requestSchema.safeParse(await new Response(body).json().catch(() => null));
@@ -33,19 +34,36 @@ export async function POST(request: Request) {
   const table = () => db.from("discovery_rounds");
   const now = new Date().toISOString();
   if (action === "create") {
-    if (!plan || !key || !name || !plan.items.length || plan.items.length > 11 ||
-        new Set(plan.items.map(i => i.id)).size !== plan.items.length) return error("Invalid deck.");
+    if (
+      !plan ||
+      !key ||
+      !name ||
+      !plan.items.length ||
+      plan.items.length > 11 ||
+      new Set(plan.items.map((i) => i.id)).size !== plan.items.length
+    )
+      return error("Invalid deck.");
     // Keep private answers, original identifiers and timeline out of the invite.
     const payload: Round = {
       plan: {
-        ...plan, id: crypto.randomUUID(), timeline: [],
+        ...plan,
+        id: crypto.randomUUID(),
+        timeline: [],
         location: { ...SERVICE_AREA.location, approximate: false },
-        input: { ...plan.input, preferences: {
-          ...SERVICE_AREA, groupSize: 1, interests: [...INTERESTS], interestsFreeform: "",
-          eventTypes: [...EVENT_TYPES], budget: { minCents: 0, maxCents: null },
-        } },
+        input: {
+          ...plan.input,
+          preferences: {
+            ...SERVICE_AREA,
+            groupSize: 1,
+            interests: [...INTERESTS],
+            interestsFreeform: "",
+            eventTypes: [...EVENT_TYPES],
+            budget: { minCents: 0, maxCents: null },
+          },
+        },
       },
-      players: [{ name, key }], closed: false,
+      players: [{ name, key }],
+      closed: false,
     };
     await table().delete().lte("expires_at", now);
     const result = await table().insert({ id, payload });
@@ -54,8 +72,11 @@ export async function POST(request: Request) {
   }
   // Compare and swap so simultaneous joins and ballots cannot overwrite each other.
   for (let attempt = 0; attempt < 6; attempt++) {
-    const { data, error: failure } = await table().select("payload, revision")
-      .eq("id", id).gt("expires_at", now).maybeSingle();
+    const { data, error: failure } = await table()
+      .select("payload, revision")
+      .eq("id", id)
+      .gt("expires_at", now)
+      .maybeSingle();
     if (failure) return unavailable();
     if (!data) return error("This invite has expired or does not exist.", 404);
     const round = data.payload as Round;
@@ -63,8 +84,11 @@ export async function POST(request: Request) {
     if (action === "read" || round.closed) return Response.json(view(round, key, revision));
     const issue = change(round, key, action, name, votes);
     if (issue) return error(issue);
-    const saved = await table().update({ payload: round, revision: revision + 1 })
-      .eq("id", id).eq("revision", revision).select("id");
+    const saved = await table()
+      .update({ payload: round, revision: revision + 1 })
+      .eq("id", id)
+      .eq("revision", revision)
+      .select("id");
     if (saved.error) return unavailable();
     if (saved.data.length) return Response.json(view(round, key, revision + 1));
   }

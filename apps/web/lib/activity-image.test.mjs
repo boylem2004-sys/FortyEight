@@ -18,4 +18,12 @@ const cases = [
 for (const [category, title, expected] of cases) {
   assert.equal(activityImage({ category, title }), expected, title);
 }
-assert.equal(activityImage({ source: "curated", sourceId: "movement-callowhill", category: "class", title: "Open gym" }), "climbing");
+assert.equal(
+  activityImage({
+    source: "curated",
+    sourceId: "movement-callowhill",
+    category: "class",
+    title: "Open gym",
+  }),
+  "climbing",
+);

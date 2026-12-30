@@ -17,9 +17,18 @@ export function SiteNav() {
     ["How It Works", "/how-it-works"],
     ["Account", "/account"],
   ] as const;
-  const active = path === "/account" ? 3 : path === "/how-it-works" ? 2 :
-    path !== "/" ? -1 : params.has("discover") || params.has("round") ? 1 :
-    plan || params.has("planner") || params.has("edit") ? 0 : -1;
+  const active =
+    path === "/account"
+      ? 3
+      : path === "/how-it-works"
+        ? 2
+        : path !== "/"
+          ? -1
+          : params.has("discover") || params.has("round")
+            ? 1
+            : plan || params.has("planner") || params.has("edit")
+              ? 0
+              : -1;
 
   useEffect(() => {
     const node = bar.current;
@@ -34,13 +43,20 @@ export function SiteNav() {
     resize.observe(node);
     return () => resize.disconnect();
   }, [active]);
-  return <nav ref={bar} aria-label="Main" className="weekend-nav">
-    {links.map(([label, href], index) => (
-      <Link key={label} href={href} aria-current={active === index ? "page" : undefined}
-        aria-label={label} className={index === 3 ? "profile-link" : undefined}>
-        {index === 3 && <CircleUserRound size={19} aria-hidden />}
-        <span>{label}</span>
-      </Link>
-    ))}
-  </nav>;
+  return (
+    <nav ref={bar} aria-label="Main" className="weekend-nav">
+      {links.map(([label, href], index) => (
+        <Link
+          key={label}
+          href={href}
+          aria-current={active === index ? "page" : undefined}
+          aria-label={label}
+          className={index === 3 ? "profile-link" : undefined}
+        >
+          {index === 3 && <CircleUserRound size={19} aria-hidden />}
+          <span>{label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
 }

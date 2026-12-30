@@ -280,7 +280,10 @@ function LeaveButtons() {
       {losesPlan && (
         <p className="text-sm text-muted-foreground">
           Your timeline has changes that aren&apos;t saved. Signing out removes them.{" "}
-          <Link href="/?planner=1" className="font-semibold text-link underline-offset-4 hover:underline">
+          <Link
+            href="/?planner=1"
+            className="font-semibold text-link underline-offset-4 hover:underline"
+          >
             Go to it
           </Link>
         </p>

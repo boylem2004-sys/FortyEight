@@ -30,18 +30,27 @@ export function VenueVisual({ item }: { item: Suggestion }) {
             loading="lazy"
             referrerPolicy="no-referrer"
             draggable={false}
-            className={"absolute inset-0 size-full object-cover object-center motion-safe:transition-opacity " +
-              (loaded ? "opacity-100" : "opacity-0")}
-            onLoad={event => {
+            className={
+              "absolute inset-0 size-full object-cover object-center motion-safe:transition-opacity " +
+              (loaded ? "opacity-100" : "opacity-0")
+            }
+            onLoad={(event) => {
               const img = event.currentTarget;
               if (img.naturalWidth < 100 || img.naturalHeight < 80) setIndex(index + 1);
               else setLoaded(true);
             }}
-            onError={() => { setLoaded(false); setIndex(index + 1); }}
+            onError={() => {
+              setLoaded(false);
+              setIndex(index + 1);
+            }}
           />
           {loaded && photo.source && (
-            <a href={photo.source} target="_blank" rel="noreferrer"
-              className="absolute top-5 right-4 z-20 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white underline underline-offset-2">
+            <a
+              href={photo.source}
+              target="_blank"
+              rel="noreferrer"
+              className="absolute top-5 right-4 z-20 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white underline underline-offset-2"
+            >
               Photo source
             </a>
           )}

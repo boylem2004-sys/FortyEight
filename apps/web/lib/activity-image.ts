@@ -2,10 +2,22 @@ import type { Category, Suggestion } from "@fortyeight/core";
 
 // In reading order in activity-grid.png.
 export const activityTiles = {
-  climbing: 0, yoga: 1, cooking: 2, painting: 3,
-  basketball: 4, hockey: 5, football: 6, soccer: 7,
-  cheesesteak: 8, tacos: 9, arcade: 10, jazz: 11,
-  garden: 12, riverTrail: 13, dance: 14, lecture: 15,
+  climbing: 0,
+  yoga: 1,
+  cooking: 2,
+  painting: 3,
+  basketball: 4,
+  hockey: 5,
+  football: 6,
+  soccer: 7,
+  cheesesteak: 8,
+  tacos: 9,
+  arcade: 10,
+  jazz: 11,
+  garden: 12,
+  riverTrail: 13,
+  dance: 14,
+  lecture: 15,
 } as const;
 
 type Scene = keyof typeof activityTiles | Category;
@@ -24,7 +36,9 @@ const curated: Record<string, Scene> = {
 };
 
 // An activity's broad category alone cannot tell us the craft, sport or cuisine.
-export function activityImage(item: Pick<Suggestion, "category" | "title" | "source" | "sourceId" | "venueName">): Scene {
+export function activityImage(
+  item: Pick<Suggestion, "category" | "title" | "source" | "sourceId" | "venueName">,
+): Scene {
   if (item.source === "curated") {
     const slug = item.sourceId.replace(/-\d{4}-\d{2}-\d{2}$/, "");
     if (Object.hasOwn(curated, slug)) return curated[slug]!;
@@ -35,13 +49,17 @@ export function activityImage(item: Pick<Suggestion, "category" | "title" | "sou
     case "other":
     case "outdoors":
     case "attraction":
-      if (/\b(climbing|bouldering|rock climb)\b/.test(title) ||
-          /^movement callowhill$/i.test(item.venueName ?? "")) return "climbing";
+      if (
+        /\b(climbing|bouldering|rock climb)\b/.test(title) ||
+        /^movement callowhill$/i.test(item.venueName ?? "")
+      )
+        return "climbing";
       if (/\b(pottery|ceramics?|wheel throwing|clay studio)\b/.test(title)) return "class";
       if (/\byoga\b/.test(title)) return "yoga";
       if (/\b(cooking|culinary|chef class)\b/.test(title)) return "cooking";
       if (/\b(painting|paint and sip|watercolor)\b/.test(title)) return "painting";
-      if (/\b(dance class|dance lesson|salsa dancing|ballroom dancing)\b/.test(title)) return "dance";
+      if (/\b(dance class|dance lesson|salsa dancing|ballroom dancing)\b/.test(title))
+        return "dance";
       if (/\b(lecture|seminar|panel discussion)\b/.test(title)) return "lecture";
       if (/\b(arboretum|botanical gardens?)\b/.test(title)) return "garden";
       if (/\b(art museum|museum of art|art gallery)\b/.test(title)) return "attraction";

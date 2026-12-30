@@ -60,7 +60,9 @@ export const SuggestionCard = memo(function SuggestionCard({
       onFocus={(e) => e.target.matches(":focus-visible") && onPreview(item.id)}
       onBlur={() => onPreview(null)}
     >
-      <div className="result-photo"><VenueVisual item={item} /></div>
+      <div className="result-photo">
+        <VenueVisual item={item} />
+      </div>
       <div className="flex items-start gap-3">
         <IconTile icon={icon} className={cn("size-11", tone)} />
         <div className="min-w-0 flex-1">

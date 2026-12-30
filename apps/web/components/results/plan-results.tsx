@@ -48,23 +48,6 @@ interface Props {
 export function PlanResults({ plan, questions, editing, onEdit }: Props) {
   const [filters, setFilters] = useState<ResultFilters>(EMPTY_RESULT_FILTERS);
   const setTimeline = usePlansStore((s) => s.setTimeline);
-  const changeTimeline = (next: Plan["timeline"]) => {
-    const removed = plan.timeline.find(entry => !next.some(item => item.itemId === entry.itemId));
-    const block = removed && Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"))
-      .find(el => el.dataset.stop === removed.itemId);
-    if (block && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const ghost = block.cloneNode(true) as HTMLElement;
-      const rect = block.getBoundingClientRect();
-      ghost.inert = true;
-      ghost.removeAttribute("data-stop");
-      Object.assign(ghost.style, { position: "fixed", top: rect.top + "px", left: rect.left + "px",
-        width: rect.width + "px", height: rect.height + "px", zIndex: "45", animation: "none" });
-      document.body.append(ghost);
-      ghost.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-10px) scale(.85)" }],
-        { duration: 220, easing: "ease-out" }).finished.finally(() => ghost.remove());
-    }
-    setTimeline(plan, next);
-  };
   const timelineRef = useRef<HTMLElement>(null);
   const [timelineInView, setTimelineInView] = useState(true);
   useEffect(() => {
@@ -249,11 +232,11 @@ export function PlanResults({ plan, questions, editing, onEdit }: Props) {
           plan={plan}
           item={placing}
           onSave={(entry) => {
-            changeTimeline(putOnTimeline(plan.timeline, entry));
+            setTimeline(plan, putOnTimeline(plan.timeline, entry));
             setPlacingId(null);
           }}
           onRemove={() => {
-            changeTimeline(takeOffTimeline(plan.timeline, placing.id));
+            setTimeline(plan, takeOffTimeline(plan.timeline, placing.id));
             setPlacingId(null);
           }}
           onClose={() => setPlacingId(null)}

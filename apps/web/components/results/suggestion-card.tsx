@@ -13,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { CATEGORY_LOOKS } from "@/lib/activity-icons";
-import { VenueVisual } from "@/components/venue-visual";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -50,7 +49,7 @@ export const SuggestionCard = memo(function SuggestionCard({
   return (
     <Card
       className={cn(
-        "result-card glass-hover group relative flex h-full flex-col gap-3 p-4 text-sm",
+        "glass-hover group relative flex h-full flex-col gap-3 p-4 text-sm",
         planned && "ring-2 ring-primary",
       )}
       aria-labelledby={titleId}
@@ -60,7 +59,6 @@ export const SuggestionCard = memo(function SuggestionCard({
       onFocus={(e) => e.target.matches(":focus-visible") && onPreview(item.id)}
       onBlur={() => onPreview(null)}
     >
-      <div className="result-photo"><VenueVisual item={item} /></div>
       <div className="flex items-start gap-3">
         <IconTile icon={icon} className={cn("size-11", tone)} />
         <div className="min-w-0 flex-1">

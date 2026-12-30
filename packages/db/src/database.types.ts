@@ -3,13 +3,6 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      discovery_rounds: {
-        Row: { expires_at: string; id: string; payload: Json; revision: number };
-        ComputedFields: never;
-        Insert: { expires_at?: string; id: string; payload: Json; revision?: number };
-        Update: { expires_at?: string; id?: string; payload?: Json; revision?: number };
-        Relationships: [];
-      };
       entitlements: {
         Row: {
           current_period_end: string | null;

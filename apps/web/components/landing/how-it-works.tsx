@@ -37,13 +37,10 @@ export function HowItWorks() {
           ))}
         </ol>
         <Button asChild size="lg" className="mt-8">
-          <Link href="/?planner=1">
+          <Link href="/">
             Plan my weekend
             <ArrowRight aria-hidden />
           </Link>
-        </Button>
-        <Button asChild variant="outline" size="lg" className="mt-3 sm:ml-2">
-          <Link href="/?discover=1">Start Discovering</Link>
         </Button>
       </div>
       {/* The drawing lives in brand/hero. */}

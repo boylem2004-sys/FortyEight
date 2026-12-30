@@ -1,15 +1,12 @@
 "use client";
 
 import { ApiClientError } from "@fortyeight/api-client";
-import { targetCategories, type Plan, type EventType, interestsForEventTypes, withServiceArea, SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
+import { SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CategoryRound } from "@/components/category-round";
-import { Weekend } from "./weekend";
-import { Discover } from "@/components/discover";
 import { SignInNotice } from "@/components/account/sign-in-notice";
 import { PlanQuestions } from "@/components/plan/plan-questions";
 import { PlanResults } from "@/components/results/plan-results";
@@ -37,7 +34,7 @@ import { usePlansStore } from "@/lib/stores/plans-store";
  */
 export function HomeView() {
   // Plans live in device storage, so the server can only send the outline.
-  return useHydrated() ? <Planner /> : <div className="min-h-[70svh]" aria-busy="true" />;
+  return useHydrated() ? <Planner /> : <HomeSkeleton />;
 }
 
 function Planner() {
@@ -49,8 +46,6 @@ function Planner() {
   /** Making the plan failed and they went back to the answers. */
   const [retry, setRetry] = useState(false);
 
-  const room = params.get("round");
-  const discover = !!room || params.has("discover");
   const asked = params.get("plan");
   // One that isn't saved comes first. It is nowhere else, so it must stay in reach.
   const onDevice = usePlansStore((s) => {
@@ -72,19 +67,13 @@ function Planner() {
     const next = new URLSearchParams(params);
     if (open === (planId === null)) next.delete("edit");
     else next.set("edit", open ? "1" : "0");
-    if (!next.toString()) next.set("planner", "1");
     showUrl(next);
   };
   const onSaved = () => {
     setBuilding(true);
-    showUrl(planParams(asked, discover));
+    showUrl(planParams(asked));
     window.scrollTo({ top: 0 });
   };
-
-  if (!building && !discover && !asked && edit === null && !params.has("planner") &&
-      !["#options", "#timeline", "#questions"].includes(window.location.hash)) {
-    return <><SignInNotice /><Weekend /></>;
-  }
 
   let body: ReactNode;
   if (building) {
@@ -92,31 +81,25 @@ function Planner() {
       <BuildPlan
         onDone={(id) => {
           // Opened by its address? Stay on it, also when new dates gave it a new id.
-          if (asked || discover) showUrl(planParams(id, discover));
+          if (asked) showUrl(planParams(id));
           setRetry(false);
           setBuilding(false);
         }}
         onChange={() => {
           setRetry(true);
           setBuilding(false);
-          const next = planParams(asked, discover);
+          const next = planParams(asked);
           next.set("edit", "1");
           showUrl(next);
         }}
       />
     );
-  } else if (room) {
-    body = <Discover key={room} room={room} />;
-  } else if (discover && edit !== "1" && (planId || (account.status !== "loading" && !saved.isLoading))) {
-    body = <DiscoverySession key={JSON.stringify([asked, userId, params.get("after")])}
-      initialPlan={planId} today={today} userId={userId} onSaved={onSaved} />;
   } else if (planId) {
     body = (
       <StoredPlan
         // A different plan is a fresh view, never leftover state from the last one.
         key={planId}
         planId={planId}
-        discover={discover}
         retry={retry}
         editing={editing}
         onEdit={setEditing}
@@ -124,7 +107,7 @@ function Planner() {
       />
     );
   } else if (account.status === "loading" || saved.isLoading) {
-    body = discover ? <DiscoverLoading /> : <HomeSkeleton />;
+    body = <HomeSkeleton />;
   } else {
     body = <NewPlan today={today} editing={editing} onEdit={setEditing} onSaved={onSaved} />;
   }
@@ -134,94 +117,12 @@ function Planner() {
       <div className="not-empty:mb-6">
         <SignInNotice />
       </div>
-
-      {discover && !room && !planId && !building && edit === "1" && (
-        <p className="mb-4 text-center font-semibold">Choose your dates, interests and budget to start swiping.</p>
-      )}
-      <div className="mode-page" key={discover ? "discover" : "plan"}>{body}</div>
+      {body}
     </>
   );
 }
 
-// Keep the starting context stable when the first timeline pick creates a device plan.
-function DiscoverySession({ initialPlan, userId, today, onSaved }: {
-  initialPlan: string | null;
-  userId: string | null;
-  today: string;
-  onSaved: () => void;
-}) {
-  const [id] = useState(initialPlan);
-  return id
-    ? <StoredPlan planId={id} discover retry={false} editing={false} onEdit={() => {}} onSaved={onSaved} />
-    : <QuickDiscover today={today} userId={userId} />;
-}
-
-function DiscoverLoading() {
-  return (
-    <section className="mx-auto max-w-lg space-y-4 text-center" role="status">
-      <h1 className="text-4xl font-extrabold">Discover</h1>
-      <p>Shuffling things to do around Philly this weekend…</p>
-      <Skeleton className="h-96 rounded-card" />
-    </section>
-  );
-}
-
-// Browse without creating a saved weekend or changing the planner's answers.
-function QuickDiscover({ today, userId, existing }: {
-  today: string;
-  userId: string | null;
-  existing?: Plan;
-}) {
-  const [eventTypes, select] = useState<EventType[]>([]);
-  const draft = useOnboardingStore((s) => s.draft);
-  const allowed = new Set(targetCategories(eventTypes));
-  const input = {
-    timezone: existing?.input.timezone ?? getBrowserTimeZone(),
-    dateRange: existing?.input.dateRange ?? upcomingWeekend(today),
-    preferences: withServiceArea({
-      ...(existing?.input.preferences ?? draft),
-      eventTypes,
-      interests: interestsForEventTypes(eventTypes),
-    }),
-  };
-  const query = useQuery({
-    enabled: eventTypes.length > 0,
-    queryKey: ["discover", userId, input],
-    queryFn: async () => (await api.plans.create(input)).plan,
-    staleTime: 30 * 60 * 1000,
-    retry: false,
-  });
-  if (!eventTypes.length) return <CategoryRound onFinish={select} />;
-  if (query.data) {
-    const items = query.data.items.filter(item => allowed.has(item.category));
-    return (
-      <Discover key={query.data.id} plan={{ ...query.data, items }} existing={existing}
-        restart={() => select([])} />
-    );
-  }
-  if (!query.isError) return <DiscoverLoading />;
-  return (
-    <section className="mx-auto max-w-lg space-y-4 text-center">
-      <h1 className="text-4xl font-extrabold">Discover</h1>
-      <p role="alert">
-        {query.error instanceof ApiClientError ? query.error.message : "Couldn’t load activities."}
-      </p>
-      <Button variant="outline" onClick={() => select([])}>Change categories</Button>
-      <Button onClick={() => query.refetch()}>Try again</Button>
-      <Button asChild variant="outline">
-        <Link href="/?discover=1&edit=1">Choose dates and interests</Link>
-      </Button>
-    </section>
-  );
-}
-
-function planParams(id: string | null, discover = false) {
-  const params = new URLSearchParams();
-  if (id) params.set("plan", id);
-  if (discover) params.set("discover", "1");
-  else if (!id) params.set("planner", "1");
-  return params;
-}
+const planParams = (id: string | null) => new URLSearchParams(id ? { plan: id } : {});
 
 /** Changes the address without loading anything. `useSearchParams` follows along. */
 function showUrl(params: URLSearchParams) {
@@ -233,7 +134,7 @@ function Intro() {
   return (
     <header className="flex flex-col gap-3">
       <h1 className="text-5xl leading-[0.92] font-extrabold tracking-tight text-balance sm:text-7xl">
-        Plan your Philly weekend
+        Find your Philly weekend
       </h1>
       <p className="text-lg leading-snug text-pretty">
         Real events and places within {SERVICE_AREA.radiusMiles} miles, matched to your group and
@@ -281,9 +182,9 @@ function NewPlan({
           {editing ? "Hide questions" : "Show questions"}
         </Button>
       </div>
-      <div id="questions" inert={!editing} aria-hidden={!editing} className="answer-fold scroll-mt-20"><div>
+      <div id="questions" hidden={!editing} className="scroll-mt-20">
         {/* The key starts it over when answers arrive from the account. */}
-        <PlanQuestions key={JSON.stringify(draft)} onSaved={onSaved} /></div>
+        <PlanQuestions key={JSON.stringify(draft)} onSaved={onSaved} />
       </div>
       <section
         id="timeline"
@@ -351,14 +252,12 @@ function BuildPlan({
 
 /** A plan from this device, or else from the signed-in account. */
 function StoredPlan({
-  discover,
   planId,
   retry,
   editing,
   onEdit,
   onSaved,
 }: {
-  discover: boolean;
   planId: string;
   retry: boolean;
   editing: boolean;
@@ -391,9 +290,6 @@ function StoredPlan({
   });
 
   const plan = onDevice ?? query.data;
-  if (plan && discover && !editing) {
-    return <QuickDiscover today={plan.input.dateRange.start} userId={userId} existing={plan} />;
-  }
   if (plan) {
     return (
       <PlanResults
@@ -401,8 +297,8 @@ function StoredPlan({
         editing={editing}
         onEdit={onEdit}
         questions={
-          <div id="questions" inert={!editing} aria-hidden={!editing} className="answer-fold scroll-mt-20"><div>
-            <PlanQuestions plan={plan} retry={retry} onSaved={onSaved} /></div>
+          <div id="questions" hidden={!editing} className="scroll-mt-20">
+            <PlanQuestions plan={plan} retry={retry} onSaved={onSaved} />
           </div>
         }
       />
@@ -439,7 +335,7 @@ function StoredPlan({
           asChild
           variant={missing && account.status !== "signed-out" ? "default" : "outline"}
         >
-          <Link href="/?planner=1">Plan my weekend</Link>
+          <Link href="/">Plan my weekend</Link>
         </Button>
       </CardContent>
     </Card>

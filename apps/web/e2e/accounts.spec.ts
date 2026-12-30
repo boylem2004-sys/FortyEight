@@ -189,7 +189,7 @@ test.describe("one account can't reach another's", () => {
 });
 
 async function answerAndPlan(page: Page, people: number) {
-  await page.goto("/?planner=1");
+  await page.goto("/");
   await page.getByText("Restaurants", { exact: true }).click();
   await page.getByLabel("People going, with you").fill(String(people));
   await page.getByRole("button", { name: "Show my options" }).click();
@@ -199,7 +199,7 @@ async function answerAndPlan(page: Page, people: number) {
 const saveButton = (page: Page) => page.getByRole("button", { name: "Save plan to my account" });
 
 async function savePlan(page: Page) {
-  await page.goto("/?planner=1");
+  await page.goto("/");
   await saveButton(page).click();
   await expect(page.getByText("Saved to your account")).toBeVisible();
 }
@@ -245,7 +245,7 @@ test("two people sharing a browser never get each other's data", async ({ page }
 
   // Signing out clears the browser.
   await signOut(page);
-  await page.goto("/?planner=1");
+  await page.goto("/");
   await expect(page.getByRole("button", { name: "Show my options" })).toBeVisible();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await page.goto(annsPlan);
@@ -282,7 +282,7 @@ test("plans and answers follow you to another device", async ({ page, browser })
   await signIn(phone, email);
   await expect(phone.getByText("5 people")).toBeVisible();
   // The latest plan opens on its own.
-  await phone.goto("/?planner=1");
+  await phone.goto("/");
   await expect(phone.getByRole("button", { name: /Change or remove/ })).toHaveCount(1);
 
   // Taking the pick off there, and saving, takes it off here too.
@@ -336,7 +336,6 @@ test("deleting a plan, then the account", async ({ page }) => {
   await page.getByRole("button", { name: "Delete account" }).click();
   await page.getByRole("button", { name: "Yes, delete it" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("link", { name: "Plan My Weekend", exact: true }).click();
   await expect(page.getByRole("button", { name: "Show my options" })).toBeVisible();
 
   await page.goto("/account");

@@ -2,8 +2,6 @@
 
 import { Check, type LucideIcon } from "lucide-react";
 import { useId } from "react";
-import { EVENT_TYPES } from "@fortyeight/core";
-import { CategoryImage } from "@/components/category-image";
 import { cn } from "@/lib/utils";
 
 interface Option<T extends string | number> {
@@ -51,9 +49,8 @@ export function ChipCheckboxGroup<T extends string>({
         {options.map((o) => {
           const checked = value.includes(o.value);
           const Icon = o.icon;
-          const scene = EVENT_TYPES.find(type => type === String(o.value));
           return (
-            <label key={o.value} className={cn(tileClass, scene && "photo-option")}>
+            <label key={o.value} className={tileClass}>
               <input
                 type="checkbox"
                 name={name}
@@ -61,7 +58,7 @@ export function ChipCheckboxGroup<T extends string>({
                 checked={checked}
                 onChange={(e) => toggle(o.value, e.target.checked)}
               />
-              {scene ? <CategoryImage type={scene} /> : Icon && (
+              {Icon && (
                 <span
                   aria-hidden
                   className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-foreground transition-colors group-has-checked/tile:bg-white/20 group-has-checked/tile:text-primary-foreground"

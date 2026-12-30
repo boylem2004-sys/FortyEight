@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CATEGORY_LABELS, describePrice, describeWhen, firstSentence, formatDistance,
+  EVENT_TYPE_LABELS, EVENT_TYPE_CATEGORIES, CATEGORY_LABELS, describePrice, describeWhen, firstSentence, formatDistance,
   formatDateRange, putOnTimeline, takeOffTimeline, type Plan, type Suggestion,
 } from "@fortyeight/core";
 import { Heart, RotateCcw, X, Users } from "lucide-react";
@@ -108,7 +108,16 @@ function Swipe({ item, plan, vote }: { item: Suggestion; plan: Plan; vote: (yes:
   </div>;
 }
 
-export function Discover({ plan, room, quick }: { plan?: Plan; room?: string; quick?: boolean }) {
+export function Discover({ plan, room, existing, restart }: {
+  plan?: Plan;
+  room?: string;
+  existing?: Plan;
+  restart?: () => void;
+}) {
+  function bucket(item: Suggestion) {
+    return plan?.input.preferences.eventTypes.find(type =>
+      EVENT_TYPE_CATEGORIES[type].includes(item.category)) ?? item.category;
+  }
   const after = useSearchParams().get("after");
   const [state, update] = useState<Snapshot>();
   const [error, report] = useState("");
@@ -118,7 +127,7 @@ export function Discover({ plan, room, quick }: { plan?: Plan; room?: string; qu
   const [deck, deal] = useState(() => {
     const previous: string[] = after ? JSON.parse(localStorage.getItem("discover:deck:" + after) || "[]") : [];
     const pool = plan?.items ?? [];
-    return draw(pool, pool.filter(i => previous.includes(i.id)));
+    return draw(pool, pool.filter(i => previous.includes(i.id)), bucket);
   });
   const [seen, remember] = useState<Suggestion[]>([]);
   const [votes, setVotes] = useState<boolean[]>(() =>
@@ -164,7 +173,7 @@ export function Discover({ plan, room, quick }: { plan?: Plan; room?: string; qu
   const { dateRange, timezone } = source.input;
   const original = room && localStorage.getItem("discover:source:" + room);
   const nextPlan = original && plans[original] ? original : null;
-  const target = plan ?? (nextPlan ? plans[nextPlan] : undefined) ?? order.map(id => plans[id]).find(p => p && p.input.timezone === timezone &&
+  const target = existing ?? (plan && (plans[plan.id] ?? plan)) ?? (nextPlan ? plans[nextPlan] : undefined) ?? order.map(id => plans[id]).find(p => p && p.input.timezone === timezone &&
     p.input.dateRange.start === dateRange.start && p.input.dateRange.end === dateRange.end) ?? source;
   const timeline = placing && !target.items.some(i => i.id === placing.id)
     ? { ...target, items: [...target.items, placing] } : target;
@@ -186,7 +195,7 @@ export function Discover({ plan, room, quick }: { plan?: Plan; room?: string; qu
     if (!plan) return;
     const history = [...seen, ...deck];
     const exhausted = plan.items.every(i => history.some(h => h.id === i.id));
-    deal(draw(plan.items, history));
+    deal(draw(plan.items, history, bucket));
     remember(exhausted ? [] : history);
     choose([]);
     report("");
@@ -196,7 +205,9 @@ export function Discover({ plan, room, quick }: { plan?: Plan; room?: string; qu
     <header className="space-y-1 text-center">
       <h1 className="text-4xl font-extrabold">{closed ? "Group matches" : room ? "Discover with friends" : "Discover"}</h1>
       <p>{source.location.label} · {formatDateRange(dateRange)} {source.meta.fixtureData && "· Sample data"}</p>
-      {plan && <Link className={link} href={quick ? "/?discover=1&edit=1" : "/?discover=1&edit=1&plan=" + plan.id}>Customize my cards</Link>}
+      {plan && <p className="text-sm">{plan.input.preferences.eventTypes.map(t => EVENT_TYPE_LABELS[t]).join(" · ")}</p>}
+      {restart && <button className={link + " mr-4"} onClick={restart}>Change categories</button>}
+      {plan && <Link className={link} href={existing ? "/?discover=1&edit=1&plan=" + existing.id : "/?discover=1&edit=1"}>Customize my cards</Link>}
     </header>
     {error && <p role="status" className={panel}>{error}</p>}
     {state && <div className={panel}>
@@ -222,7 +233,7 @@ export function Discover({ plan, room, quick }: { plan?: Plan; room?: string; qu
         else {
           const id = crypto.randomUUID();
           await request(id, "create", { name, plan: { ...source, items: cards, timeline: [] } });
-          localStorage.setItem("discover:source:" + id, source.id);
+          localStorage.setItem("discover:source:" + id, target.id);
           localStorage.setItem("discover:deck:" + id, JSON.stringify(cards.map(i => i.id)));
           location.assign("/?round=" + id);
         }

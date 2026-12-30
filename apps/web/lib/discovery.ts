@@ -1,14 +1,38 @@
 import type { Plan, Suggestion } from "@fortyeight/core";
 
-export function draw(pool: Suggestion[], previous: Suggestion[]) {
-  const seen = new Set(previous.map(i => i.id));
-  const fresh = pool.filter(i => !seen.has(i.id));
-  const cards = fresh.length ? fresh : [...pool];
+function shuffle<T>(cards: T[]) {
   for (let i = cards.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [cards[i], cards[j]] = [cards[j]!, cards[i]!];
   }
-  return cards.slice(0, 10);
+  return cards;
+}
+
+export function draw(
+  pool: Suggestion[],
+  previous: Suggestion[],
+  bucket: (item: Suggestion) => string = item => item.category,
+) {
+  const seen = new Set(previous.map(i => i.id));
+  const fresh = pool.filter(i => !seen.has(i.id));
+  const groups = new Map<string, Suggestion[]>();
+  for (const item of shuffle(fresh.length ? fresh : [...pool])) {
+    const key = bucket(item);
+    const group = groups.get(key) ?? [];
+    group.push(item);
+    groups.set(key, group);
+  }
+  // One per available category before repeats, including an eleventh if all are liked.
+  const limit = Math.max(10, groups.size);
+  const deck: Suggestion[] = [];
+  while (groups.size && deck.length < limit) {
+    for (const [key, group] of shuffle([...groups])) {
+      deck.push(group.pop()!);
+      if (!group.length) groups.delete(key);
+      if (deck.length === limit) break;
+    }
+  }
+  return deck;
 }
 
 type Player = { key: string; name: string; votes?: boolean[] };

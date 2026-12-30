@@ -27,3 +27,11 @@ assert.deepEqual(view(round,"",4).results.map(r=>r.names),[["A","B"],["A"],[]]);
 change(round,"c","join","C");
 assert.equal(round.players.length,2);
 console.log("Discovery checks passed");
+
+const many = items.map(item => ({ ...item, category: "concert" }));
+const rare = { id: "rare", category: "movie" };
+const mixed = draw([...many, rare], []);
+assert.ok(mixed.slice(0, 2).includes(rare));
+assert.equal(draw([...many, rare], mixed).some(i => mixed.includes(i)), false);
+assert.equal(draw([], []).length, 0);
+assert.equal(draw(items.slice(0, 11), [], i => i.id).length, 11);

@@ -9,7 +9,7 @@ const requestSchema = z.object({
   id: z.uuid(),
   secret: z.uuid().optional(),
   name: z.string().trim().min(1).max(32).optional(),
-  votes: z.array(z.boolean()).max(10).optional(),
+  votes: z.array(z.boolean()).max(11).optional(),
   plan: savePlanRequestSchema.optional(),
 });
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const table = () => db.from("discovery_rounds");
   const now = new Date().toISOString();
   if (action === "create") {
-    if (!plan || !key || !name || !plan.items.length || plan.items.length > 10 ||
+    if (!plan || !key || !name || !plan.items.length || plan.items.length > 11 ||
         new Set(plan.items.map(i => i.id)).size !== plan.items.length) return error("Invalid deck.");
     // Keep private answers, original identifiers and timeline out of the invite.
     const payload: Round = {

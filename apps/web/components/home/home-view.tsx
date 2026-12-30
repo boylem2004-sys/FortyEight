@@ -1,12 +1,13 @@
 "use client";
 
 import { ApiClientError } from "@fortyeight/api-client";
-import { EVENT_TYPES, interestsForEventTypes, withServiceArea, SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
+import { targetCategories, type Plan, type EventType, interestsForEventTypes, withServiceArea, SERVICE_AREA, todayInTimeZone, upcomingWeekend, type DateRange } from "@fortyeight/core";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { CategoryRound } from "@/components/category-round";
 import { Discover } from "@/components/discover";
 import { SignInNotice } from "@/components/account/sign-in-notice";
 import { PlanQuestions } from "@/components/plan/plan-questions";
@@ -155,25 +156,38 @@ function DiscoverLoading() {
 }
 
 // Browse without creating a saved weekend or changing the planner's answers.
-function QuickDiscover({ today, userId }: { today: string; userId: string | null }) {
+function QuickDiscover({ today, userId, existing }: {
+  today: string;
+  userId: string | null;
+  existing?: Plan;
+}) {
+  const [eventTypes, select] = useState<EventType[]>([]);
   const draft = useOnboardingStore((s) => s.draft);
-  const eventTypes = draft.eventTypes.length ? draft.eventTypes : [...EVENT_TYPES];
+  const allowed = new Set(targetCategories(eventTypes));
   const input = {
-    timezone: getBrowserTimeZone(),
-    dateRange: upcomingWeekend(today),
+    timezone: existing?.input.timezone ?? getBrowserTimeZone(),
+    dateRange: existing?.input.dateRange ?? upcomingWeekend(today),
     preferences: withServiceArea({
-      ...draft,
+      ...(existing?.input.preferences ?? draft),
       eventTypes,
-      interests: draft.interests.length ? draft.interests : interestsForEventTypes(eventTypes),
+      interests: interestsForEventTypes(eventTypes),
     }),
   };
   const query = useQuery({
+    enabled: eventTypes.length > 0,
     queryKey: ["discover", userId, input],
     queryFn: async () => (await api.plans.create(input)).plan,
     staleTime: 30 * 60 * 1000,
     retry: false,
   });
-  if (query.data) return <Discover key={query.data.id} plan={query.data} quick />;
+  if (!eventTypes.length) return <CategoryRound onFinish={select} />;
+  if (query.data) {
+    const items = query.data.items.filter(item => allowed.has(item.category));
+    return (
+      <Discover key={query.data.id} plan={{ ...query.data, items }} existing={existing}
+        restart={() => select([])} />
+    );
+  }
   if (!query.isError) return <DiscoverLoading />;
   return (
     <section className="mx-auto max-w-lg space-y-4 text-center">
@@ -181,6 +195,7 @@ function QuickDiscover({ today, userId }: { today: string; userId: string | null
       <p role="alert">
         {query.error instanceof ApiClientError ? query.error.message : "Couldn’t load activities."}
       </p>
+      <Button variant="outline" onClick={() => select([])}>Change categories</Button>
       <Button onClick={() => query.refetch()}>Try again</Button>
       <Button asChild variant="outline">
         <Link href="/?discover=1&edit=1">Choose dates and interests</Link>
@@ -364,7 +379,9 @@ function StoredPlan({
   });
 
   const plan = onDevice ?? query.data;
-  if (plan && discover && !editing) return <Discover plan={plan} />;
+  if (plan && discover && !editing) {
+    return <QuickDiscover today={plan.input.dateRange.start} userId={userId} existing={plan} />;
+  }
   if (plan) {
     return (
       <PlanResults

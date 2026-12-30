@@ -1,88 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import { useAccount } from "@/lib/hooks/use-account";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { CircleUserRound } from "lucide-react";
 
-interface Section {
-  title: string;
-  href: string;
-  description: string;
-}
-
-const PLAN: Section[] = [
-  { title: "Your timeline", href: "/#timeline", description: "What you've added, day by day." },
-  { title: "Things to do", href: "/#options", description: "Everything that fits your answers." },
-  {
-    title: "Your answers",
-    href: "/?edit=1",
-    description: "What you like, who's going, when, and how much.",
-  },
-];
-
-const HOW: Section[] = [
-  { title: "The steps", href: "/how-it-works", description: "From questions to a timeline." },
-  {
-    title: "Common questions",
-    href: "/how-it-works#questions",
-    description: "Cost, area covered, and where the ideas come from.",
-  },
-];
-
-const SIGNED_IN: Section[] = [
-  { title: "Saved plans", href: "/account#plans", description: "Open or delete a weekend." },
-  { title: "Saved answers", href: "/account#answers", description: "What we remember for you." },
-  { title: "Settings", href: "/account#settings", description: "Sign out or delete your account." },
-];
-
-const SIGNED_OUT: Section[] = [
-  { title: "Sign in", href: "/account", description: "Open your plans on this device." },
-  {
-    title: "Create an account",
-    href: "/account?new=1",
-    description: "Keep your plans on every device.",
-  },
-];
-
-/** The three tabs in the header, each with a dropdown of what is inside. */
 export function SiteNav() {
-  const { status } = useAccount();
-  return (
-    <NavigationMenu aria-label="Main">
-      <NavigationMenuList>
-        <Tab label="Plan" sections={PLAN} />
-        <Tab label="How it works" sections={HOW} />
-        <Tab label="Account" sections={status === "signed-in" ? SIGNED_IN : SIGNED_OUT} />
-      </NavigationMenuList>
-    </NavigationMenu>
-  );
-}
+  const path = usePathname();
+  const params = useSearchParams();
+  const bar = useRef<HTMLElement>(null);
+  const plan = params.get("plan");
+  const suffix = plan ? "&plan=" + encodeURIComponent(plan) : "";
+  const links = [
+    ["Plan", "/?planner=1" + suffix],
+    ["Discover", "/?discover=1" + suffix],
+    ["How It Works", "/how-it-works"],
+    ["Account", "/account"],
+  ] as const;
+  const active = path === "/account" ? 3 : path === "/how-it-works" ? 2 :
+    path !== "/" ? -1 : params.has("discover") || params.has("round") ? 1 :
+    plan || params.has("planner") || params.has("edit") ? 0 : -1;
 
-function Tab({ label, sections }: { label: string; sections: Section[] }) {
-  return (
-    <NavigationMenuItem>
-      <NavigationMenuTrigger>{label}</NavigationMenuTrigger>
-      <NavigationMenuContent>
-        <ul>
-          {sections.map(({ title, href, description }) => (
-            <li key={title}>
-              <NavigationMenuLink asChild>
-                <Link href={href}>
-                  <span className="leading-tight font-semibold">{title}</span>
-                  <span className="leading-snug text-muted-foreground">{description}</span>
-                </Link>
-              </NavigationMenuLink>
-            </li>
-          ))}
-        </ul>
-      </NavigationMenuContent>
-    </NavigationMenuItem>
-  );
+  useEffect(() => {
+    const node = bar.current;
+    if (!node) return;
+    const move = () => {
+      const tab = node.querySelector<HTMLElement>("[aria-current]");
+      node.style.setProperty("--left", (tab?.offsetLeft ?? 0) + "px");
+      node.style.setProperty("--width", (tab?.offsetWidth ?? 0) + "px");
+    };
+    move();
+    const resize = new ResizeObserver(move);
+    resize.observe(node);
+    return () => resize.disconnect();
+  }, [active]);
+  return <nav ref={bar} aria-label="Main" className="weekend-nav">
+    {links.map(([label, href], index) => (
+      <Link key={label} href={href} aria-current={active === index ? "page" : undefined}
+        aria-label={label} className={index === 3 ? "profile-link" : undefined}>
+        {index === 3 && <CircleUserRound size={19} aria-hidden />}
+        <span>{label}</span>
+      </Link>
+    ))}
+  </nav>;
 }

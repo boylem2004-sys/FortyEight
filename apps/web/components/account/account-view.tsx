@@ -140,7 +140,7 @@ function SavedPlans({ userId }: { userId: string }) {
             description="Save one from your timeline and it shows up here."
           >
             <Button asChild>
-              <Link href="/">Plan my weekend</Link>
+              <Link href="/?planner=1">Plan my weekend</Link>
             </Button>
           </Empty>
         )}
@@ -280,7 +280,7 @@ function LeaveButtons() {
       {losesPlan && (
         <p className="text-sm text-muted-foreground">
           Your timeline has changes that aren&apos;t saved. Signing out removes them.{" "}
-          <Link href="/" className="font-semibold text-link underline-offset-4 hover:underline">
+          <Link href="/?planner=1" className="font-semibold text-link underline-offset-4 hover:underline">
             Go to it
           </Link>
         </p>

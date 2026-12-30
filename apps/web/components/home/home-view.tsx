@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { CategoryRound } from "@/components/category-round";
+import { Weekend } from "./weekend";
 import { Discover } from "@/components/discover";
 import { SignInNotice } from "@/components/account/sign-in-notice";
 import { PlanQuestions } from "@/components/plan/plan-questions";
@@ -36,7 +37,7 @@ import { usePlansStore } from "@/lib/stores/plans-store";
  */
 export function HomeView() {
   // Plans live in device storage, so the server can only send the outline.
-  return useHydrated() ? <Planner /> : <HomeSkeleton />;
+  return useHydrated() ? <Planner /> : <div className="min-h-[70svh]" aria-busy="true" />;
 }
 
 function Planner() {
@@ -71,6 +72,7 @@ function Planner() {
     const next = new URLSearchParams(params);
     if (open === (planId === null)) next.delete("edit");
     else next.set("edit", open ? "1" : "0");
+    if (!next.toString()) next.set("planner", "1");
     showUrl(next);
   };
   const onSaved = () => {
@@ -78,6 +80,11 @@ function Planner() {
     showUrl(planParams(asked, discover));
     window.scrollTo({ top: 0 });
   };
+
+  if (!building && !discover && !asked && edit === null && !params.has("planner") &&
+      !["#options", "#timeline", "#questions"].includes(window.location.hash)) {
+    return <><SignInNotice /><Weekend /></>;
+  }
 
   let body: ReactNode;
   if (building) {
@@ -126,21 +133,11 @@ function Planner() {
       <div className="not-empty:mb-6">
         <SignInNotice />
       </div>
-      <nav aria-label="Weekend mode" className="mx-auto mb-6 flex w-fit rounded-full glass p-1">
-        {["Plan", "Discover"].map((label, index) => {
-          const active = discover === Boolean(index);
-          const target = planParams(asked, Boolean(index)).toString();
-          return <Link key={label} aria-current={active ? "page" : undefined}
-            href={active ? "?" + params.toString() : target ? "/?" + target : "/"}
-            className={"rounded-full px-7 py-2 font-bold " + (active ? "bg-primary text-primary-foreground" : "")}>
-            {label}
-          </Link>;
-        })}
-      </nav>
+
       {discover && !room && !planId && !building && edit === "1" && (
         <p className="mb-4 text-center font-semibold">Choose your dates, interests and budget to start swiping.</p>
       )}
-      {body}
+      <div className="mode-page" key={discover ? "discover" : "plan"}>{body}</div>
     </>
   );
 }
@@ -208,6 +205,7 @@ function planParams(id: string | null, discover = false) {
   const params = new URLSearchParams();
   if (id) params.set("plan", id);
   if (discover) params.set("discover", "1");
+  else if (!id) params.set("planner", "1");
   return params;
 }
 
@@ -427,7 +425,7 @@ function StoredPlan({
           asChild
           variant={missing && account.status !== "signed-out" ? "default" : "outline"}
         >
-          <Link href="/">Plan my weekend</Link>
+          <Link href="/?planner=1">Plan my weekend</Link>
         </Button>
       </CardContent>
     </Card>

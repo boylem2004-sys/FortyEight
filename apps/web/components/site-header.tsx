@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { SiteNav } from "@/components/site-nav";
@@ -19,13 +20,13 @@ function PreviewStrip() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 glass glass-blur border-x-0 border-t-0">
+    <header className="weekend-header sticky top-0 z-40">
       <PreviewStrip />
-      <div className="mx-auto flex h-14 w-full max-w-page items-center justify-between px-gutter">
+      <div className="weekend-bar">
         <Link href="/" className="rounded-full" aria-label="FortyEight home">
           <Logo />
         </Link>
-        <SiteNav />
+        <Suspense fallback={null}><SiteNav /></Suspense>
       </div>
     </header>
   );
